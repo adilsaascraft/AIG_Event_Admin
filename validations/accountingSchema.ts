@@ -1,0 +1,183 @@
+import { z } from "zod";
+
+export const ExpenseCategorySchema = z.object({
+  _id: z.string().optional(), // for Edit mode
+
+  expenseCategoryName: z
+    .string()
+    .min(1, "Expense category name cannot be empty.")
+    .max(50, "Expense category name cannot exceed 50 characters."),
+
+  status: z
+    .string()
+    .min(1, "Status is required.")
+    .max(30, "Status cannot exceed 30 characters."),
+});
+
+export type ExpenseCategoryValues = z.infer<typeof ExpenseCategorySchema>;
+
+
+// Expense Head Schema
+
+export const ExpenseHeadSchema = z.object({
+  _id: z.string().optional(),
+
+  expenseCategoryId: z
+    .string()
+    .min(1, "Expense category is required."),
+
+  name: z
+    .string()
+    .min(1, "Expense head name cannot be empty.")
+    .max(50, "Expense head name cannot exceed 50 characters."),
+
+  // 💰 Amount
+  amount: z.coerce
+    .number()
+    .min(0, "Amount cannot be negative.")
+    .finite("Amount must be a valid number."),
+
+  unit: z.coerce.number().transform(() => 1),
+
+  unitType: z
+    .string()
+    .min(1, "Unit type cannot be empty.")
+    .max(50, "Unit type cannot exceed 50 characters."),
+
+ gstTax: z.coerce
+  .number()
+  .refine((val) => [0, 5, 12, 18, 28, 40, 60].includes(val), {
+    message: "Invalid GST rate. Allowed values: 0, 5, 12, 18, 28 , 40, 60.",
+  }),
+
+  status: z
+    .string()
+    .min(1, "Status is required.")
+    .max(30, "Status cannot exceed 30 characters."),
+});
+
+export type ExpenseHeadValues = z.infer<typeof ExpenseHeadSchema>;
+
+
+// Record Expense Schema
+
+export const RecordExpenseSchema = z.object({
+  _id: z.string().optional(),
+
+  companyName: z
+    .string()
+    .min(1, "Company name is required.")
+    .max(100, "Company name cannot exceed 100 characters."),
+  contactPersonName: z
+    .string()
+    .min(1, "Contact person name is required.")
+    .max(50, "Contact person name cannot exceed 50 characters."),
+
+  contactPersonMobile: z
+    .string()
+    .regex(/^\d{10}$/, "Mobile number must be 10 digits."),
+
+  contactPersonEmail: z
+    .string()
+    .email("Invalid email address."),
+
+  invoiceNumber: z
+    .string()
+    .min(1, "Invoice number is required.")
+    .max(50, "Invoice number cannot exceed 50 characters."),
+
+  // 📅 Date (DD-MM-YYYY or DD/MM/YYYY)
+  date: z
+    .string()
+    .regex(
+      /^(0[1-9]|[12][0-9]|3[01])[\/-](0[1-9]|1[0-2])[\/-]\d{4}$/,
+      "Date must be in DD-MM-YYYY format."
+    ),
+
+  // 💰 Amount
+  amount: z.coerce
+    .number()
+    .min(0, "Amount cannot be negative.")
+    .finite("Amount must be a valid number."),
+});
+
+export type RecordExpenseValues = z.infer<typeof RecordExpenseSchema>;
+
+
+
+
+// All Expenses Schema
+
+export const AllExpensesSchema = z.object({
+  _id: z.string().optional(),
+  eventId: z.string().optional(),
+  expenseCategoryId: z.string().optional(),
+
+  
+  name: z
+    .string()
+    .min(1, "Expense name is required.")
+    .max(100, "Expense name cannot exceed 100 characters."),
+
+  
+  baseAmount: z.coerce
+    .number()
+    .min(0, "Amount cannot be negative.")
+    .finite("Amount must be a valid number."),
+
+  
+  unit: z.coerce
+    .number()
+    .min(0, "Unit cannot be negative.")
+    .finite("Unit must be a valid number."),
+
+  
+  unitType: z
+    .string()
+    .min(1, "Unit type is required.")
+    .max(50, "Unit type cannot exceed 50 characters."),
+
+  
+  gstTax: z.coerce
+  .number()
+  .refine((val) => [0, 5, 12, 18, 28, 40, 60].includes(val), {
+    message: "Invalid GST rate. Allowed values: 0, 5, 12, 18, 28 , 40, 60.",
+  }),
+
+});
+
+export type AllExpensesValues = z.infer<typeof AllExpensesSchema>;
+
+
+
+// Record Income Schema 
+
+export const RecordIncomeSchema = z.object({
+  _id: z.string().optional(),
+
+  // Optional sponsor reference
+  sponsorId: z.string().min(1, "Sponsor  Required"),
+
+  // 💰 Amount Received
+  amountReceived: z.coerce
+    .number()
+    .min(1, "Amount must be greater than 0")
+    .finite("Amount must be a valid number"),
+
+  // 📅 Date (DD-MM-YYYY or DD/MM/YYYY)
+  date: z
+    .string()
+    .min(1, "Date is required")
+    .regex(
+      /^(0[1-9]|[12][0-9]|3[01])[\/-](0[1-9]|1[0-2])[\/-]\d{4}$/,
+      "Date must be in DD-MM-YYYY format"
+    ),
+
+  // 🔢 UTR Number
+  utrNumber: z
+    .string()
+    .min(1, "UTR number is required")
+    .max(100, "UTR number cannot exceed 100 characters"),
+});
+
+export type RecordIncomeValues = z.infer<typeof RecordIncomeSchema>;
