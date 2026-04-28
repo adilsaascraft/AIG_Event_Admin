@@ -146,6 +146,42 @@ export const WorkshopCategorySchema = z.object({
 export type WorkshopCategoryValues = z.infer<typeof WorkshopCategorySchema>;
 
 
+// Card Profile Schema
+
+export const CardProfileSchema = z.object({
+  _id: z.string().optional(), // for edit mode
+
+  CardProfileName: z
+    .string()
+    .min(1, "Card profile cannot be empty.")
+    .max(50, "Card profile cannot exceed 50 characters."),
+
+  status: z
+    .string()
+    .min(1, "Status is required.")
+    .max(30, "Status cannot exceed 30 characters."),
+});
+
+export type CardProfileValues = z.infer<typeof CardProfileSchema>;
+
+
+
+
+
+export const AssignProfileSchema = z.object({
+  cardProfileId: z
+    .string()
+    .min(1, "Card Profile is required."),
+
+  eventRegistrationId: z
+    .array(z.string().min(1))
+    .min(1, "Select at least one delegate."),
+});
+
+export type AssignProfileValues = z.infer<typeof AssignProfileSchema>;
+
+
+
 
 
 // workshop schema

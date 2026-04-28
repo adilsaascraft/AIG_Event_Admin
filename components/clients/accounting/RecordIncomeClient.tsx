@@ -120,11 +120,7 @@ export default function RecordIncomeClient({ eventId }: { eventId: string }) {
     {
       accessorKey: "amountReceived",
       header: sortableHeader("Amount"),
-      cell: ({ row }) => (
-        <span className="bg-green-800 text-white px-2 py-1 rounded text-xs">
-          ₹ {Number(row.original.amountReceived).toLocaleString("en-IN")}
-        </span>
-      ),
+
     },
 
     // 🔢 UTR
@@ -134,10 +130,16 @@ export default function RecordIncomeClient({ eventId }: { eventId: string }) {
     },
 
     // 📅 Date
-    {
-      accessorKey: "date",
-      header: sortableHeader("Date"),
-    },
+  {
+   accessorKey: "dateTime",
+   header: "Date & Time",
+   cell: ({ row }) => {
+    const value = row.original.dateTime;
+    return value
+     ? getIndianFormattedDate(new Date(value))
+     : "Invalid Date";
+   },
+  },
 
     // ⚙️ Actions
     {

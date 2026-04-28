@@ -86,13 +86,9 @@ export const RecordExpenseSchema = z.object({
     .min(1, "Invoice number is required.")
     .max(50, "Invoice number cannot exceed 50 characters."),
 
-  // 📅 Date (DD-MM-YYYY or DD/MM/YYYY)
-  date: z
-    .string()
-    .regex(
-      /^(0[1-9]|[12][0-9]|3[01])[\/-](0[1-9]|1[0-2])[\/-]\d{4}$/,
-      "Date must be in DD-MM-YYYY format."
-    ),
+  dateTime: z.coerce.date({
+      message: "date time is required",
+    }),
 
   // 💰 Amount
   amount: z.coerce
@@ -164,14 +160,9 @@ export const RecordIncomeSchema = z.object({
     .min(1, "Amount must be greater than 0")
     .finite("Amount must be a valid number"),
 
-  // 📅 Date (DD-MM-YYYY or DD/MM/YYYY)
-  date: z
-    .string()
-    .min(1, "Date is required")
-    .regex(
-      /^(0[1-9]|[12][0-9]|3[01])[\/-](0[1-9]|1[0-2])[\/-]\d{4}$/,
-      "Date must be in DD-MM-YYYY format"
-    ),
+  dateTime: z.coerce.date({
+      message: "date time is required",
+    }),
 
   // 🔢 UTR Number
   utrNumber: z
@@ -181,3 +172,37 @@ export const RecordIncomeSchema = z.object({
 });
 
 export type RecordIncomeValues = z.infer<typeof RecordIncomeSchema>;
+
+
+
+
+// Income Schema 
+
+export const IncomeSchema = z.object({
+  _id: z.string().optional(),
+
+  // Optional sponsor reference
+  sponsorId: z.string().min(1, "Sponsor  Required"),
+
+  // 💰 Amount Received
+  purposedAmount: z.coerce
+    .number()
+    .min(1, "Amount must be greater than 0")
+    .finite("Amount must be a valid number"),
+
+    // 💰 Amount Received
+  receivedAmount: z.coerce
+    .number().optional(),
+
+  dateTime: z.coerce.date({
+      message: "date time is required",
+    }),
+
+  // Note
+  note: z
+    .string()
+    .min(1, "Note is required")
+    .max(1000, "Note cannot exceed 1000 characters"),
+});
+
+export type IncomeValues = z.infer<typeof IncomeSchema>;

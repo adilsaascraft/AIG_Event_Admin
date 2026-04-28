@@ -23,3 +23,17 @@ export const formatShortDate = (date:Date = new Date()) => {
 }
 
 
+function formatDateOnly(dateStr: string) {
+  if (!dateStr) return "";
+  return new Date(dateStr).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatEventDates(start: string, end: string) {
+  return `${formatDateOnly(start)} - ${formatDateOnly(end)}`;
+}
+
+

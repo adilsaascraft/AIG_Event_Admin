@@ -28,6 +28,7 @@ import {
 
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { NewCustomDatePicker } from "@/components/NewCustomDatePicker";
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 type AddRecordExpenseFormProps = {
   defaultValues?: Partial<RecordExpenseValues>;
@@ -49,7 +50,9 @@ export default function AddRecordExpenseForm({
       contactPersonMobile: "",
       contactPersonEmail: "",
       invoiceNumber: "",
-      date: "",
+      dateTime: defaultValues?.dateTime
+        ? new Date(defaultValues.dateTime)
+        : undefined,
       amount: undefined,
       ...defaultValues,
     },
@@ -215,20 +218,23 @@ export default function AddRecordExpenseForm({
                 </FormItem>
               )}
             />
-
-            {/* Date */}
-            {/* Start & End Dates */}
-                        <FormField
-                          control={form.control}
-                          name="date"
-                          render={() => (
-                            <FormItem>
-                              <FormLabel>Date</FormLabel>
-                              <NewCustomDatePicker name="date" />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+            {/* Date Picker */}
+            <FormField
+              control={form.control}
+              name="dateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Amount */}
             <FormField
@@ -239,7 +245,7 @@ export default function AddRecordExpenseForm({
                   <FormLabel>Amount *</FormLabel>
                   <FormControl>
                     <input
-                    placeholder="Enter amount"
+                      placeholder="Enter amount"
                       type="number"
                       {...field}
                       onChange={(e) =>
@@ -275,8 +281,8 @@ export default function AddRecordExpenseForm({
               ? "Updating..."
               : "Creating..."
             : defaultValues?._id
-            ? "Update"
-            : "Create"}
+              ? "Update"
+              : "Create"}
         </Button>
       </div>
     </div>

@@ -128,18 +128,21 @@ export default function ExpenseRecordClient({ eventId }: { eventId: string }) {
       accessorKey: "invoiceNumber",
       header: "Invoice Number",
     },
-    {
-      accessorKey: "date",
-      header: "Date",
-    },
+    // 📅 Date
+  {
+   accessorKey: "dateTime",
+   header: "Date & Time",
+   cell: ({ row }) => {
+    const value = row.original.dateTime;
+    return value
+     ? getIndianFormattedDate(new Date(value))
+     : "Invalid Date";
+   },
+  },
     {
       accessorKey: "amount",
       header: "Amount",
-      cell: ({ row }) => (
-        <span className="bg-green-800 text-white px-2 py-1 rounded">
-          ₹ {row.original.amount}
-        </span>
-      ),
+      
     },
 
     {

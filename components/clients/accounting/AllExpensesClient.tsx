@@ -27,6 +27,7 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import AmountInWords from "@/components/AmountInWords";
+import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 
 export default function AllExpensesClient({ eventId }: { eventId: string }) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -38,7 +39,8 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
-  
+
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
     setToken(localStorage.getItem("token"));
@@ -51,18 +53,26 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
     fetcher
   );
 
-  if (!data) {
-    return (
-      <div className="p-4 space-y-3">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-5 bg-gray-200 animate-pulse rounded" />
-        ))}
-      </div>
-    );
-  }
+  // ✅ SAFE DATA ACCESS
+  const categories = data?.categories || [];
+  const event = data?.event;
+  const totals = data?.totals;
 
-  const { event, categories, totals } = data;
+  // ✅ EXPAND ALL DEFAULT (ONLY FIRST TIME)
+  useEffect(() => {
+    if (!initialized && categories.length) {
+      const expanded: Record<string, boolean> = {};
 
+      for (const cat of categories) {
+        expanded[cat._id] = true;
+      }
+
+      setOpenCategories(expanded);
+      setInitialized(true);
+    }
+  }, [categories, initialized]);
+
+  // ================= TOGGLE =================
   const toggleCategory = (id: string) => {
     setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -150,6 +160,17 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
     }
   };
 
+  // ✅ KEEP RETURN AFTER ALL HOOKS
+  if (!data) {
+    return (
+      <div className="p-4 space-y-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-5 bg-gray-200 animate-pulse rounded" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div>
 
@@ -184,16 +205,18 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
       {/* REPORT */}
       <div className="bg-white p-3 border rounded-lg">
 
-        {/* EVENT */}
-        <h2 className="font-bold">
-  {event?.eventName || "Event Name"}
-</h2>
+        <div className="text-center flex flex-col items-center justify-center mb-10">
+          {/* EVENT */}
+          <h2 className="font-bold">
+            {event?.eventName || "Event Name"}
+          </h2>
 
-<p>
-  {event?.startDateTime && event?.endDateTime
-    ? `${event.startDateTime} → ${event.endDateTime}`
-    : "Dates not available"}
-</p>
+          <p>
+            {event?.startDateTime && event?.endDateTime
+              ? `${getIndianFormattedDate(new Date(event.startDateTime))} → ${getIndianFormattedDate(new Date(event.endDateTime))}`
+              : "Dates not available"}
+          </p>
+        </div>
 
         {/* HEADER */}
         <div className="grid grid-cols-8 text-xs font-semibold border-b pb-2">
@@ -300,7 +323,7 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                 );
               })}
 
-            {/* ✅ SUBTOTAL ONLY WHEN EXPANDED */}
+            {/* SUBTOTAL */}
             {openCategories[cat._id] && (
               <div className="flex justify-end px-3 py-2 border-t text-sm">
                 <div className="text-right">
@@ -325,7 +348,6 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
         {/* FOOTER */}
         <div className="flex flex-col md:flex-row justify-between gap-6 text-sm">
 
-          {/* LEFT NOTE */}
           <div className="max-w-md space-y-1">
             <p className="text-md font-semibold tracking-wide text-gray-500 uppercase">
               Note:-
@@ -338,7 +360,6 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
             </p>
           </div>
 
-          {/* RIGHT TOTAL CARD */}
           <div className="w-[300px] bg-gray-50 rounded-xl p-4 border border-gray-200 shadow-sm">
             <div className="flex justify-between text-gray-600">
               <span>Total Amount :</span>
@@ -360,15 +381,16 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
         </div>
       </div>
+
       {/* PDF DOWNLOAD */}
       <div className="flex justify-center mt-6">
         <PDFDownloadLink
           document={<AllExpensesPDF data={data} />}
-          fileName={`${
-  event?.eventName
-    ? event.eventName.replace(/\s+/g, "_")
-    : "event"
-}_expenses.pdf`}>
+          fileName={`${event?.eventName
+              ? event.eventName.replace(/\s+/g, "_")
+              : "event"
+            }_expenses.pdf`}
+        >
           {({ loading }) => (
             <Button className="bg-sky-800 hover:bg-sky-900 text-white">
               {loading ? "Generating..." : "Download PDF"}

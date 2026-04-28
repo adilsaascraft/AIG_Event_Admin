@@ -31,7 +31,7 @@ import {
 } from "@/lib/imports";
 
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
-import { NewCustomDatePicker } from "@/components/NewCustomDatePicker";
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 type Sponsor = {
   _id: string;
@@ -58,7 +58,9 @@ export default function AddRecordIncomeForm({
     defaultValues: {
       sponsorId: "",
       amountReceived: undefined,
-      date: "",
+      dateTime: defaultValues?.dateTime
+      ? new Date(defaultValues.dateTime)
+      : undefined,
       utrNumber: "",
       ...defaultValues,
     },
@@ -108,7 +110,7 @@ export default function AddRecordIncomeForm({
       const payload = {
         sponsorId: data.sponsorId || undefined,
         amountReceived: data.amountReceived,
-        date: data.date,
+        dateTime: data.dateTime,
         utrNumber: data.utrNumber,
       };
 
@@ -246,18 +248,24 @@ export default function AddRecordIncomeForm({
               )}
             />
 
-             {/* Date Picker */}
-            <FormField
-              control={form.control}
-              name="date"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Date *</FormLabel>
-                  <NewCustomDatePicker name="date" />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             
+            {/* Date Picker */}
+                  <FormField
+                   control={form.control}
+                   name="dateTime"
+                   render={({ field }) => (
+                    <FormItem>
+                     <FormLabel>Date & Time *</FormLabel>
+                     <FormControl>
+                      <DateTimePicker
+                       value={field.value}
+                       onChange={field.onChange}
+                      />
+                     </FormControl>
+                     <FormMessage />
+                    </FormItem>
+                   )}
+                  />
 
           </form>
         </Form>
