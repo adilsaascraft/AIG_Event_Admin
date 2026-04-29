@@ -10,8 +10,24 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import EntitySkeleton from "@/components/EntitySkeleton";
+import { ExportCsvButton } from "@/components/common/ExportCsvButton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 import { fetcher } from "@/lib/fetcher";
+import { fetchClient } from "@/lib/fetchClient";
+import { toast } from "sonner";
+import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { formatExcelDate } from "@/utils/date";
 
 export default function AssignCardClient({ eventId }: { eventId: string }) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -22,7 +38,7 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
   );
 
   // =========================
-  // ✅ FLATTEN CARD PROFILE DATA
+  // ✅ FIXED FLATTEN (IMPORTANT)
   // =========================
   const tableData = useMemo(() => {
     const groups = data?.data ?? [];
@@ -31,7 +47,9 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
       (group.eventRegistrationId || []).map((reg: any) => ({
         ...reg,
 
-        // inject card profile
+        // ✅ IMPORTANT
+        assignmentId: group._id,
+
         cardProfileName: group.cardProfileId?.CardProfileName,
         cardProfileId: group.cardProfileId?._id,
       }))
@@ -43,6 +61,40 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
     await mutate();
   };
 
+  // =========================
+  // ✅ REMOVE HANDLER
+  // =========================
+  const handleRemove = async (assignmentId: string, registrationId: string) => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("Unauthorized");
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/assign-profile/${assignmentId}/remove`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            registrationId, // ✅ REMOVE ONLY THIS USER
+          }),
+        }
+      );
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message);
+
+      toast.warning("Card profile removed successfully!", {
+        description: getIndianFormattedDate(),
+      });
+
+      mutate();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to remove ❌");
+    }
+  };
   // =========================
   // COLUMNS
   // =========================
@@ -63,9 +115,9 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
       ),
     },
 
-    // ✅ Card Profile
+    // Card Profile
     {
-      header: sortableHeader("Card Profile"),
+      header: sortableHeader("Card Profile Name"),
       accessorKey: "cardProfileName",
       cell: ({ row }) => (
         <span className="font-semibold text-sky-800">
@@ -74,7 +126,7 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
       ),
     },
 
-    // ✅ Attendee Name
+    // Attendee
     {
       header: sortableHeader("Attendee"),
       accessorKey: "name",
@@ -91,7 +143,7 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
       },
     },
 
-    // ✅ Contact
+    // Contact
     {
       header: sortableHeader("Contact"),
       accessorKey: "mobile",
@@ -105,6 +157,60 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
         );
       },
     },
+
+    // =========================
+    // ✅ ACTION COLUMN
+    // =========================
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => {
+        const registrationId = row.original._id;
+        const assignmentId = row.original.assignmentId;
+
+
+
+        return (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" className="bg-sky-800 hover:bg-sky-900 text-white">
+                Remove
+              </Button>
+            </AlertDialogTrigger>
+
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Remove User?
+                </AlertDialogTitle>
+
+                <AlertDialogDescription>
+                  Remove{" "}
+                  <span className="font-semibold">
+                    {row.original.prefix} {row.original.name}
+                  </span>{" "}
+                  from{" "}
+                  <span className="font-semibold">
+                    {row.original.cardProfileName}
+                  </span>.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+
+                <AlertDialogAction
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                  onClick={() => handleRemove(assignmentId, registrationId)}
+                >
+                  Confirm
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        );
+      },
+    }
   ];
 
   if (isLoading) return <EntitySkeleton title="Assigned Card Profiles" />;
@@ -115,12 +221,42 @@ export default function AssignCardClient({ eventId }: { eventId: string }) {
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">Assigned Card Profiles</h1>
 
-        <Button
-          onClick={() => setSheetOpen(true)}
-          className="bg-sky-800 text-white hover:bg-sky-900"
-        >
-          + Assign Card Profile
-        </Button>
+        <div className="flex gap-2">
+          {/* ✅ CSV EXPORT */}
+          <ExportCsvButton
+            endpoint={`/api/events/${eventId}/assign-profile`}
+            fileName="Assigned_Card_Profiles"
+            transform={(res) => {
+              const groups = res.data || [];
+
+              return groups.flatMap((group: any) =>
+                (group.eventRegistrationId || []).map((reg: any) => ({
+                  // ✅ Card Profile
+                  CardProfile: group.cardProfileId?.CardProfileName || "",
+
+                  // ✅ Attendee
+                   RegistrationNumber: reg.regNum,
+                  Prefix: reg.prefix,
+                  Name: reg.name,
+                  
+
+                  Email: reg.email,
+                  Mobile: reg.mobile,
+
+                  // ✅ Meta (optional)
+                    CreatedAt: formatExcelDate(group.createdAt)
+                }))
+              );
+            }}
+          />
+
+          <Button
+            onClick={() => setSheetOpen(true)}
+            className="bg-sky-800 text-white hover:bg-sky-900"
+          >
+            + Assign Card Profile
+          </Button>
+        </div>
       </div>
 
       {/* TABLE */}

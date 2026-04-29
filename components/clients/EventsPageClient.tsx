@@ -10,7 +10,7 @@ import { EventType } from "@/types/event";
 import { fetcher } from "@/lib/fetcher";
 
 // --- Tabs ---
-const tabs = ["Running", "Live", "Past", "All"];
+const tabs = ["Upcoming", "Live", "Past", "All"];
 
 type ApiResponse = {
   success: boolean;

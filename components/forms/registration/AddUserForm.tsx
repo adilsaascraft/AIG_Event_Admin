@@ -6,7 +6,6 @@ import {
   FaUser,
   FaEnvelope,
   FaPhone,
-  FaLock,
   FaUniversity,
   FaIdBadge,
   FaUserTie
@@ -104,10 +103,7 @@ type AddUserFormProps = {
 
 export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps) {
   const [loading, setLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
-
   const isEditMode = !!defaultValues?._id
-
   const form = useForm<UserFormValues>({
     resolver: zodResolver(UserFormSchema),
     defaultValues: defaultValues || {
@@ -127,9 +123,6 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
       state: "",
       city: "",
       pincode: "",
-      password: "",
-      confirmPassword: "",
-      termAndCondition: false,
     },
   })
 
@@ -264,45 +257,6 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
             {/* Pincode */}
             <TextField control={form.control} name="pincode" label="Pincode *" maxLength={6}  placeholder="Type Postal Code"/>
 
-            
-
-            {/* Password (only create mode) */}
-            {!isEditMode && (
-              <>
-                <TextField
-                  control={form.control}
-                  name="password"
-                  label="Password *"
-                  icon={<FaLock />}
-                  type={showPassword ? "text" : "password"}
-                />
-
-                <TextField
-                  control={form.control}
-                  name="confirmPassword"
-                  label="Confirm Password *"
-                  icon={<FaLock />}
-                  type="password"
-                />
-              </>
-            )}
-
-            {/* Terms */}
-            {!isEditMode && (
-              <FormField
-                control={form.control}
-                name="termAndCondition"
-                render={({ field }) => (
-                  <FormItem className="col-span-1 md:col-span-2 flex items-center gap-2">
-                    <FormControl>
-                      <input type="checkbox" checked={field.value} onChange={field.onChange} className="w-4 h-4 accent-green-600 cursor-pointer" />
-                    </FormControl>
-                    <FormLabel>I accept Terms & Conditions</FormLabel>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
           </form>
         </Form>
       </div>

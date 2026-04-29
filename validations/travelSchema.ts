@@ -129,9 +129,11 @@ export type AllTravelValues = z.infer<typeof AllTravelSchema>;
 // Assign Travel Schema 
 
 export const AssignTravelSchema = z.object({
-  marketingTeamId: z
+  assigneeType: z.enum(["marketing", "team", "other"]),
+
+  assigneeId: z
     .string()
-    .min(1, "Marketing team member is required."),
+    .min(1, "Please select a team member."),
 
   travelIds: z
     .array(z.string())
@@ -142,6 +144,18 @@ export type AssignTravelValues = z.infer<typeof AssignTravelSchema>;
 
 
 
+
+export const TransferTravelSchema = z.object({
+  sponsorId: z
+    .string()
+    .min(1, "Sponsor is required."),
+
+  eventRegistrationId: z
+    .array(z.string().min(1))
+    .min(1, "Select at least one delegate."),
+});
+
+export type TransferTravelValues = z.infer<typeof TransferTravelSchema>;
 
 
 

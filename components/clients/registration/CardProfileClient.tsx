@@ -110,7 +110,7 @@ export default function CardProfileClient({ eventId }: { eventId: string }) {
       accessorKey: "CardProfileName",
       header: sortableHeader("Card Profile Name"),
       cell: ({ row }) => (
-        <span className="font-semibold">
+        <span className="font-semibold text-sky-800">
           {row.original.CardProfileName}
         </span>
       ),

@@ -179,13 +179,6 @@ export default function DashboardNavbar() {
         {/* -------------- RIGHT (Desktop) -------------- */}
         {!showDropdown && (
           <div className="flex items-center gap-4">
-            <Link href="#" className="flex items-center gap-2 text-sm hover:underline">
-              <Edit size={16} /> Edit Website
-            </Link>
-
-            <Link href="#" className="flex items-center gap-2 text-sm hover:underline">
-              <Eye size={16} /> Preview
-            </Link>
 
             <HoverCard>
               <HoverCardTrigger>
@@ -233,20 +226,6 @@ export default function DashboardNavbar() {
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="end" className="w-48 bg-white">
-              <DropdownMenuItem className="gap-2">
-                <Edit size={14} /> Edit Website
-              </DropdownMenuItem>
-
-              <DropdownMenuItem className="gap-2">
-                <Eye size={14} /> Preview
-              </DropdownMenuItem>
-
-              <DropdownMenuItem className="gap-2">
-                <HelpCircle size={14} /> Help
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
               {/* Logout → open dialog */}
               <DropdownMenuItem
                 className="gap-2 text-red-600 focus:text-red-600"

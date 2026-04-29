@@ -13,3 +13,20 @@ export const RoomSchema = z.object({
 });
 
 export type RoomFormValues = z.infer<typeof RoomSchema>;
+
+
+
+
+export const TransferAccommodationSchema = z.object({
+  sponsorId: z
+    .string()
+    .min(1, "Sponsor is required."),
+
+  eventRegistrationId: z
+    .array(z.string().min(1))
+    .min(1, "Select at least one delegate."),
+});
+
+export type TransferAccommodationValues = z.infer<
+  typeof TransferAccommodationSchema
+>;

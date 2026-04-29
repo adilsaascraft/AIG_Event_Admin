@@ -84,7 +84,7 @@ export default function Sidebar() {
   return (
     <div className="flex min-h-full">
       {/* ================= MAIN TABS ================= */}
-      <div className="w-[105px] bg-blue-100 border-r border-gray-300">
+      <div className="w-[120px] bg-blue-100 border-r border-gray-300">
         <div className="flex flex-col items-center py-4 space-y-3">
           {filteredSideTabs.map(tab => {
             const firstSub = tab.subtabs[0];
@@ -123,7 +123,7 @@ export default function Sidebar() {
           <div
             className={cn(
               'relative transition-all duration-300 bg-blue-100 border-0 border-gray-100',
-              isSubtabCollapsed ? 'w-[0px]' : 'w-[220px] p-3'
+              isSubtabCollapsed ? 'w-[0px]' : 'w-[200px] p-3'
             )}
           >
             <button

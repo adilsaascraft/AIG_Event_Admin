@@ -1,6 +1,5 @@
 // types/event.ts
 
-// ✅ Strongly typed Event based on your API response
 export type EventType = {
   _id: string
   eventName: string
@@ -8,6 +7,7 @@ export type EventType = {
   eventImage: string
   eventCode: string
   regNum: string
+
   organizer: {
     _id: string
     organizerName: string
@@ -18,6 +18,7 @@ export type EventType = {
     createdAt: string
     updatedAt: string
   }
+
   department: {
     _id: string
     departmentName: string
@@ -28,6 +29,15 @@ export type EventType = {
     createdAt: string
     updatedAt: string
   }
+
+  groupName: {
+    _id: string
+    groupName: string
+    status: string
+    createdAt: string
+    updatedAt: string
+  }
+
   venueName: {
     _id: string
     venueName: string
@@ -43,22 +53,28 @@ export type EventType = {
     createdAt: string
     updatedAt: string
   }
-  startDate: string
-  endDate: string
-  startTime: string
-  endTime: string
-  timeZone: string
+
+  // ✅ FIXED: use API fields
+  startDateTime: string
+  endDateTime: string
+
   country: string
   state: string
   city: string
+
   eventType: string
   registrationType: string
   currencyType: string
   eventCategory: string
+
   isEventApp: boolean
-  dynamicStatus: string
+  brochureUpload: string
+
+  dynamicStatus: "Upcoming" | "Live" | "Past" | "Cancelled" | "Draft"
+
   createdAt: string
   updatedAt: string
+
+  // ✅ Optional but useful (API already sends it)
+  id?: string
 }
-
-

@@ -65,6 +65,7 @@ const sideTabs: SideTab[] = [
       { name: 'All Travels', icon: FileText },
       { name: 'Travel Agent', icon: FileText },
       { name: 'Assign Travel', icon: FileText },
+      { name: 'Transfer Travel', icon: FileText },
     ],
   },
   {
@@ -76,6 +77,7 @@ const sideTabs: SideTab[] = [
       { name: 'All Accomodation', icon: FileText },
       { name: 'Add Accomodation', icon: FileText },
       { name: 'Hotels', icon: FileText },
+      { name: 'Transfer Accomodation', icon: FileText },
     ],
   },
   {
@@ -94,12 +96,11 @@ const sideTabs: SideTab[] = [
     ],
   },
   {
-    name: 'Badging & Scanning',
+    name: 'Bulk Registration',
     icon: Users,
-    baseUrl: 'badgings',
+    baseUrl: 'bulk',
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'Badging Settings', icon: Settings },
+      { name: 'Registration', icon: FileText },
     ],
   },
 ];

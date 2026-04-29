@@ -348,6 +348,8 @@ export type RegistrationSettingValues = z.infer<typeof RegistrationSettingSchema
 
 
 
+
+
 // Create User Schema
 export const UserFormSchema = z
   .object({
@@ -429,84 +431,10 @@ export const UserFormSchema = z
       .string()
       .trim()
       .regex(/^\d{6}$/, "Please enter a valid 6-digit pincode"),
-
-    // ✅ Password Fields
-    password: z.string().optional(),
-    confirmPassword: z.string().optional(),
-
-    // ✅ Terms
-    termAndCondition: z.boolean().optional(),
   })
 
-  // ✅ All conditional logic here
+  // ✅ Keep only relevant conditional logic
   .superRefine((data, ctx) => {
-    const isCreateMode = !data._id;
-
-    // 🔐 Password validation (create OR if updating password)
-    if (isCreateMode || data.password) {
-      if (!data.password) {
-        ctx.addIssue({
-          path: ["password"],
-          message: "Password is required",
-          code: z.ZodIssueCode.custom,
-        });
-      } else {
-        if (data.password.length < 6) {
-          ctx.addIssue({
-            path: ["password"],
-            message: "Password must be at least 6 characters",
-            code: z.ZodIssueCode.custom,
-          });
-        }
-        if (!/[A-Z]/.test(data.password)) {
-          ctx.addIssue({
-            path: ["password"],
-            message: "Must contain at least one uppercase letter",
-            code: z.ZodIssueCode.custom,
-          });
-        }
-        if (!/[a-z]/.test(data.password)) {
-          ctx.addIssue({
-            path: ["password"],
-            message: "Must contain at least one lowercase letter",
-            code: z.ZodIssueCode.custom,
-          });
-        }
-        if (!/[0-9]/.test(data.password)) {
-          ctx.addIssue({
-            path: ["password"],
-            message: "Must contain at least one number",
-            code: z.ZodIssueCode.custom,
-          });
-        }
-        if (!/[@$!%*?&#]/.test(data.password)) {
-          ctx.addIssue({
-            path: ["password"],
-            message: "Must contain at least one special character",
-            code: z.ZodIssueCode.custom,
-          });
-        }
-      }
-
-      // 🔁 Confirm password match
-      if (data.password !== data.confirmPassword) {
-        ctx.addIssue({
-          path: ["confirmPassword"],
-          message: "Passwords do not match",
-          code: z.ZodIssueCode.custom,
-        });
-      }
-    }
-
-    // 📜 Terms (only required on create)
-    if (isCreateMode && !data.termAndCondition) {
-      ctx.addIssue({
-        path: ["termAndCondition"],
-        message: "You must accept Terms & Conditions",
-        code: z.ZodIssueCode.custom,
-      });
-    }
-
     // 🏥 MCI conditional validation
     if (data.mciRegistered === "yes") {
       if (!data.mciNumber) {
@@ -528,7 +456,6 @@ export const UserFormSchema = z
   });
 
 export type UserFormValues = z.infer<typeof UserFormSchema>;
-
 
 
 
