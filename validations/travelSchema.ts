@@ -126,10 +126,14 @@ export const AllTravelSchema = z
 export type AllTravelValues = z.infer<typeof AllTravelSchema>;
 
 
-// Assign Travel Schema 
+
+
+
+
+// Assign Travel
 
 export const AssignTravelSchema = z.object({
-  assigneeType: z.enum(["marketing", "team", "other"]),
+  assigneeType: z.enum(["marketing", "admin", "other"]),
 
   assigneeId: z
     .string()

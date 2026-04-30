@@ -144,7 +144,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
   // ================= HELPERS =================
   const getList = () => {
     if (type === "marketing") return marketingTeams;
-    if (type === "team") return teams;
+    if (type === "admin") return teams; // ✅ FIXED
     if (type === "other") return otherTeams;
     return [];
   };
@@ -159,7 +159,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
         : "Select member";
     }
 
-    if (type === "team") {
+    if (type === "admin") {
       const t = teams.find((x) => x._id === id);
       return t ? `${t.name} (${t.mobile})` : "Select member";
     }
@@ -212,20 +212,17 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
       const payload = {
         travelIds: values.travelIds,
 
-        marketingTeamId:
-          values.assigneeType === "marketing"
-            ? values.assigneeId
-            : null,
+        ...(values.assigneeType === "marketing" && {
+          marketingTeamId: values.assigneeId,
+        }),
 
-        teamId:
-          values.assigneeType === "team"
-            ? values.assigneeId
-            : null,
+        ...(values.assigneeType === "admin" && {
+          eventAdminId: values.assigneeId,
+        }),
 
-        otherTeamId:
-          values.assigneeType === "other"
-            ? values.assigneeId
-            : null,
+        ...(values.assigneeType === "other" && {
+          otherTeamId: values.assigneeId,
+        }),
       };
 
       const res = await fetch(
@@ -268,7 +265,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 p-4"
           >
-            {/* ================= TYPE SELECT ================= */}
+            {/* ================= TYPE ================= */}
             <FormField
               control={form.control}
               name="assigneeType"
@@ -281,6 +278,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
                     onValueChange={(val) => {
                       field.onChange(val);
                       form.setValue("assigneeId", "");
+                      form.setValue("travelIds", []); // ✅ UX FIX
                     }}
                   >
                     <FormControl>
@@ -291,7 +289,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
 
                     <SelectContent>
                       <SelectItem value="marketing">Marketing Team</SelectItem>
-                      <SelectItem value="team"> Academic Team</SelectItem>
+                      <SelectItem value="admin">Academic Team</SelectItem>
                       <SelectItem value="other">Other Team</SelectItem>
                     </SelectContent>
                   </Select>
@@ -301,7 +299,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
               )}
             />
 
-            {/* ================= ASSIGNEE SELECT ================= */}
+            {/* ================= ASSIGNEE ================= */}
             <FormField
               control={form.control}
               name="assigneeId"
@@ -352,7 +350,7 @@ export default function AssignTravelForm({ eventId, onSave }: Props) {
               )}
             />
 
-            {/* ================= TRAVEL MULTI SELECT ================= */}
+            {/* ================= TRAVEL ================= */}
             <FormField
               control={form.control}
               name="travelIds"
