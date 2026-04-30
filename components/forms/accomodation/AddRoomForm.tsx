@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 
@@ -32,13 +32,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
-
-type Category = {
-  id: string;
-  label: string;
-  roomType: string;
-  hotelId?: string;
-};
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 // ----------------------
 type Props = {
@@ -51,7 +45,7 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
   const { eventId } = useParams();
   const [loading, setLoading] = useState(false);
 
-  // ✅ FETCH ROOM BY ID
+  // ✅ FETCH ROOM BY ID (EDIT MODE)
   const { data: roomRes, isLoading: roomLoading } = useSWR(
     data
       ? `${process.env.NEXT_PUBLIC_API_URL}/api/add-rooms/${data}`
@@ -62,31 +56,14 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
   const roomData = roomRes?.data;
 
   // ----------------------
-  // CATEGORY API
+  // ✅ HOTEL LIST API (USE YOUR OWN API HERE)
   // ----------------------
-  const { data: apiData } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/room-categories/active`,
+  const { data: hotelRes } = useSWR(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/hotels/active`,
     fetcher
   );
 
-  const list = apiData?.data || [];
-
-  const hotels = useMemo(() => {
-    const map = new Map();
-    list.forEach((item: any) => {
-      map.set(item.hotel?._id, item.hotel?.hotelName);
-    });
-    return Array.from(map.entries());
-  }, [list]);
-
-  const categories = useMemo<Category[]>(() => {
-    return list.map((item: any) => ({
-      id: item._id,
-      label: item.roomCategory,
-      roomType: item.roomType,
-      hotelId: item.hotel?._id,
-    }));
-  }, [list]);
+  const hotels = hotelRes?.data || [];
 
   // ----------------------
   // FORM
@@ -95,44 +72,28 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
     resolver: zodResolver(RoomSchema),
     defaultValues: {
       hotelId: "",
-      roomCategoryId: "",
-      roomType: "",
       numberOfRooms: 1,
+      startDateTime: undefined,
+      endDateTime: undefined,
     },
   });
 
-  // ✅ RESET FROM API
+  // ✅ RESET FORM (EDIT MODE)
   useEffect(() => {
-    if (roomData && categories.length > 0) {
+    if (roomData) {
       form.reset({
         _id: roomData._id,
         hotelId: roomData.hotelId?._id || "",
-        roomCategoryId: roomData.roomCategoryId?._id || "",
-        roomType: roomData.roomCategoryId?.roomType || "",
         numberOfRooms: roomData.numberOfRooms || 1,
-      });
-    } else if (!data) {
-      form.reset({
-        hotelId: "",
-        roomCategoryId: "",
-        roomType: "",
-        numberOfRooms: 1,
+        startDateTime: roomData.startDateTime
+          ? new Date(roomData.startDateTime)
+          : undefined,
+        endDateTime: roomData.endDateTime
+          ? new Date(roomData.endDateTime)
+          : undefined,
       });
     }
-  }, [roomData, categories.length]);
-
-  const selectedCategory = form.watch("roomCategoryId");
-
-  const selectedCategoryObj = categories.find(
-    (c) => c.id === selectedCategory
-  );
-
-  // ✅ AUTO ROOM TYPE ONLY
-  useEffect(() => {
-    if (selectedCategoryObj) {
-      form.setValue("roomType", selectedCategoryObj.roomType);
-    }
-  }, [selectedCategoryObj]);
+  }, [roomData]);
 
   // ----------------------
   // SUBMIT
@@ -157,8 +118,9 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
         },
         body: JSON.stringify({
           hotelId: values.hotelId,
-          roomCategoryId: values.roomCategoryId,
           numberOfRooms: values.numberOfRooms,
+          startDateTime: values.startDateTime,
+          endDateTime: values.endDateTime,
         }),
       });
 
@@ -181,7 +143,7 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
   };
 
   // ----------------------
-  // UI (UNCHANGED)
+  // UI
   // ----------------------
   return (
     <div className="flex flex-col h-screen">
@@ -206,54 +168,14 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {hotels.map(([id, name]: any) => (
-                        <SelectItem key={id} value={id}>
-                          {name}
+                      {hotels.map((hotel: any) => (
+                        <SelectItem key={hotel._id} value={hotel._id}>
+                          {hotel.hotelName}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* CATEGORY */}
-            <FormField
-              control={form.control}
-              name="roomCategoryId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Room Category *</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full p-3">
-                        <SelectValue placeholder="Select Category" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {categories.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* ROOM TYPE */}
-            <FormField
-              control={form.control}
-              name="roomType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Room Type</FormLabel>
-                  <FormControl>
-                    <Input {...field} disabled placeholder="Room Type"/>
-                  </FormControl>
                 </FormItem>
               )}
             />
@@ -274,6 +196,42 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
                           e.target.value === "" ? "" : Number(e.target.value)
                         )
                       }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* START */}
+            <FormField
+              control={form.control}
+              name="startDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* END */}
+            <FormField
+              control={form.control}
+              name="endDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>End Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
                     />
                   </FormControl>
                   <FormMessage />
@@ -303,8 +261,8 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
               ? "Updating..."
               : "Creating..."
             : data
-              ? "Update"
-              : "Create"}
+            ? "Update"
+            : "Create"}
         </Button>
       </div>
     </div>

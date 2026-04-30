@@ -7,6 +7,7 @@ import useSWR from "swr"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Progress } from "@/components/ui/progress"
 
 import {
   AlertDialog,
@@ -33,20 +34,18 @@ import EntitySkeleton from "@/components/EntitySkeleton"
 import { getIndianFormattedDate } from "@/lib/formatIndianDate"
 
 // ----------------------
+// UPDATED TYPE
 type Room = {
   _id: string
   numberOfRooms: number
+  availableRooms: number
+  startDateTime: string
+  endDateTime: string
   createdAt: string
 
   hotelId?: {
     _id: string
     hotelName: string
-  }
-
-  roomCategoryId?: {
-    _id: string
-    roomCategory: string
-    roomType: string
   }
 }
 
@@ -62,7 +61,14 @@ export default function RoomClient() {
     fetcher
   )
 
-  const rooms: Room[] = useMemo(() => data?.data ?? [], [data])
+  // ✅ SORTED DATA (by start date)
+  const rooms: Room[] = useMemo(() => {
+    return (data?.data ?? []).sort(
+      (a: Room, b: Room) =>
+        new Date(a.startDateTime).getTime() -
+        new Date(b.startDateTime).getTime()
+    )
+  }, [data])
 
   // ----------------------
   const handleAdd = () => {
@@ -103,6 +109,7 @@ export default function RoomClient() {
 
   // ----------------------
   const columns: ColumnDef<Room>[] = [
+    // SELECT
     {
       id: "select",
       header: ({ table }) => (
@@ -118,28 +125,81 @@ export default function RoomClient() {
         />
       ),
     },
+
+    // HOTEL
     {
       id: "hotel",
       accessorFn: (row) => row.hotelId?.hotelName,
       header: sortableHeader("Hotel"),
-      cell: ({ row }) => row.original.hotelId?.hotelName,
+      cell: ({ row }) => row.original.hotelId?.hotelName || "-",
     },
-    {
-      id: "category",
-      accessorFn: (row) => row.roomCategoryId?.roomCategory,
-      header: sortableHeader("Category"),
-      cell: ({ row }) => row.original.roomCategoryId?.roomCategory,
-    },
-    {
-      id: "roomType",
-      accessorFn: (row) => row.roomCategoryId?.roomType,
-      header: sortableHeader("Room Type"),
-      cell: ({ row }) => row.original.roomCategoryId?.roomType,
-    },
+
+    // TOTAL ROOMS
     {
       accessorKey: "numberOfRooms",
-      header: sortableHeader("Rooms"),
+      header: sortableHeader("Total Rooms"),
     },
+
+    // AVAILABLE ROOMS
+    {
+      accessorKey: "availableRooms",
+      header: sortableHeader("Available"),
+    },
+
+    // ✅ PROGRESS BAR COLUMN
+    {
+      id: "availability",
+      header: "Availability",
+      cell: ({ row }) => {
+        const total = row.original.numberOfRooms
+        const available = row.original.availableRooms
+        const used = total - available
+
+        const percentage = total > 0 ? (used / total) * 100 : 0
+
+        // Color logic
+        let color = "bg-green-500"
+        if (percentage > 70) color = "bg-red-500"
+        else if (percentage > 40) color = "bg-yellow-500"
+
+        return (
+          <div className="w-[160px] space-y-1">
+            <div className="flex justify-between text-xs">
+              <span>{used}/{total} booked</span>
+              <span>{Math.round(percentage)}%</span>
+            </div>
+
+            <div className="relative">
+              <Progress value={percentage} className="h-2" />
+              <div
+                className={`absolute top-0 left-0 h-2 rounded-full ${color}`}
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
+          </div>
+        )
+      },
+    },
+
+    // START DATE
+    {
+      id: "startDate",
+      accessorFn: (row) => new Date(row.startDateTime),
+      header: sortableHeader("Start Date"),
+      cell: ({ row }) =>
+        getIndianFormattedDate(new Date(row.original.startDateTime)),
+    },
+
+    // END DATE
+    {
+      id: "endDate",
+      accessorFn: (row) => new Date(row.endDateTime),
+      header: sortableHeader("End Date"),
+      cell: ({ row }) =>
+        getIndianFormattedDate(new Date(row.original.endDateTime)),
+    },
+
+    // CREATED
     {
       id: "created",
       accessorFn: (row) => new Date(row.createdAt),
@@ -147,12 +207,18 @@ export default function RoomClient() {
       cell: ({ row }) =>
         getIndianFormattedDate(new Date(row.original.createdAt)),
     },
+
+    // ACTIONS
     {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => handleEdit(row.original)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleEdit(row.original)}
+          >
             Edit
           </Button>
 
@@ -172,7 +238,9 @@ export default function RoomClient() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => handleDelete(row.original._id)}>
+                <AlertDialogAction
+                  onClick={() => handleDelete(row.original._id)}
+                >
                   Confirm
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -183,6 +251,7 @@ export default function RoomClient() {
     },
   ]
 
+  // ----------------------
   if (isLoading) return <EntitySkeleton title="Rooms" />
   if (error) return <div className="p-4 text-red-600">Failed to load rooms</div>
 
@@ -191,7 +260,10 @@ export default function RoomClient() {
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">Rooms</h1>
-        <Button onClick={handleAdd} className="bg-sky-800 text-white hover:bg-sky-900">
+        <Button
+          onClick={handleAdd}
+          className="bg-sky-800 text-white hover:bg-sky-900"
+        >
           + Add Room
         </Button>
       </div>
@@ -219,11 +291,15 @@ export default function RoomClient() {
   )
 }
 
+// ----------------------
 function sortableHeader(label: string) {
   return ({ column }: any) => {
     const sorted = column.getIsSorted()
     return (
-      <Button variant="ghost" onClick={() => column.toggleSorting(sorted === "asc")}>
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(sorted === "asc")}
+      >
         {label}
         {sorted === "asc" && <ArrowUp className="ml-2 h-4 w-4" />}
         {sorted === "desc" && <ArrowDown className="ml-2 h-4 w-4" />}
