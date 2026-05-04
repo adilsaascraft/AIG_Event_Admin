@@ -122,6 +122,28 @@ const currentStatus = statusMap[event.dynamicStatus] || statusMap.Upcoming
                 </span>
               </div>
             </div>
+            <div className="flex items-center gap-4 text-gray-700">
+              <div className="flex items-center gap-1">
+                <Layers size={14} />
+                <span className="truncate">
+                  {event.groupName?.groupName}
+                </span>
+              </div>
+
+              {event.brochureUpload && (
+                <div className="flex items-center gap-1">
+                  <FileText size={14} />
+                  <a
+                    href={event.brochureUpload}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-700 hover:underline"
+                  >
+                    View Brochure
+                  </a>
+                </div>
+              )}
+            </div>
 
            
             {/* ⏳ Countdown */}

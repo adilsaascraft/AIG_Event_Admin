@@ -45,17 +45,65 @@ export default function EventsPageClient({
   const events: EventType[] = data?.success ? data.events : [];
   const userName = data?.user?.name || "User";
 
-  // --- Filtering ---
+
+  // --- 🔥 GROUP EVENTS (for "All" tab)
+  const groupedEvents = {
+    Upcoming: [] as EventType[],
+    Live: [] as EventType[],
+    Past: [] as EventType[],
+  };
+
+  events.forEach((event) => {
+    if (groupedEvents[event.dynamicStatus]) {
+      groupedEvents[event.dynamicStatus].push(event);
+    }
+  });
+
+  // --- 🔥 SORT INSIDE GROUP (latest first)
+  const now = Date.now();
+
+  Object.keys(groupedEvents).forEach((key) => {
+    groupedEvents[key as keyof typeof groupedEvents].sort((a, b) => {
+      const aTime = new Date(a.startDateTime).getTime();
+      const bTime = new Date(b.startDateTime).getTime();
+
+      if (key === "Upcoming") {
+        // ✅ only future events → nearest first
+        return aTime - bTime;
+      }
+
+      if (key === "Past") {
+        // ✅ latest past first
+        return bTime - aTime;
+      }
+
+      if (key === "Live") {
+        // optional: closest to now
+        return Math.abs(aTime - now) - Math.abs(bTime - now);
+      }
+
+      return 0;
+    });
+  });
+
   const filteredByTab =
     activeTab === "All"
       ? events
-      : events.filter((event) => event.dynamicStatus === activeTab);
+      : groupedEvents[activeTab as keyof typeof groupedEvents];
 
-  const filteredEvents = filteredByTab.filter((event) =>
-    (event.eventName ?? "").toLowerCase().includes(search.toLowerCase())
-  );
+  // --- 🔍 Multi-field search (unchanged)
+  const filteredEvents = filteredByTab.filter((event) => {
+    const q = search.toLowerCase();
 
-  // --- Pagination ---
+    return (
+      event.eventName?.toLowerCase().includes(q) ||
+      event.venueName?.venueName?.toLowerCase().includes(q) ||
+      event.organizer?.organizerName?.toLowerCase().includes(q) ||
+      event.department?.departmentName?.toLowerCase().includes(q)
+    );
+  });
+
+  // Pagination (unchanged)
   const paginatedEvents = filteredEvents.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage

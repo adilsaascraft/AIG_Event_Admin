@@ -70,7 +70,7 @@ export type EventType = {
   isEventApp: boolean
   brochureUpload: string
 
-  dynamicStatus: "Upcoming" | "Live" | "Past" | "Cancelled" | "Draft"
+  dynamicStatus: "Upcoming" | "Live" | "Past" 
 
   createdAt: string
   updatedAt: string
