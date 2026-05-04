@@ -1,4 +1,6 @@
 "use client";
+
+import { renderHtmlToPdf } from "@/utils/htmlToPdf";
 import { numberToWords } from "@/utils/numberToWords";
 import {
   Document,
@@ -6,230 +8,275 @@ import {
   Text,
   View,
   StyleSheet,
+  Image,
 } from "@react-pdf/renderer";
 
+const CATEGORY_COLORS = [
+  { header: "#fecaca", row: "#fef2f2" },
+  { header: "#bfdbfe", row: "#eff6ff" },
+  { header: "#bbf7d0", row: "#f0fdf4" },
+  { header: "#fef08a", row: "#fefce8" },
+  { header: "#e9d5ff", row: "#faf5ff" },
+  { header: "#fbcfe8", row: "#fdf2f8" },
+  { header: "#c7d2fe", row: "#eef2ff" },
+  { header: "#fed7aa", row: "#fff7ed" },
+  { header: "#99f6e4", row: "#f0fdfa" },
+  { header: "#e5e7eb", row: "#f9fafb" },
+];
+
 const styles = StyleSheet.create({
-  divider: {
-  borderBottom: "1px solid #000",
-  marginTop: 6,
-  marginBottom: 4,
-},
   page: {
     padding: 20,
     fontSize: 9,
   },
 
-  header: {
-    textAlign: "center",
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: 10,
   },
 
+  leftHeader: {
+    width: "40%",
+  },
+
+  centerHeader: {
+    width: "30%",
+    textAlign: "center",
+  },
+
+  logo: {
+    width: 60,
+    height: 40,
+    marginBottom: 4,
+  },
+
   title: {
-    fontSize: 14,
+    fontSize: 10,
     fontWeight: "bold",
   },
+
   subTitle: {
     fontSize: 10,
-    fontWeight: "semibold",
-    marginTop: 6,
+    marginTop: 2,
   },
 
   tableHeader: {
     flexDirection: "row",
+    borderTop: "1px solid #000",
     borderBottom: "1px solid #000",
-    paddingBottom: 4,
-    marginTop: 8,
+    paddingVertical: 4,
+    fontWeight: "bold",
   },
 
   row: {
     flexDirection: "row",
-    paddingVertical: 3,
-    borderBottom: "0.5px solid #ccc",
+    paddingVertical: 4,
   },
 
-  col1: { width: "18%" },
-  col2: { width: "12%", textAlign: "center" },
-  col3: { width: "10%", textAlign: "center" },
-  col4: { width: "10%", textAlign: "center" },
-  col5: { width: "12%", textAlign: "right" },
-  col6: { width: "14%", textAlign: "right" },
-  col7: { width: "14%", textAlign: "right" },
+  colDate: { width: "14%" },
+  colName: { width: "20%" },
+  col: { width: "10%", textAlign: "center" },
+  colRight: { width: "12%", textAlign: "right" },
 
-  bold: {
+  categoryHeader: {
+    flexDirection: "row",
+    paddingVertical: 4,
+    paddingHorizontal: 4,
     fontWeight: "bold",
   },
 
-  section: {
-    marginTop: 10,
-  },
-
   subtotal: {
-    marginTop: 4,
     textAlign: "right",
+    marginTop: 4,
   },
 
-  total: {
-    marginTop: 10,
+  separator: {
+    borderTop: "1px solid #000",
+    marginTop: 6,
+    marginBottom: 4,
+  },
+
+  grandTotal: {
     textAlign: "right",
+    marginTop: 6,
+    fontWeight: "bold",
+  },
+
+  terms: {
+    marginTop: 10,
+    padding: 6,
+    backgroundColor: "#fff8c5",
   },
 
   footer: {
-  marginTop: 12,
-  borderTop: "1px solid #000",
-  paddingTop: 8,
-  flexDirection: "row",
-  justifyContent: "space-between",
-},
+    marginTop: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
 
-noteContainer: {
-  width: "60%",
-},
-
-noteTitle: {
-  fontSize: 9,
-  fontWeight: "bold",
-  marginBottom: 2,
-},
-
-noteText: {
-  color: "#555",
-  lineHeight: 1.4,
-},
-
-totalsBox: {
-  width: "35%",
-  border: "1px solid #ccc",
-  borderRadius: 4,
-  padding: 6,
-},
-
-totalsRow: {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  marginBottom: 2,
-},
-
-totalsDivider: {
-  borderTop: "1px solid #ccc",
-  marginVertical: 4,
-},
-
-grandTotal: {
-  fontWeight: "bold",
-  fontSize: 10,
-},
+  signature: {
+    marginTop: 20,
+    fontSize: 9,
+  },
 });
 
 export default function AllExpensesPDF({ data }: any) {
-  const { event, categories, totals } = data;
+  const { event, categories, totals, note } = data;
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={styles.page} wrap>
 
         {/* HEADER */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Expenses Report</Text>
-          <Text style={styles.subTitle}>{event.eventName}</Text>
-          <Text>
-            {event.startDate} → {event.endDate}
-          </Text>
-          <Text>
-            {event.startTime} → {event.endTime}
-          </Text>
+        <View style={styles.headerRow}>
+          <View style={styles.leftHeader}>
+            <Image src="/academic_logo.jpg" style={styles.logo} />
+            <Text>Event: {event?.eventName}</Text>
+            <Text>Venue: {event?.venueName?.venueName}</Text>
+            <Text>
+              {new Date(event?.startDateTime).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}{" "}
+              -{" "}
+              {new Date(event?.endDateTime).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </Text>
+          </View>
+
+          <View style={styles.centerHeader}>
+            <Text style={styles.title}>AIG ACADEMICS FOUNDATION</Text>
+            <Text style={styles.subTitle}>
+              Approximate Budget Proposal
+            </Text>
+          </View>
+
+          <View style={{ width: "30%" }} />
         </View>
 
         {/* TABLE HEADER */}
         <View style={styles.tableHeader}>
-          <Text style={styles.col1}>Expense Head</Text>
-          <Text style={styles.col2}>Amt/Unit</Text>
-          <Text style={styles.col3}>Unit</Text>
-          <Text style={styles.col4}>GST%</Text>
-          <Text style={styles.col5}>GST Amt</Text>
-          <Text style={styles.col6}>Without GST</Text>
-          <Text style={styles.col7}>Final Amt</Text>
+          <Text style={styles.colDate}>Date</Text>
+          <Text style={styles.colName}>Expense Category</Text>
+          <Text style={styles.col}>Amt</Text>
+          <Text style={styles.col}>Unit</Text>
+          <Text style={styles.col}>GST%</Text>
+          <Text style={styles.col}>GST</Text>
+          <Text style={styles.col}>Without GST</Text>
+          <Text style={styles.colRight}>Final</Text>
         </View>
 
         {/* CATEGORY LOOP */}
-        {categories.map((cat: any) => (
-          <View key={cat._id} style={styles.section} wrap>
+        {categories.map((cat: any, index: number) => {
+          const colors = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
 
-            {/* CATEGORY TITLE */}
-            <Text style={[styles.bold, { marginTop: 6 }]}>
-              {cat.expenseCategoryName}
-            </Text>
+          return (
+            <View key={cat._id} wrap={false}>
 
-            {/* ROWS */}
-            {cat.expenses.map((exp: any) => (
-              <View key={exp._id} style={styles.row}>
-                <Text style={styles.col1}>{exp.name}</Text>
-                <Text style={styles.col2}>{exp.baseAmount}</Text>
-                <Text style={styles.col3}>{exp.unit}</Text>
-                <Text style={styles.col4}>{exp.gstTax}%</Text>
-                <Text style={styles.col5}>{exp.gstAmount}</Text>
-                <Text style={styles.col6}>{exp.totalAmountWithoutGst}</Text>
-                <Text style={styles.col7}>{exp.totalAmountWithGst}</Text>
+              {/* CATEGORY HEADER */}
+              <View
+                style={[
+                  styles.categoryHeader,
+                  { backgroundColor: colors.header },
+                ]}
+              >
+                <Text style={styles.colDate} />
+                <Text style={styles.colName}>
+                  {cat.expenseCategoryName}
+                </Text>
               </View>
-            ))}
 
-            {/* SUBTOTAL */}
-            <View style={styles.subtotal}>
-              <Text>Amount: {cat.totalAmount}</Text>
-              <Text>GST:  {cat.totalGstAmount}</Text>
-              <Text style={styles.bold}>
-                Sub Total:  {cat.totalAmountWithGst}
-              </Text>
+              {/* ROWS */}
+              {cat.expenses.map((exp: any) => (
+                <View
+                  key={exp._id}
+                  style={[
+                    styles.row,
+                    { backgroundColor: colors.row },
+                  ]}
+                >
+                  <Text style={styles.colDate}>
+                    {new Date(exp.date).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </Text>
+
+                  <Text style={styles.colName}>{exp.name}</Text>
+
+                  <Text style={styles.col}>{exp.baseAmount}</Text>
+                  <Text style={styles.col}>{exp.unit}</Text>
+                  <Text style={styles.col}>{exp.gstTax}%</Text>
+                  <Text style={styles.col}>{exp.gstAmount}</Text>
+                  <Text style={styles.col}>
+                    {exp.totalAmountWithoutGst}
+                  </Text>
+                  <Text style={styles.colRight}>
+                    {exp.totalAmountWithGst}
+                  </Text>
+                </View>
+              ))}
+
+              {/* SUBTOTAL */}
+              <View style={styles.subtotal}>
+                <Text>Amount: {cat.totalAmount}</Text>
+                <Text>GST: {cat.totalGstAmount}</Text>
+                <Text>Sub Total: {cat.totalAmountWithGst}</Text>
+              </View>
             </View>
-            <View style={styles.divider} />
-          </View>
-        ))}
+          );
+        })}
+
+        {/* SEPARATOR */}
+        <View style={styles.separator} />
 
         {/* GRAND TOTAL */}
-       <View style={styles.footer}>
+        <View style={styles.grandTotal}>
+          <Text>Total: {totals.totalAmount}</Text>
+          <Text>GST: {totals.totalGstAmount}</Text>
+          <Text>Grand Total: {totals.totalAmountWithGst}</Text>
+          <Text>{numberToWords(totals.totalAmountWithGst)}</Text>
+        </View>
 
-  {/* LEFT NOTE */}
-  <View style={styles.noteContainer}>
-    <Text style={styles.noteTitle}>Note:</Text>
-    <Text style={styles.noteText}>
-      This statement summarizes all expenses incurred during the event {" "}
-      <Text style={{ fontWeight: "bold" }}>
-        {event?.eventName || "Event"}
-      </Text>.
-    </Text>
-  </View>
+        {/* TERMS */}
+        {note?.termAndCondition && (
+          <View style={styles.terms}>
+            {renderHtmlToPdf(note.termAndCondition, {
+              fontSize: 8,
+              lineHeight: 1.4,
+            })}
+          </View>
+        )}
 
-  {/* RIGHT TOTAL BOX */}
-  <View style={styles.totalsBox}>
+        {/* FOOTER */}
+        <View style={styles.footer}>
 
-  <View style={styles.totalsRow}>
-    <Text>Total</Text>
-    <Text>{totals.totalAmount}</Text>
-  </View>
+          {/* LEFT NOTE */}
+          <View style={{ width: "60%" }}>
+            <Text style={{ fontWeight: "bold", marginBottom: 2 }}>
+              Note:
+            </Text>
+            {renderHtmlToPdf(note?.note)}
+          </View>
 
-  <View style={styles.totalsRow}>
-    <Text>GST</Text>
-    <Text>{totals.totalGstAmount}</Text>
-  </View>
+          {/* RIGHT BANK */}
+          <View style={{ width: "40%", textAlign: "right" }}>
+            {renderHtmlToPdf(note?.bankDetail)}
+          </View>
 
-  <View style={styles.totalsDivider} />
+        </View>
 
-  <View style={styles.totalsRow}>
-    <Text style={styles.grandTotal}>Grand Total</Text>
-    <Text style={styles.grandTotal}>
-      {totals.totalAmountWithGst}
-    </Text>
-  </View>
-
-  {/* ✅ FIXED: amount in words INSIDE box */}
-  <View style={{ marginTop: 4 }}>
-    <Text style={{ fontSize: 8, color: "#555", lineHeight: 1.3 }}>
-      {numberToWords(totals.totalAmountWithGst)}
-    </Text>
-  </View>
-
-</View>
-
-</View>
+        {/* SIGNATURE */}
+        <View style={styles.signature}>
+          <Text>Authorised Signatory - Satyanarayana U</Text>
+          <Text>General Manager - Operations</Text>
+        </View>
 
       </Page>
     </Document>

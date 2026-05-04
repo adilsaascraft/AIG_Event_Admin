@@ -1,108 +1,122 @@
-import { IconType } from "react-icons";
 import {
-  FaHome as Home,
-  FaUsers as Users,
-  FaBookOpen as BookOpen,
-  FaFileAlt as FileText,
-  FaCog as Settings,
-} from "react-icons/fa";
-
+  Home,
+  Users,
+  BookOpen,
+  FileText,
+  Settings,
+  LayoutDashboard,
+  UserPlus,
+  ClipboardList,
+  BadgePercent,
+  Building2,
+  Plane,
+  Hotel,
+  Wallet,
+  FileSpreadsheet,
+  Ticket,
+  Receipt,
+  Tag,
+  ClipboardCheck,
+  LucideIcon,
+} from "lucide-react";
 
 export interface SideTab {
   name: string;
-  icon: IconType;
+  icon: LucideIcon;
   baseUrl: string;
-  subtabs: { name: string; icon: IconType }[];
+  subtabs: { name: string; icon: LucideIcon }[];
 }
 
 const sideTabs: SideTab[] = [
-  // { name: 'My Event', icon: Home, baseUrl: '/events', subtabs: [] },
-  { name: 'Dashboard', icon: Home, baseUrl: 'dashboard', subtabs: [] },
+  { name: "Dashboard", icon: LayoutDashboard, baseUrl: "dashboard", subtabs: [] },
+
   {
-    name: 'Registration',
+    name: "Registration",
     icon: Users,
-    baseUrl: 'registration',
+    baseUrl: "registration",
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'Create User', icon: Users },
-      { name: 'Registration Form', icon: FileText },
-      { name: 'Conference Registrations', icon: Users },
-      { name: 'Workshop Registrations', icon: Users },
-      { name: 'Accompanying Registrations', icon: Users },
-      { name: 'Benquet Registrations', icon: Users },
-      { name: 'Workshop Category', icon: FileText },
-      { name: 'Card Profile', icon: FileText },
-      { name: 'Assign Profile', icon: FileText },
-      { name: 'Slab Categories', icon: FileText },
-      { name: 'Workshops', icon: FileText },
-      { name: 'Benquets', icon: FileText },
-      { name: 'Discount Codes', icon: FileText },
-      { name: 'Cancellation Policy T&C', icon: FileText },
-      { name: 'Registration Settings', icon: Settings },
+      { name: "Summary", icon: ClipboardList },
+      { name: "Create User", icon: UserPlus },
+      { name: "Registration Form", icon: FileText },
+      { name: "Conference Registrations", icon: Users },
+      { name: "Workshop Registrations", icon: Users },
+      { name: "Accompanying Registrations", icon: Users },
+      { name: "Benquet Registrations", icon: Users },
+      { name: "Workshop Category", icon: Tag },
+      { name: "Card Profile", icon: BadgePercent },
+      { name: "Assign Profile", icon: ClipboardCheck },
+      { name: "Slab Categories", icon: Tag },
+      { name: "Workshops", icon: BookOpen },
+      { name: "Benquets", icon: Ticket },
+      { name: "Discount Codes", icon: BadgePercent },
+      { name: "Cancellation Policy T&C", icon: FileText },
+      { name: "Registration Settings", icon: Settings },
     ],
   },
+
   {
-    name: 'Sponsors',
-    icon: Users,
-    baseUrl: 'sponsor',
+    name: "Sponsors",
+    icon: Building2,
+    baseUrl: "sponsor",
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'All Sponsors', icon: FileText },
-      { name: 'Registration Quota', icon: FileText },
-      { name: 'Accommodation Quota', icon: FileText },
-      { name: 'Travel Quota', icon: FileText },
-      { name: 'Assign Booth', icon: FileText },
-      { name: 'Hall Name', icon: FileText },
-      { name: 'Booths', icon: FileText },
+      { name: "Summary", icon: ClipboardList },
+      { name: "All Sponsors", icon: Users },
+      { name: "Registration Quota", icon: FileSpreadsheet },
+      { name: "Accommodation Quota", icon: Hotel },
+      { name: "Travel Quota", icon: Plane },
+      { name: "Assign Booth", icon: ClipboardCheck },
+      { name: "Hall Name", icon: Building2 },
+      { name: "Booths", icon: Ticket },
     ],
   },
+
   {
-    name: 'Travel',
-    icon: Users,
-    baseUrl: 'travel',
+    name: "Travel",
+    icon: Plane,
+    baseUrl: "travel",
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'All Travels', icon: FileText },
-      { name: 'Travel Agent', icon: FileText },
-      { name: 'Assign Travel', icon: FileText },
-      { name: 'Transfer Travel', icon: FileText },
+      { name: "Summary", icon: ClipboardList },
+      { name: "All Travels", icon: Plane },
+      { name: "Travel Agent", icon: Users },
+      { name: "Assign Travel", icon: ClipboardCheck },
+      { name: "Transfer Travel", icon: Plane },
     ],
   },
+
   {
-    name: 'Accomodation',
-    icon: Users,
-    baseUrl: 'accomodation',
+    name: "Accomodation",
+    icon: Hotel,
+    baseUrl: "accomodation",
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'All Accomodation', icon: FileText },
-      { name: 'Add Accomodation', icon: FileText },
-      { name: 'Hotels', icon: FileText },
-      { name: 'Transfer Accomodation', icon: FileText },
+      { name: "Summary", icon: ClipboardList },
+      { name: "All Accomodation", icon: Hotel },
+      { name: "Rooms", icon: Building2 },
+      { name: "Transfer Accomodation", icon: ClipboardCheck },
     ],
   },
+
   {
-    name: 'Accounting',
-    icon: Users,
-    baseUrl: 'accounting',
+    name: "Accounting",
+    icon: Wallet,
+    baseUrl: "accounting",
     subtabs: [
-      { name: 'Summary', icon: FileText },
-      { name: 'Expense Category', icon: FileText },
-      { name: 'Expense Head', icon: FileText },
-      { name: 'All Expenses', icon: FileText },
-      { name: 'Record Expense', icon: FileText },
-      { name: 'Income', icon: FileText },
-      { name: 'Record Income', icon: FileText },
-      
+      { name: "Summary", icon: ClipboardList },
+      { name: "Expense Category", icon: Tag },
+      { name: "Expense Head", icon: Receipt },
+      { name: "All Expenses", icon: FileSpreadsheet },
+      { name: "Record Expense", icon: FileText },
+      { name: "Expense Note", icon: FileText },
+      { name: "Income", icon: Wallet },
+      { name: "Record Income", icon: FileText },
     ],
   },
+
   {
-    name: 'Bulk Registration',
-    icon: Users,
-    baseUrl: 'bulk',
-    subtabs: [
-      { name: 'Registration', icon: FileText },
-    ],
+    name: "Bulk Registration",
+    icon: FileSpreadsheet,
+    baseUrl: "bulk",
+    subtabs: [{ name: "Registration", icon: ClipboardList }],
   },
 ];
 
-export default sideTabs
+export default sideTabs;

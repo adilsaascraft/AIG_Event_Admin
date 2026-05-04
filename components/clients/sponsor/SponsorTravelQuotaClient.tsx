@@ -171,17 +171,17 @@ export default function SponsorQuotaClient({ eventId }: { eventId: string }) {
       cell: ({ row }) => <span className="text-extrabold font-medium">{row.original.remainingQuota}</span>,
     },
     {
-      accessorKey: "startDate",
+      accessorKey: "startDateTime",
       header: sortableHeader("Start Date"),
       cell: ({ row }) => (
-        <span className="text-extrabold font-medium">{formatDisplayDate(row.original.startDate)}</span>
+        <span className="text-extrabold font-medium">{formatDisplayDate(row.original.startDateTime)}</span>
       ),
     },
     {
-      accessorKey: "endDate",
+      accessorKey: "endDateTime",
       header: sortableHeader("End Date"),
       cell: ({ row }) => (
-        <span className="text-extrabold font-medium">{formatDisplayDate(row.original.endDate)}</span>
+        <span className="text-extrabold font-medium">{formatDisplayDate(row.original.endDateTime)}</span>
       ),
     },
     {

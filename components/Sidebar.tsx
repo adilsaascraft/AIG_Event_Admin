@@ -74,7 +74,7 @@ export default function Sidebar() {
   // -----------------------------
   if (isLoading) {
   return (
-    <div className="mt-12 p-3 w-[105px] bg-blue-100 border-r flex items-center justify-center">
+    <div className="flex min-h-full p-3 w-[105px] bg-blue-100 border-r flex items-center justify-center">
       <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
     </div>
   );

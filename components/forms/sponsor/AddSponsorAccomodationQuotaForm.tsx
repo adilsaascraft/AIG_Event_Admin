@@ -1,24 +1,20 @@
-'use client'
+"use client"
 
-import React, { useEffect, useState } from 'react'
-import { RegistrationQuotaSchema, RegistrationQuotaValues } from '@/validations/sponsorSchema'
-import { z } from 'zod'
-import { format } from 'date-fns'
-import { FaUserPlus } from "react-icons/fa"
-import { Calendar } from "@/components/ui/calendar"
-import { CalendarIcon} from 'lucide-react'
-import InputWithIcon from "@/components/InputWithIcon"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import React, { useEffect, useMemo, useState } from "react"
+import { z } from "zod"
+import { format } from "date-fns"
+
 import {
-  zodResolver,
   useForm,
+  zodResolver,
   Form,
-  FormControl,
   FormField,
   FormItem,
   FormLabel,
+  FormControl,
   FormMessage,
-} from '@/lib/imports'
+} from "@/lib/imports"
+
 import {
   Button,
   Select,
@@ -28,153 +24,186 @@ import {
   SelectValue,
   SheetClose,
   toast,
-  status,
-} from '@/lib/imports'
-import { getIndianFormattedDate } from '@/lib/formatIndianDate'
+  Input,
+} from "@/lib/imports"
+import { AccomodationQuotaSchema, AccomodationQuotaValues } from "@/validations/sponsorSchema"
+
+/* ================= TYPES ================= */
+
+type RoomType = {
+  _id: string
+  hotelId: {
+    _id: string
+    hotelName: string
+    checkinTime: string
+  }
+  availableRooms: number
+  checkinDate: string
+}
 
 type SponsorType = {
   _id: string
   sponsorName: string
 }
 
-type AddQuotaFormProps = {
-  eventId: string
-  defaultValues?: Partial<RegistrationQuotaValues & { _id: string }>
-  onSave: (entry: RegistrationQuotaValues & { _id: string }) => void
-}
+/* ================= COMPONENT ================= */
 
 export default function AddSponsorAccomodationQuotaForm({
   eventId,
-  defaultValues,
   onSave,
-}: AddQuotaFormProps) {
+  defaultValues,
+}: any) {
   const [loading, setLoading] = useState(false)
   const [dropdownLoading, setDropdownLoading] = useState(true)
-  const [sponsors, setSponsors] = useState<SponsorType[]>([])
 
-  const form = useForm<RegistrationQuotaValues>({
-    resolver: zodResolver(RegistrationQuotaSchema),
+  const [sponsors, setSponsors] = useState<SponsorType[]>([])
+  const [rooms, setRooms] = useState<RoomType[]>([])
+
+  const [selectedHotelId, setSelectedHotelId] = useState<string>("")
+  const [selectedRoom, setSelectedRoom] = useState<RoomType | null>(null)
+
+  const form = useForm<AccomodationQuotaValues>({
+    resolver: zodResolver(AccomodationQuotaSchema),
     defaultValues: {
-      sponsorId: '',
-      sponsorName: '',
-      quota: '',
-      startDate: undefined,
-      endDate: undefined,
-      status: 'Active',
+      sponsorId: "",
+      quotaId: "",
+      numberOfQuota: 1,
       ...defaultValues,
     },
   })
 
-  // Auto-clear endDate when startDate becomes later
-  const startDate = form.watch("startDate")
-  const endDate = form.watch("endDate")
-  
-  useEffect(() => {
-    if (startDate && endDate && endDate < startDate) {
-      form.setValue("endDate", null as unknown as Date)
-    }
-  }, [startDate, endDate])
-  
-    useEffect(() => {
-      if (defaultValues) {
-        form.reset({
-          ...defaultValues,
-          startDate: defaultValues.startDate ? new Date(defaultValues.startDate) : undefined,
-          endDate: defaultValues.endDate ? new Date(defaultValues.endDate) : undefined,
-        })
-      } else {
-        form.reset({ ...form.getValues() })
-      }
-    }, [defaultValues, form])
+  /* ================= FETCH ================= */
 
-  // ---- fetch sponsors ----
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem("token")
 
-    async function fetchDropdowns() {
+    async function fetchData() {
       try {
         setDropdownLoading(true)
-        const res = await fetch(
+
+        // Sponsors
+        const sRes = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/sponsors/active`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
+          { headers: { Authorization: `Bearer ${token}` } }
         )
-        const sponsorData = await res.json()
-        if (!res.ok) throw new Error(sponsorData.message || 'Failed to load sponsors')
-        setSponsors(sponsorData.data || [])
+        const sData = await sRes.json()
+        setSponsors(sData.data || [])
+
+        // Rooms
+        const rRes = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/add-rooms`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+        const rData = await rRes.json()
+        setRooms(rData.data || [])
       } catch (err: any) {
-        toast.error(err.message || 'Failed to load dropdown options ❌')
+        toast.error(err.message)
       } finally {
         setDropdownLoading(false)
       }
     }
 
-    fetchDropdowns()
+    fetchData()
   }, [eventId])
 
-  useEffect(() => {
-    if (defaultValues) {
-      form.reset(defaultValues)
-    } else {
-      form.reset({ ...form.getValues(), status: 'Active' })
-    }
-  }, [defaultValues, form])
+  /* ================= DERIVED ================= */
 
-   // On Submit Function 
-  
-    async function onSubmit(data: z.infer<typeof RegistrationQuotaSchema>) {
+  // ✅ Unique hotels
+  const hotels = useMemo(() => {
+    const map = new Map()
+    rooms.forEach((r) => {
+      if (!map.has(r.hotelId._id)) {
+        map.set(r.hotelId._id, r.hotelId)
+      }
+    })
+    return Array.from(map.values())
+  }, [rooms])
+
+  // ✅ Dates based on selected hotel
+  const hotelDates = useMemo(() => {
+    return rooms.filter((r) => r.hotelId._id === selectedHotelId)
+  }, [rooms, selectedHotelId])
+
+
+  useEffect(() => {
+    if (!defaultValues || !rooms.length) return
+
+    // find selected room
+    const room = rooms.find((r) => r._id === defaultValues.quotaId)
+
+    if (room) {
+      setSelectedRoom(room)
+      setSelectedHotelId(room.hotelId._id)
+
+      form.setValue("quotaId", room._id)
+    }
+  }, [defaultValues, rooms])
+
+  /* ================= SUBMIT ================= */
+
+  async function onSubmit(values: AccomodationQuotaValues) {
     try {
       setLoading(true)
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('Unauthorized! Token not found.')
-  
-      const bodyData = {
-        sponsorId: data.sponsorId,
-        quota: Number(data.quota),
-        status: data.status,
-        startDate: data.startDate ? new Date(data.startDate).toISOString() : null,
-        endDate: data.endDate ? new Date(data.endDate).toISOString() : null,
-      }
-  
-      let url = ''
-      let method = ''
-  
+
+      const token = localStorage.getItem("token")
+
+      let url = ""
+      let method = ""
+      let body: any = {}
+
+      // ✅ EDIT MODE
       if (defaultValues?._id) {
         url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/accomodation-quotas/${defaultValues._id}`
-        method = 'PUT'
+        method = "PUT"
+
+        body = {
+          quotaId: values.quotaId,
+          numberOfQuota: values.numberOfQuota,
+        }
       } else {
+        // ✅ CREATE MODE
         url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/accomodation-quotas`
-        method = 'POST'
+        method = "POST"
+
+        body = {
+          sponsorId: values.sponsorId,
+          quotaId: values.quotaId,
+          numberOfQuota: values.numberOfQuota,
+        }
       }
-  
+
       const res = await fetch(url, {
         method,
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(bodyData),
+        body: JSON.stringify(body),
       })
-  
+
       const result = await res.json()
-      if (!res.ok) throw new Error(result.message || 'Failed to save quota')
-  
-      toast(
+      if (!res.ok) throw new Error(result.message)
+
+      toast.success(
         defaultValues?._id
-          ? 'Quota has been updated successfully!'
-          : 'Quota has been created successfully!',
-        { description: getIndianFormattedDate() }
+          ? "Quota updated successfully"
+          : "Quota created successfully"
       )
-  
-      onSave?.(result.data)
+
+      onSave(result.data)
+
       form.reset()
+      setSelectedHotelId("")
+      setSelectedRoom(null)
+
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong ❌')
+      toast.error(err.message)
     } finally {
       setLoading(false)
     }
   }
+
+  /* ================= UI ================= */
 
   return (
     <div className="flex flex-col h-screen">
@@ -183,37 +212,31 @@ export default function AddSponsorAccomodationQuotaForm({
           <form
             id="quota-form"
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4 pr-3 pl-3"
+            className="space-y-4 px-3"
           >
-            {/* Sponsor dropdown */}
+            {/* Sponsor */}
             <FormField
               control={form.control}
               name="sponsorId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Sponsor Name *</FormLabel>
+                  <FormLabel>Sponsor *</FormLabel>
                   <Select
-                    onValueChange={(value) => {
-                      field.onChange(value)
-                      const selected = sponsors.find((s) => s._id === value)
-                      form.setValue('sponsorName', selected?.sponsorName || '')
-                    }}
-                    defaultValue={field.value}
+                    onValueChange={field.onChange}
+                    value={field.value}
                     disabled={dropdownLoading}
                   >
                     <FormControl>
                       <SelectTrigger className="w-full p-3">
                         <SelectValue
-                          placeholder={
-                            dropdownLoading ? 'Loading sponsors...' : 'Select Sponsor'
-                          }
+                          placeholder={dropdownLoading ? "Loading..." : "Select Sponsor"}
                         />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {sponsors.map((b) => (
-                        <SelectItem key={b._id} value={b._id}>
-                          {b.sponsorName}
+                      {sponsors.map((s) => (
+                        <SelectItem key={s._id} value={s._id}>
+                          {s.sponsorName}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -223,88 +246,86 @@ export default function AddSponsorAccomodationQuotaForm({
               )}
             />
 
-            {/* Sponsor Quota Number */}
+            {/* Hotel (Unique) */}
+            <FormItem>
+              <FormLabel>Hotel *</FormLabel>
+              <Select
+                value={selectedHotelId}
+                onValueChange={(val) => {
+                  setSelectedHotelId(val)
+                  setSelectedRoom(null)
+                  form.setValue("quotaId", "")
+                }}
+              >
+                <FormControl>
+                  <SelectTrigger className="w-full p-3">
+                    <SelectValue placeholder="Select Hotel" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {hotels.map((h: any) => (
+                    <SelectItem key={h._id} value={h._id}>
+                      {h.hotelName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormItem>
+
+            {/* Check-in Date */}
+            {selectedHotelId && (
+              <FormField
+                control={form.control}
+                name="quotaId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Check-in Date *</FormLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={(val) => {
+                        field.onChange(val)
+                        const room = hotelDates.find((r) => r._id === val)
+                        setSelectedRoom(room || null)
+                      }}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full p-3">
+                          <SelectValue placeholder="Select Date" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {hotelDates.map((r) => (
+                          <SelectItem key={r._id} value={r._id}>
+                            {format(new Date(r.checkinDate), "dd/MM/yyyy")} —{" "}
+                            {r.hotelId.checkinTime}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            {/* Available Rooms */}
+            {selectedRoom && (
+              <div>
+                <FormLabel>Available Rooms</FormLabel>
+                <Input value={selectedRoom.availableRooms || 0} disabled />
+              </div>
+            )}
+
+            {/* Number of Quota */}
             <FormField
               control={form.control}
-              name="quota"
+              name="numberOfQuota"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Accomodation Quota *</FormLabel>
+                  <FormLabel>Number of Quota *</FormLabel>
                   <FormControl>
-                    <InputWithIcon
-                      {...field}
-                      placeholder="Enter accomodation quota number e.g. 10, 20, 30"
-                      icon={<FaUserPlus />}
-                    />
+                    <Input type="number" {...field} placeholder="Enter no. of quota" />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Start & End Date */}
-{[ { name: "startDate", label: "Start Date" }, { name: "endDate", label: "End Date" } ].map((item) => (
-  <FormField
-    key={item.name}
-    control={form.control}
-    name={item.name as "startDate" | "endDate"}
-    render={({ field }) => (
-      <FormItem className="flex flex-col">
-        <FormLabel>{item.label} *</FormLabel>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className={`w-full pl-3 text-left font-normal ${!field.value ? "text-muted-foreground" : ""}`}>
-              {field.value ? format(field.value, "dd MMM yyyy") : "Pick a date"}
-              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={field.value}
-              onSelect={field.onChange}
-              initialFocus
-              disabled={(date) => {
-                if (item.name === "startDate") return date < new Date(new Date().setHours(0, 0, 0, 0))
-                if (item.name === "endDate") {
-                  const start = form.watch("startDate")
-                  if (start) return date < start
-                }
-                return false
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <FormMessage />
-      </FormItem>
-    )}
-  />
-))}
-
-            {/* Status */}
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Status</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full p-3">
-                        <SelectValue placeholder="Select status type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {status.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -313,7 +334,7 @@ export default function AddSponsorAccomodationQuotaForm({
         </Form>
       </div>
 
-      {/* Footer */}
+      {/* ✅ YOUR ORIGINAL FOOTER */}
       <div className="sticky bottom-0 left-0 right-0 border-t px-6 py-4 flex justify-between">
         <SheetClose asChild>
           <Button
@@ -334,11 +355,11 @@ export default function AddSponsorAccomodationQuotaForm({
         >
           {loading
             ? defaultValues?._id
-              ? 'Updating...'
-              : 'Creating...'
+              ? "Updating..."
+              : "Creating..."
             : defaultValues?._id
-            ? 'Update'
-            : 'Create'}
+              ? "Update"
+              : "Create"}
         </Button>
       </div>
     </div>

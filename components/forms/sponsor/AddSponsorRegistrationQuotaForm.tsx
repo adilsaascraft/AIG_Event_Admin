@@ -31,6 +31,7 @@ import {
   status,
 } from '@/lib/imports'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
+import { DateTimePicker } from '@/components/DateTimePicker'
 
 type SponsorType = {
   _id: string
@@ -58,34 +59,19 @@ export default function AddSponsorAccomodationQuotaForm({
       sponsorId: '',
       sponsorName: '',
       quota: '',
-      startDate: undefined,
-      endDate: undefined,
+      startDateTime: defaultValues?.startDateTime
+      ? new Date(defaultValues.startDateTime)
+      : undefined,
+
+    endDateTime: defaultValues?.endDateTime
+      ? new Date(defaultValues.endDateTime)
+      : undefined,
       status: 'Active',
       ...defaultValues,
     },
   })
 
-  // Auto-clear endDate when startDate becomes later
-  const startDate = form.watch("startDate")
-  const endDate = form.watch("endDate")
-  
-  useEffect(() => {
-    if (startDate && endDate && endDate < startDate) {
-      form.setValue("endDate", null as unknown as Date)
-    }
-  }, [startDate, endDate])
-  
-    useEffect(() => {
-      if (defaultValues) {
-        form.reset({
-          ...defaultValues,
-          startDate: defaultValues.startDate ? new Date(defaultValues.startDate) : undefined,
-          endDate: defaultValues.endDate ? new Date(defaultValues.endDate) : undefined,
-        })
-      } else {
-        form.reset({ ...form.getValues() })
-      }
-    }, [defaultValues, form])
+ 
 
   // ---- fetch sponsors ----
   useEffect(() => {
@@ -133,8 +119,8 @@ export default function AddSponsorAccomodationQuotaForm({
         sponsorId: data.sponsorId,
         quota: Number(data.quota),
         status: data.status,
-        startDate: data.startDate ? new Date(data.startDate).toISOString() : null,
-        endDate: data.endDate ? new Date(data.endDate).toISOString() : null,
+        startDateTime: data.startDateTime ? new Date(data.startDateTime).toISOString() : null,
+        endDateTime: data.endDateTime ? new Date(data.endDateTime).toISOString() : null,
       }
   
       let url = ''
@@ -160,10 +146,10 @@ export default function AddSponsorAccomodationQuotaForm({
       const result = await res.json()
       if (!res.ok) throw new Error(result.message || 'Failed to save quota')
   
-      toast(
+      toast.success(
         defaultValues?._id
-          ? 'Quota has been updated successfully!'
-          : 'Quota has been created successfully!',
+          ? 'Quota updated successfully!'
+          : 'Quota created successfully!',
         { description: getIndianFormattedDate() }
       )
   
@@ -242,44 +228,41 @@ export default function AddSponsorAccomodationQuotaForm({
               )}
             />
 
-            {/* Start & End Date */}
-{[ { name: "startDate", label: "Start Date" }, { name: "endDate", label: "End Date" } ].map((item) => (
-  <FormField
-    key={item.name}
-    control={form.control}
-    name={item.name as "startDate" | "endDate"}
-    render={({ field }) => (
-      <FormItem className="flex flex-col">
-        <FormLabel>{item.label} *</FormLabel>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className={`w-full pl-3 text-left font-normal ${!field.value ? "text-muted-foreground" : ""}`}>
-              {field.value ? format(field.value, "dd MMM yyyy") : "Pick a date"}
-              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={field.value}
-              onSelect={field.onChange}
-              initialFocus
-              disabled={(date) => {
-                if (item.name === "startDate") return date < new Date(new Date().setHours(0, 0, 0, 0))
-                if (item.name === "endDate") {
-                  const start = form.watch("startDate")
-                  if (start) return date < start
-                }
-                return false
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <FormMessage />
-      </FormItem>
-    )}
-  />
-))}
+          
+              {/* Start & End Dates */}
+                          <FormField
+                                          control={form.control}
+                                          name="startDateTime"
+                                          render={({ field }) => (
+                                            <FormItem>
+                                              <FormLabel>Start Date & Time *</FormLabel>
+                                              <FormControl>
+                                                <DateTimePicker
+                                                  value={field.value}
+                                                  onChange={field.onChange}
+                                                />
+                                              </FormControl>
+                                              <FormMessage />
+                                            </FormItem>
+                                          )}
+                                        />
+              
+                          <FormField
+                                         control={form.control}
+                                         name="endDateTime"
+                                         render={({ field }) => (
+                                           <FormItem>
+                                             <FormLabel>End Date & Time *</FormLabel>
+                                             <FormControl>
+                                               <DateTimePicker
+                                                 value={field.value}
+                                                 onChange={field.onChange}
+                                               />
+                                             </FormControl>
+                                             <FormMessage />
+                                           </FormItem>
+                                         )}
+                                       />
 
             {/* Status */}
             <FormField

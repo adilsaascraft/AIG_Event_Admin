@@ -23,7 +23,7 @@ import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
 import { toast } from "sonner"
 import EntitySkeleton from "@/components/EntitySkeleton"
-import { getIndianFormattedDate} from "@/lib/formatIndianDate"
+import { formatShortDate, getIndianFormattedDate} from "@/lib/formatIndianDate"
 
 export default function SponsorRegistrationQuotaClient({ eventId }: { eventId: string }) {
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -48,18 +48,7 @@ const { data: summaryData } = useSWR(
   fetcher
 )
 
-// date converter 
-function formatShortDate(dateInput?: string | Date) {
-  if (!dateInput) return "N/A";
 
-  const date = new Date(dateInput);
-
-  return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 
 
@@ -186,20 +175,20 @@ const quotas = useMemo(() => {
       }
     },
   {
-  accessorKey: "startDate",
+  accessorKey: "startDateTime",
   header: sortableHeader("Start Date"),
   cell: ({ row }) => (
     <span className="text-extrabold font-medium">
-      {formatShortDate(row.original.startDate)}
+      {formatShortDate(row.original.startDateTime)}
     </span>
   )
 },
 {
-  accessorKey: "endDate",
+  accessorKey: "endDateTime",
   header: sortableHeader("End Date"),
   cell: ({ row }) => (
     <span className="text-extrabold font-medium">
-      {formatShortDate(row.original.endDate)}
+      {formatShortDate(row.original.endDateTime)}
     </span>
   )
 },

@@ -139,6 +139,9 @@ export const AllExpensesSchema = z.object({
   .refine((val) => [0, 5, 12, 18, 28, 40, 60].includes(val), {
     message: "Invalid GST rate. Allowed values: 0, 5, 12, 18, 28 , 40, 60.",
   }),
+  date: z.coerce.date({
+      message: "date is required",
+    }),
 
 });
 
@@ -206,3 +209,34 @@ export const IncomeSchema = z.object({
 });
 
 export type IncomeValues = z.infer<typeof IncomeSchema>;
+
+
+
+// Expense Note Schema 
+
+
+
+export const NoteFormSchema = z.object({
+  _id: z.string().optional(), // for Edit mode
+
+  termAndCondition: z
+    .string()
+    .min(1, 'Term and condition required.')
+    .max(1000, 'Term and condition can not exceed 1000 characters.'),
+
+    note: z
+    .string()
+    .min(1, 'Note is required.')
+    .max(1000, 'Note can not exceed 1000 characters.'),
+
+   bankDetail: z
+    .string()
+    .min(1, 'Bank detail is required.')
+    .max(1000, 'Bank detail can not exceed 1000 characters.'),
+
+
+ 
+})
+
+export type NoteFormValues = z.infer<typeof NoteFormSchema>
+

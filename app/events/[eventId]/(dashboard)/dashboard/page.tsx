@@ -144,10 +144,7 @@ export default function Dashboard() {
                 Visit Website
                 </button>
 
-                {/* Countdown */}
-                <div className="mt-3">
-                <CountdownTimer date={event.dates} />
-                </div>
+               
             </div>
             </div>
 

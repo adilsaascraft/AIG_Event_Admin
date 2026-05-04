@@ -8,40 +8,16 @@ export const RoomSchema = z.object({
   numberOfRooms: z
     .number({ invalid_type_error: "Must be a number" })
     .min(1, "At least 1 room required"),
-  startDateTime: z.coerce.date({
+  checkinDate: z.coerce.date({
     message: "Start date time is required",
   }),
-  endDateTime: z.coerce.date({
-    message: "End date time is required",
-  }),
 })
-
-  .refine((data) => data.startDateTime, {
-    message: "Start date & time is required",
-    path: ["startDateTime"],
-  })
-
-  .refine((data) => data.endDateTime, {
-    message: "End date & time is required",
-    path: ["endDateTime"],
-  })
-
-  // ✅ Logical validation
-  .refine(
-    (data) =>
-      data.startDateTime &&
-      data.endDateTime &&
-      data.endDateTime > data.startDateTime,
-    {
-      message: "End date must be after Start date",
-      path: ["endDateTime"],
-    }
-  );
 
 export type RoomFormValues = z.infer<typeof RoomSchema>;
 
 
 
+// Transfer Accomodation schema
 
 export const TransferAccommodationSchema = z.object({
   sponsorId: z

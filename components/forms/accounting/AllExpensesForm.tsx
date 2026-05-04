@@ -33,8 +33,14 @@ import {
 
 import { fetcher } from "@/lib/fetcher";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { DateTimePicker } from "@/components/DateTimePicker";
 
-export default function AllExpensesForm({ onSave }: any) {
+type AddExpenseFormProps = {
+  defaultValues?: Partial<z.infer<typeof AllExpensesSchema> & { _id: string }>
+  onSave: (entry: z.infer<typeof AllExpensesSchema> & { _id: string }) => void
+}
+
+export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFormProps) {
   const { eventId } = useParams();
   const [loading, setLoading] = useState(false);
   const [selectedHead, setSelectedHead] = useState("");
@@ -70,6 +76,9 @@ export default function AllExpensesForm({ onSave }: any) {
       unit: 1,
       unitType: "",
       gstTax: 0,
+      date: defaultValues?.date
+        ? new Date(defaultValues.date)
+        : undefined,
     },
   });
 
@@ -216,7 +225,7 @@ export default function AllExpensesForm({ onSave }: any) {
                   <FormLabel>Amount Per Unit *</FormLabel>
                   <FormControl>
                     <input
-                    placeholder="Enter amount for per unit"
+                      placeholder="Enter amount for per unit"
                       type="number"
                       value={field.value ?? ""}
                       onChange={(e) =>
@@ -239,7 +248,7 @@ export default function AllExpensesForm({ onSave }: any) {
                   <FormLabel>Total Unit *</FormLabel>
                   <FormControl>
                     <input
-                    placeholder="Enter total unit..."
+                      placeholder="Enter total unit..."
                       type="number"
                       value={field.value ?? ""}
                       onChange={(e) =>
@@ -262,7 +271,7 @@ export default function AllExpensesForm({ onSave }: any) {
                   <FormLabel>Unit Type *</FormLabel>
                   <FormControl>
                     <input
-                    placeholder="Enter unit type e.g, qty , piece, day etc"
+                      placeholder="Enter unit type e.g, qty , piece, day etc"
                       {...field}
                       className="w-full border p-2 rounded"
                     />
@@ -281,13 +290,31 @@ export default function AllExpensesForm({ onSave }: any) {
                   <FormLabel>GST Percentage (%)</FormLabel>
                   <FormControl>
                     <input
-                    placeholder="Enter gst percentage % amount"
+                      placeholder="Enter gst percentage % amount"
                       type="number"
                       value={field.value ?? ""}
                       onChange={(e) =>
                         field.onChange(Number(e.target.value))
                       }
                       className="w-full border p-2 rounded"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                      mode="date"
                     />
                   </FormControl>
                   <FormMessage />

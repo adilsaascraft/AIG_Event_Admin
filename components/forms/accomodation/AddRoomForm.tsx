@@ -73,8 +73,8 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
     defaultValues: {
       hotelId: "",
       numberOfRooms: 1,
-      startDateTime: undefined,
-      endDateTime: undefined,
+      checkinDate: undefined,
+      
     },
   });
 
@@ -85,11 +85,8 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
         _id: roomData._id,
         hotelId: roomData.hotelId?._id || "",
         numberOfRooms: roomData.numberOfRooms || 1,
-        startDateTime: roomData.startDateTime
-          ? new Date(roomData.startDateTime)
-          : undefined,
-        endDateTime: roomData.endDateTime
-          ? new Date(roomData.endDateTime)
+        checkinDate: roomData.checkinDate
+          ? new Date(roomData.checkinDate)
           : undefined,
       });
     }
@@ -119,8 +116,7 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
         body: JSON.stringify({
           hotelId: values.hotelId,
           numberOfRooms: values.numberOfRooms,
-          startDateTime: values.startDateTime,
-          endDateTime: values.endDateTime,
+          checkinDate: values.checkinDate,
         }),
       });
 
@@ -206,32 +202,15 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
             {/* START */}
             <FormField
               control={form.control}
-              name="startDateTime"
+              name="checkinDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date & Time *</FormLabel>
+                  <FormLabel>Check-in Date *</FormLabel>
                   <FormControl>
                     <DateTimePicker
                       value={field.value}
                       onChange={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* END */}
-            <FormField
-              control={form.control}
-              name="endDateTime"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>End Date & Time *</FormLabel>
-                  <FormControl>
-                    <DateTimePicker
-                      value={field.value}
-                      onChange={field.onChange}
+                      mode="date"
                     />
                   </FormControl>
                   <FormMessage />

@@ -145,14 +145,41 @@ export const RegistrationQuotaSchema = z.object({
     .min(1, "Quota is required.")
     .regex(/^\d+$/, "Quota must be a number.")
     .max(4, "Maximum quota number cannot exceed 9999."),
-    startDate: z.date({ required_error: "Start date is required." }),
-    endDate: z.date({ required_error: "End date is required." }),
-  status: z.enum(["Active", "Inactive"], {
-    required_error: "Status is required",
-  }),
+    startDateTime: z.coerce.date({
+      message: "Start date time is required",
+    }),
+    endDateTime: z.coerce.date({
+      message: "End date time is required",
+    }),
+    status: z
+      .string()
+      .min(1, 'Status is required.')
+      .max(30, 'Status cannot exceed 30 characters.'),
   usedRegistrations:z.number().optional(),
   remainingQuota:z.number().optional(),
 })
+// ✅ Required validation (after optional)
+  .refine((data) => data.startDateTime, {
+    message: "Start date & time is required",
+    path: ["startDateTime"],
+  })
+
+  .refine((data) => data.endDateTime, {
+    message: "End date & time is required",
+    path: ["endDateTime"],
+  })
+
+  // ✅ Logical validation
+  .refine(
+    (data) =>
+      data.startDateTime &&
+      data.endDateTime &&
+      data.endDateTime > data.startDateTime,
+    {
+      message: "End date must be after Start date",
+      path: ["endDateTime"],
+    }
+  );
 
 export type RegistrationQuotaValues = z.infer<typeof RegistrationQuotaSchema>
 
@@ -160,24 +187,23 @@ export type RegistrationQuotaValues = z.infer<typeof RegistrationQuotaSchema>
 
 // Sponsor Accomodation Quota Schema 
 export const AccomodationQuotaSchema = z.object({
-  _id: z.string().optional(), // For edit mode
+  _id: z.string().optional(),
+
   sponsorId: z.string().min(1, "Sponsor is required"),
-  sponsorName: z.string().optional(), // For UI display only
-  quota: z
-    .string()
-    .min(1, "Quota is required.")
-    .regex(/^\d+$/, "Quota must be a number.")
-    .max(4, "Maximum quota number cannot exceed 9999."),
-    startDate: z.date({ required_error: "Start date is required." }),
-    endDate: z.date({ required_error: "End date is required." }),
-  status: z.enum(["Active", "Inactive"], {
-    required_error: "Status is required",
-  }),
+
+  quotaId: z.string().min(1, "Date selection is required"),
+
+  numberOfQuota: z.coerce
+    .number()
+    .min(1, "Number of quota required"),
+
+  // UI only fields
+  hotelName: z.string().optional(),
+  checkinDate: z.string().optional(),
+  availableRooms: z.number().optional(),
 })
 
 export type AccomodationQuotaValues = z.infer<typeof AccomodationQuotaSchema>
-
-
 
 
 // Sponsor Travel Quota Schema 

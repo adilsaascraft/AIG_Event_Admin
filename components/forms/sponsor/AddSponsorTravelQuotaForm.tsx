@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { format } from 'date-fns'
 import { FaUserPlus } from "react-icons/fa"
 import { Calendar } from "@/components/ui/calendar"
-import { CalendarIcon} from 'lucide-react'
+import { CalendarIcon } from 'lucide-react'
 import InputWithIcon from "@/components/InputWithIcon"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
@@ -31,6 +31,7 @@ import {
   status,
 } from '@/lib/imports'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
+import { DateTimePicker } from '@/components/DateTimePicker'
 
 type SponsorType = {
   _id: string
@@ -59,34 +60,19 @@ export default function AddSponsorTravelQuotaForm({
       sponsorId: '',
       sponsorName: '',
       quota: '',
-      startDate: undefined,
-      endDate: undefined,
+      startDateTime: defaultValues?.startDateTime
+        ? new Date(defaultValues.startDateTime)
+        : undefined,
+
+      endDateTime: defaultValues?.endDateTime
+        ? new Date(defaultValues.endDateTime)
+        : undefined,
       status: 'Active',
       ...defaultValues,
     },
   })
 
-  // Auto-clear endDate when startDate becomes later
-  const startDate = form.watch("startDate")
-  const endDate = form.watch("endDate")
-  
-  useEffect(() => {
-    if (startDate && endDate && endDate < startDate) {
-      form.setValue("endDate", null as unknown as Date)
-    }
-  }, [startDate, endDate])
-  
-    useEffect(() => {
-      if (defaultValues) {
-        form.reset({
-          ...defaultValues,
-          startDate: defaultValues.startDate ? new Date(defaultValues.startDate) : undefined,
-          endDate: defaultValues.endDate ? new Date(defaultValues.endDate) : undefined,
-        })
-      } else {
-        form.reset({ ...form.getValues() })
-      }
-    }, [defaultValues, form])
+
 
   // ---- fetch sponsors ----
   useEffect(() => {
@@ -125,57 +111,57 @@ export default function AddSponsorTravelQuotaForm({
   // On Submit Function 
 
   async function onSubmit(data: z.infer<typeof RegistrationQuotaSchema>) {
-  try {
-    setLoading(true)
-    const token = localStorage.getItem('token')
-    if (!token) throw new Error('Unauthorized! Token not found.')
+    try {
+      setLoading(true)
+      const token = localStorage.getItem('token')
+      if (!token) throw new Error('Unauthorized! Token not found.')
 
-    const bodyData = {
-      sponsorId: data.sponsorId,
-      quota: Number(data.quota),
-      status: data.status,
-      startDate: data.startDate ? new Date(data.startDate).toISOString() : null,
-      endDate: data.endDate ? new Date(data.endDate).toISOString() : null,
+      const bodyData = {
+        sponsorId: data.sponsorId,
+        quota: Number(data.quota),
+        status: data.status,
+        startDateTime: data.startDateTime ? new Date(data.startDateTime).toISOString() : null,
+        endDateTime: data.endDateTime ? new Date(data.endDateTime).toISOString() : null,
+      }
+
+      let url = ''
+      let method = ''
+
+      if (defaultValues?._id) {
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/travel-quotas/${defaultValues._id}`
+        method = 'PUT'
+      } else {
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/travel-quotas`
+        method = 'POST'
+      }
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(bodyData),
+      })
+
+      const result = await res.json()
+      if (!res.ok) throw new Error(result.message || 'Failed to save quota')
+
+      toast(
+        defaultValues?._id
+          ? 'Quota has been updated successfully!'
+          : 'Quota has been created successfully!',
+        { description: getIndianFormattedDate() }
+      )
+
+      onSave?.(result.data)
+      form.reset()
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong ❌')
+    } finally {
+      setLoading(false)
     }
-
-    let url = ''
-    let method = ''
-
-    if (defaultValues?._id) {
-      url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/travel-quotas/${defaultValues._id}`
-      method = 'PUT'
-    } else {
-      url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/travel-quotas`
-      method = 'POST'
-    }
-
-    const res = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(bodyData),
-    })
-
-    const result = await res.json()
-    if (!res.ok) throw new Error(result.message || 'Failed to save quota')
-
-    toast(
-      defaultValues?._id
-        ? 'Quota has been updated successfully!'
-        : 'Quota has been created successfully!',
-      { description: getIndianFormattedDate() }
-    )
-
-    onSave?.(result.data)
-    form.reset()
-  } catch (err: any) {
-    toast.error(err.message || 'Something went wrong ❌')
-  } finally {
-    setLoading(false)
   }
-}
 
 
   return (
@@ -244,44 +230,41 @@ export default function AddSponsorTravelQuotaForm({
               )}
             />
 
-            {/* Start & End Date */}
-{[ { name: "startDate", label: "Start Date" }, { name: "endDate", label: "End Date" } ].map((item) => (
-  <FormField
-    key={item.name}
-    control={form.control}
-    name={item.name as "startDate" | "endDate"}
-    render={({ field }) => (
-      <FormItem className="flex flex-col">
-        <FormLabel>{item.label} *</FormLabel>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className={`w-full pl-3 text-left font-normal ${!field.value ? "text-muted-foreground" : ""}`}>
-              {field.value ? format(field.value, "dd MMM yyyy") : "Pick a date"}
-              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={field.value}
-              onSelect={field.onChange}
-              initialFocus
-              disabled={(date) => {
-                if (item.name === "startDate") return date < new Date(new Date().setHours(0, 0, 0, 0))
-                if (item.name === "endDate") {
-                  const start = form.watch("startDate")
-                  if (start) return date < start
-                }
-                return false
-              }}
+            {/* Start & End Dates */}
+            <FormField
+              control={form.control}
+              name="startDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </PopoverContent>
-        </Popover>
-        <FormMessage />
-      </FormItem>
-    )}
-  />
-))}
+
+            <FormField
+              control={form.control}
+              name="endDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>End Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
 
             {/* Status */}
             <FormField
@@ -339,8 +322,8 @@ export default function AddSponsorTravelQuotaForm({
               ? 'Updating...'
               : 'Creating...'
             : defaultValues?._id
-            ? 'Update'
-            : 'Create'}
+              ? 'Update'
+              : 'Create'}
         </Button>
       </div>
     </div>

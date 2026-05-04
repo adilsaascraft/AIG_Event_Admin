@@ -20,6 +20,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
+import CountdownTimer from './CountdownTimer'
+import EventProgressBar from './EventProgressBar'
 
 
 type EventCardProps = {
@@ -64,7 +66,7 @@ const currentStatus = statusMap[event.dynamicStatus] || statusMap.Upcoming
   return (
     <Card className="flex flex-col md:flex-row items-start md:items-center p-4 gap-4 relative shadow-sm">
       {/* Event Image */}
-      <div className="w-[150px] h-[200px] relative">
+      <div className="w-[300px] h-[250px] relative">
         <Image
           src={event.eventImage}
           alt={event.eventName}
@@ -75,88 +77,69 @@ const currentStatus = statusMap[event.dynamicStatus] || statusMap.Upcoming
       </div>
 
       {/* Content */}
-      <CardContent className="flex-1 p-0 space-y-2 text-sm">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-bold text-sky-800">
-            {event.eventName}
-          </h2>
-          <span
-            className={clsx(
-              "inline-flex items-center text-xs font-semibold px-2 py-1 rounded",
-              currentStatus.color
-            )}
-          >
-            {currentStatus.icon}
-            {displayStatus}
-          </span>
-        </div>
+      <CardContent className="p-0 space-y-2 text-sm">
+            <h3 className="text-base font-semibold text-sky-800 truncate">
+              {event.eventName}
+            </h3>
 
-        <div className="flex items-center gap-2">
-          <MapIcon size={16} />
-          <span>{event.venueName?.venueName}</span>
-        </div>
-
-        {/* ✅ FIXED DATE */}
-        <div className="flex items-center gap-2">
-          <Calendar size={16} />
-          <span>
-            {formattedStart} - {formattedEnd}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1">
-            <Tag size={16} />
-            <span>{event.eventType}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Layers size={16} />
-            <span>{event.eventCategory}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1">
-            <Users size={16} />
-            <span>{event.organizer?.organizerName}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Building2 size={16} />
-            <span>{event.department?.departmentName}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1">
-            <Layers size={16} />
-            <span>{event.groupName?.groupName}</span>
-          </div>
-
-          {event.brochureUpload && (
-            <div className="flex items-center gap-1">
-              <FileText size={16} />
-              <a
-                href={event.brochureUpload}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-700 hover:underline"
-              >
-                View Brochure
-              </a>
+            <div className="flex items-center gap-2 text-gray-600">
+              <MapIcon size={14} />
+              <span className="truncate">
+                {event.venueName?.venueName}
+              </span>
             </div>
-          )}
-        </div>
 
-        <div className="flex items-center gap-2">
-          <MapPin size={16} />
-          <span>
-            {[event.city, event.state, event.country]
-              .filter(Boolean)
-              .join(", ")}
-          </span>
-        </div>
-      </CardContent>
+            {/* ✅ FIXED DATE */}
+            <div className="flex items-center gap-2 text-gray-600">
+              <Calendar size={14} />
+              <span>
+                {formattedStart} – {formattedEnd}
+              </span>
+            </div>
 
+            <div className="flex items-center gap-4 text-gray-700">
+              <div className="flex items-center gap-1">
+                <Tag size={14} />
+                <span>{event.eventType}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Layers size={14} />
+                <span>{event.eventCategory}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 text-gray-700">
+              <div className="flex items-center gap-1">
+                <Users size={14} />
+                <span className="truncate">
+                  {event.organizer?.organizerName}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Building2 size={14} />
+                <span className="truncate">
+                  {event.department?.departmentName}
+                </span>
+              </div>
+            </div>
+
+           
+            {/* ⏳ Countdown */}
+              {event.dynamicStatus === "Upcoming" && (
+                <CountdownTimer
+                  startDateTime={event.startDateTime}
+                  endDateTime={event.endDateTime}
+                  dynamicStatus={event.dynamicStatus}
+                />
+              )}
+
+              {/* 📊 Progress bar (Live only) */}
+              <EventProgressBar
+                startDateTime={event.startDateTime}
+                endDateTime={event.endDateTime}
+                status={event.dynamicStatus}
+              />
+          </CardContent>
       {/* Manage Button */}
       <div className="absolute top-4 right-4">
         <Button

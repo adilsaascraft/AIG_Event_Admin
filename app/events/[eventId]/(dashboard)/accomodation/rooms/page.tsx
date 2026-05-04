@@ -31,7 +31,7 @@ import { toast } from "sonner"
 import { fetchClient } from "@/lib/fetchClient"
 import { fetcher } from "@/lib/fetcher"
 import EntitySkeleton from "@/components/EntitySkeleton"
-import { getIndianFormattedDate } from "@/lib/formatIndianDate"
+import { formatShortDate, getIndianFormattedDate } from "@/lib/formatIndianDate"
 
 // ----------------------
 // UPDATED TYPE
@@ -39,13 +39,14 @@ type Room = {
   _id: string
   numberOfRooms: number
   availableRooms: number
-  startDateTime: string
-  endDateTime: string
-  createdAt: string
+  checkinDate: string
+ 
 
   hotelId?: {
     _id: string
     hotelName: string
+    checkinTime: string
+    checkoutTime: string
   }
 }
 
@@ -65,8 +66,8 @@ export default function RoomClient() {
   const rooms: Room[] = useMemo(() => {
     return (data?.data ?? []).sort(
       (a: Room, b: Room) =>
-        new Date(a.startDateTime).getTime() -
-        new Date(b.startDateTime).getTime()
+        new Date(a.checkinDate).getTime() -
+        new Date(b.checkinDate).getTime()
     )
   }, [data])
 
@@ -128,22 +129,28 @@ export default function RoomClient() {
 
     // HOTEL
     {
-      id: "hotel",
-      accessorFn: (row) => row.hotelId?.hotelName,
-      header: sortableHeader("Hotel"),
-      cell: ({ row }) => row.original.hotelId?.hotelName || "-",
-    },
+  id: "hotelName",
+  accessorFn: (row) => row.hotelId?.hotelName,
+  header: sortableHeader("Hotel Name"),
+  cell: ({ row }) => row.original.hotelId?.hotelName || "-",
+},
+{
+  id: "checkinTime",
+  accessorFn: (row) => row.hotelId?.checkinTime,
+  header: sortableHeader("Standard Check-in Time"),
+  cell: ({ row }) => row.original.hotelId?.checkinTime || "-",
+},
+{
+  id: "checkoutTime",
+  accessorFn: (row) => row.hotelId?.checkoutTime,
+  header: sortableHeader("Standard Check-out Time"),
+  cell: ({ row }) => row.original.hotelId?.checkoutTime || "-",
+},
 
     // TOTAL ROOMS
     {
       accessorKey: "numberOfRooms",
       header: sortableHeader("Total Rooms"),
-    },
-
-    // AVAILABLE ROOMS
-    {
-      accessorKey: "availableRooms",
-      header: sortableHeader("Available"),
     },
 
     // ✅ PROGRESS BAR COLUMN
@@ -165,7 +172,7 @@ export default function RoomClient() {
         return (
           <div className="w-[160px] space-y-1">
             <div className="flex justify-between text-xs">
-              <span>{used}/{total} booked</span>
+              <span>{used}/{total} Room Assigned</span>
               <span>{Math.round(percentage)}%</span>
             </div>
 
@@ -183,29 +190,11 @@ export default function RoomClient() {
 
     // START DATE
     {
-      id: "startDate",
-      accessorFn: (row) => new Date(row.startDateTime),
-      header: sortableHeader("Start Date"),
+      id: "checkinDate",
+      accessorFn: (row) => new Date(row.checkinDate),
+      header: sortableHeader("Check-in Date"),
       cell: ({ row }) =>
-        getIndianFormattedDate(new Date(row.original.startDateTime)),
-    },
-
-    // END DATE
-    {
-      id: "endDate",
-      accessorFn: (row) => new Date(row.endDateTime),
-      header: sortableHeader("End Date"),
-      cell: ({ row }) =>
-        getIndianFormattedDate(new Date(row.original.endDateTime)),
-    },
-
-    // CREATED
-    {
-      id: "created",
-      accessorFn: (row) => new Date(row.createdAt),
-      header: sortableHeader("Created"),
-      cell: ({ row }) =>
-        getIndianFormattedDate(new Date(row.original.createdAt)),
+        formatShortDate(new Date(row.original.checkinDate)),
     },
 
     // ACTIONS

@@ -13,9 +13,14 @@ export const getIndianFormattedDate = (date: Date = new Date()) => {
 };
 
 
-export const formatShortDate = (date:Date = new Date()) => {
+export const formatShortDate = (input?: string | Date) => {
+  if (!input) return "-"
 
-  return date.toLocaleDateString("en-US", {
+  const date = input instanceof Date ? input : new Date(input)
+
+  if (isNaN(date.getTime())) return "-"
+
+  return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -35,5 +40,73 @@ function formatDateOnly(dateStr: string) {
 function formatEventDates(start: string, end: string) {
   return `${formatDateOnly(start)} - ${formatDateOnly(end)}`;
 }
+
+
+
+// Additional format variations
+
+// 1. Day Month Year (e.g., 05 October 2026)
+export const formatDayMonthYear = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+// 2. Month Day Year (e.g., October 05, 2026)
+export const formatMonthDayYear = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
+
+// 3. Year Month Day (e.g., 2026 October 05)
+export const formatYearMonthDay = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "long",
+    day: "2-digit",
+  });
+};
+
+// 4. Short Day Month Year (e.g., 05 Oct 2026)
+export const formatShortDayMonthYear = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+// 5. Month Year only (e.g., October 2026)
+export const formatMonthYear = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
+};
+
+// 6. Numeric format DD/MM/YYYY (Indian style)
+export const formatNumericIndian = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-IN");
+};
+
+// 7. Numeric format MM/DD/YYYY (US style)
+export const formatNumericUS = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-US");
+};
+
+// 8. With weekday (e.g., Monday, 05 October 2026)
+export const formatWithWeekday = (date: Date = new Date()) => {
+  return date.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+};
 
 
