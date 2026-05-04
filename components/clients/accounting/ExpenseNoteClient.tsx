@@ -205,7 +205,7 @@ export default function NoteClient() {
 
    {/* Cards */}
    <div className="flex justify-center">
-    <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="w-full p-4">
      {notes.map((note) => (
       <NoteCard
        key={note._id}
