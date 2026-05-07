@@ -28,7 +28,19 @@ export interface SideTab {
 }
 
 const sideTabs: SideTab[] = [
-  { name: "Dashboard", icon: LayoutDashboard, baseUrl: "dashboard", subtabs: [] },
+  {
+    name: "Home",
+    icon: Home,
+    baseUrl: "",
+    subtabs: [],
+  },
+
+  {
+    name: "Dashboard",
+    icon: LayoutDashboard,
+    baseUrl: "dashboard",
+    subtabs: [],
+  },
 
   {
     name: "Registration",

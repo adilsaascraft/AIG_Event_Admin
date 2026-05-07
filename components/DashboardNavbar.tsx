@@ -39,14 +39,18 @@ import {
 import { mutate as globalMutate } from "swr";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import { useBreakpoint } from "@/hooks/useDevice";
+import { formatShortDate } from "@/lib/formatIndianDate";
 
 // ---------------- Utilities ------------------
-const getStatusClass = (status: string) =>
-  ({
-    live: "bg-green-100 text-green-700",
-    completed: "bg-blue-100 text-blue-700",
-    running: "bg-yellow-100 text-yellow-700",
-  }[status?.toLowerCase()] || "bg-gray-100 text-gray-600");
+const getStatusClass = (status: string) => {
+  const map: Record<string, string> = {
+    Live: "bg-green-100 text-green-700 border-green-200",
+    Upcoming: "bg-purple-100 text-purple-700 border-purple-200",
+    Past: "bg-orange-100 text-orange-700 border-orange-200",
+  };
+
+  return map[status] || "bg-gray-100 text-gray-700";
+};
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return "";
@@ -68,7 +72,13 @@ export default function DashboardNavbar() {
   const [eventData, setEventData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+const formattedStart = eventData?.startDateTime
+    ? formatShortDate(new Date(eventData.startDateTime))
+    : ""
 
+  const formattedEnd = eventData?.endDateTime
+    ? formatShortDate(new Date(eventData.endDateTime))
+    : ""
   // Show dropdown BELOW 1280px (NOT lg 1024px)
   const isDesktop = breakpoint === "xl" || breakpoint === "xl2" || breakpoint === "2xl";
   const showDropdown = !isDesktop;
@@ -152,19 +162,20 @@ export default function DashboardNavbar() {
               {eventData?.dynamicStatus && (
                 <span
                   className={`
-                    hidden sm:inline px-2 py-1 rounded-full text-xs font-semibold
-                    ${getStatusClass(eventData.dynamicStatus)}
-                  `}
+      hidden sm:inline
+      px-3 py-1 rounded-full text-xs font-semibold border
+      ${getStatusClass(eventData.dynamicStatus)}
+    `}
                 >
-                  {eventData.dynamicStatus.toUpperCase()}
+                  {eventData.dynamicStatus}
                 </span>
               )}
             </div>
 
-            {eventData && (
+             {eventData && (
               <div className="flex items-center text-xs sm:text-sm text-white/90 gap-2 flex-wrap">
                 <span>
-                  {`${formatDate(eventData.startDate)} - ${formatDate(eventData.endDate)}`}
+                  {`${formattedStart} - ${formattedEnd}`}
                 </span>
                 <span className="hidden sm:inline">|</span>
                 <span className="flex items-center gap-1">

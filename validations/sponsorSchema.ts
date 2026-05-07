@@ -40,7 +40,30 @@ export type SponsorHallValues = z.infer<typeof SponsorHallSchema>;
 
 
 
+const MIN_PDF_SIZE = 1 * 1024
+const MAX_PDF_SIZE = 2 * 1024 * 1024
 
+const isBrowser = typeof window !== "undefined"
+
+/* ================= PDF ================= */
+const idSchema = z.union([
+  z.literal(""),
+  z.string().url(),
+  z
+    .any()
+    .refine((files) => {
+      if (!isBrowser) return true
+      return files instanceof FileList && files.length === 1
+    }, "Upload Floor Plan in PDF.")
+    .refine((files) => {
+      if (!isBrowser) return true
+      return files[0]?.type === "application/pdf"
+    }, "Only PDF allowed.")
+    .refine((files) => {
+      if (!isBrowser) return true
+      return files[0]?.size <= MAX_PDF_SIZE
+    }, "Max 2MB allowed."),
+])
 // Sponsor Booth Schema and Types
 export const SponsorBoothSchema = z.object({
   _id: z.string().optional(), // for Edit mode
@@ -55,23 +78,18 @@ export const SponsorBoothSchema = z.object({
     .min(1, "Status is required.")
     .max(50, "Status cannot exceed 50 characters."),
 
-  hall: z
+  hallId: z
     .string()
     .min(1, "hall name is required.")
     .max(50, "hall name cannot exceed 50 characters."),
+    hallName: z.string().optional(),
 
   stallType: z
     .string()
     .min(1, "stall type is required.")
     .max(50, "stall type cannot exceed 50 characters."),
 
-  boothImageUpload: z
-    .instanceof(File)
-    .refine(
-      (file) => file.type === "application/pdf",
-      "Please upload a PDF file only."
-    )
-    .optional(),
+  boothImageUpload: idSchema,
 })
 
 export type SponsorBoothValues = z.infer<typeof SponsorBoothSchema>
@@ -151,10 +169,6 @@ export const RegistrationQuotaSchema = z.object({
     endDateTime: z.coerce.date({
       message: "End date time is required",
     }),
-    status: z
-      .string()
-      .min(1, 'Status is required.')
-      .max(30, 'Status cannot exceed 30 characters.'),
   usedRegistrations:z.number().optional(),
   remainingQuota:z.number().optional(),
 })

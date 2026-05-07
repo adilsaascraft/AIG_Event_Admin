@@ -31,7 +31,7 @@ import { toast } from "sonner"
 import { fetchClient } from "@/lib/fetchClient"
 import { fetcher } from "@/lib/fetcher"
 import EntitySkeleton from "@/components/EntitySkeleton"
-import { formatShortDate, getIndianFormattedDate } from "@/lib/formatIndianDate"
+import { getIndianFormattedDate } from "@/lib/formatIndianDate"
 
 // ----------------------
 // UPDATED TYPE
@@ -39,8 +39,9 @@ type Room = {
   _id: string
   numberOfRooms: number
   availableRooms: number
-  checkinDate: string
- 
+  checkinDateTime: string
+  checkoutDateTime: string
+
 
   hotelId?: {
     _id: string
@@ -61,15 +62,9 @@ export default function RoomClient() {
     `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/add-rooms`,
     fetcher
   )
-
-  // ✅ SORTED DATA (by start date)
   const rooms: Room[] = useMemo(() => {
-    return (data?.data ?? []).sort(
-      (a: Room, b: Room) =>
-        new Date(a.checkinDate).getTime() -
-        new Date(b.checkinDate).getTime()
-    )
-  }, [data])
+    return data?.data ?? [];
+  }, [data]);
 
   // ----------------------
   const handleAdd = () => {
@@ -129,23 +124,12 @@ export default function RoomClient() {
 
     // HOTEL
     {
-  id: "hotelName",
-  accessorFn: (row) => row.hotelId?.hotelName,
-  header: sortableHeader("Hotel Name"),
-  cell: ({ row }) => row.original.hotelId?.hotelName || "-",
-},
-{
-  id: "checkinTime",
-  accessorFn: (row) => row.hotelId?.checkinTime,
-  header: sortableHeader("Standard Check-in Time"),
-  cell: ({ row }) => row.original.hotelId?.checkinTime || "-",
-},
-{
-  id: "checkoutTime",
-  accessorFn: (row) => row.hotelId?.checkoutTime,
-  header: sortableHeader("Standard Check-out Time"),
-  cell: ({ row }) => row.original.hotelId?.checkoutTime || "-",
-},
+      id: "hotelName",
+      accessorFn: (row) => row.hotelId?.hotelName,
+      header: sortableHeader("Hotel Name"),
+      cell: ({ row }) => row.original.hotelId?.hotelName || "-",
+    },
+
 
     // TOTAL ROOMS
     {
@@ -190,12 +174,44 @@ export default function RoomClient() {
 
     // START DATE
     {
-      id: "checkinDate",
-      accessorFn: (row) => new Date(row.checkinDate),
-      header: sortableHeader("Check-in Date"),
-      cell: ({ row }) =>
-        formatShortDate(new Date(row.original.checkinDate)),
+      header: sortableHeader("Check-in Date & Time"),
+      accessorKey: "checkinDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.checkinDateTime;
+
+        if (!dt) return <span className="text-muted-foreground">N/A</span>;
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        );
+      },
     },
+
+    {
+      header: sortableHeader("Check-out Date & Time"),
+      accessorKey: "checkoutDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.checkoutDateTime;
+
+        if (!dt) return <span className="text-muted-foreground">N/A</span>;
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        );
+      },
+    },
+
+
+
+
 
     // ACTIONS
     {
@@ -229,6 +245,7 @@ export default function RoomClient() {
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => handleDelete(row.original._id)}
+                  className="bg-red-600 hover:bg-red-700"
                 >
                   Confirm
                 </AlertDialogAction>

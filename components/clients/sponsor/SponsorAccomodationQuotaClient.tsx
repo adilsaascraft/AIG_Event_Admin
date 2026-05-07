@@ -23,6 +23,7 @@ import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
 import { toast } from "sonner"
 import EntitySkeleton from "@/components/EntitySkeleton"
 import { fetcher } from "@/lib/fetcher"
+import { getIndianFormattedDate } from "@/lib/formatIndianDate"
 
 /* ================= COMPONENT ================= */
 
@@ -39,16 +40,7 @@ export default function SponsorAccomodationQuotaClient({
     fetcher
   )
 
-  /* ================= FORMAT ================= */
 
-  function formatShortDate(dateInput?: string) {
-    if (!dateInput) return "N/A"
-    return new Date(dateInput).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-  }
 
   /* ================= DATA MAPPING ================= */
 
@@ -65,8 +57,11 @@ export default function SponsorAccomodationQuotaClient({
 
         quotaId: q.quotaId?._id,
         hotelName: q.quotaId?.hotelId?.hotelName,
-        checkinDate: q.quotaId?.checkinDate,
-        checkinTime: q.quotaId?.hotelId?.checkinTime,
+        checkinDateTime:
+          q.quotaId?.checkinDateTime,
+
+        checkoutDateTime:
+          q.quotaId?.checkoutDateTime,
 
         numberOfQuota: q.numberOfQuota,
       }))
@@ -141,28 +136,57 @@ export default function SponsorAccomodationQuotaClient({
 
     {
       accessorKey: "sponsorName",
-      header: sortableHeader("Sponsor"),
+      header: sortableHeader("Sponsor Name"),
     },
 
     {
       accessorKey: "hotelName",
-      header: sortableHeader("Hotel"),
+      header: sortableHeader("Hotel Name"),
+    },
+    {
+      accessorKey: "numberOfQuota",
+      header: sortableHeader("No. of Quota"),
     },
 
     {
-      accessorKey: "checkinDate",
-      header: sortableHeader("Check-in Date"),
-      cell: ({ row }) => formatShortDate(row.original.checkinDate),
+      header: sortableHeader("Check-in Date & Time"),
+      accessorKey: "checkinDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.checkinDateTime;
+
+        if (!dt) return <span className="text-muted-foreground">N/A</span>;
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        );
+      },
     },
 
     {
-      accessorKey: "checkinTime",
-      header: "Check-in Time",
+      header: sortableHeader("Check-out Date & Time"),
+      accessorKey: "checkoutDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.checkoutDateTime;
+
+        if (!dt) return <span className="text-muted-foreground">N/A</span>;
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        );
+      },
     },
 
     {
       accessorKey: "numberOfQuota",
-      header: sortableHeader("Quota"),
+      header: sortableHeader("No. of Quota"),
     },
 
     {
@@ -196,7 +220,7 @@ export default function SponsorAccomodationQuotaClient({
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
-                className="bg-red-600 hover:bg-red-700"
+                  className="bg-red-600 hover:bg-red-700"
                   onClick={() =>
                     handleDelete(
                       row.original._id,

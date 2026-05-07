@@ -142,6 +142,10 @@ export const AllExpensesSchema = z.object({
   date: z.coerce.date({
       message: "date is required",
     }),
+    description: z
+    .string()
+    .min(1, "Short Description is required.")
+    .max(100, "Short Description cannot exceed 100 characters."),
 
 });
 

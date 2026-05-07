@@ -38,7 +38,7 @@ type RoomType = {
     checkinTime: string
   }
   availableRooms: number
-  checkinDate: string
+  checkinDateTime: string
 }
 
 type SponsorType = {
@@ -296,7 +296,7 @@ export default function AddSponsorAccomodationQuotaForm({
                       <SelectContent>
                         {hotelDates.map((r) => (
                           <SelectItem key={r._id} value={r._id}>
-                            {format(new Date(r.checkinDate), "dd/MM/yyyy")} —{" "}
+                            {format(new Date(r.checkinDateTime), "dd/MM/yyyy")} —{" "}
                             {r.hotelId.checkinTime}
                           </SelectItem>
                         ))}

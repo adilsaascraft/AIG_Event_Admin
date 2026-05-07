@@ -294,6 +294,7 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
                                 <FormLabel>Start Date & Time *</FormLabel>
                                 <FormControl>
                                   <DateTimePicker
+                                  disabled={false}
                                     value={field.value}
                                     onChange={field.onChange}
                                   />
@@ -311,6 +312,7 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
                                <FormLabel>End Date & Time *</FormLabel>
                                <FormControl>
                                  <DateTimePicker
+                                 disabled={false}
                                    value={field.value}
                                    onChange={field.onChange}
                                  />

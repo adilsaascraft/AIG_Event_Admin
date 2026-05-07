@@ -40,7 +40,7 @@ import {
   ChevronsUpDown,
 } from "@/lib/imports";
 
-import { AllTravelSchema, AllTravelValues } from "@/validations/travelSchema";
+import { AllTravelSchema} from "@/validations/travelSchema";
 import InputWithIcon from "@/components/InputWithIcon";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { FaMap } from "react-icons/fa";
@@ -424,6 +424,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                     <FormLabel>Arrival Date & Time *</FormLabel>
                     <FormControl>
                       <DateTimePicker
+                      disabled={false}
                         value={field.value}
                         onChange={field.onChange}
                       />
@@ -496,6 +497,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                     <FormLabel>Departure Date & Time *</FormLabel>
                     <FormControl>
                       <DateTimePicker
+                      disabled={false}
                         value={field.value}
                         onChange={field.onChange}
                       />

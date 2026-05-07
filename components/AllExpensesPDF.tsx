@@ -208,7 +208,17 @@ export default function AllExpensesPDF({ data }: any) {
                     })}
                   </Text>
 
-                  <Text style={styles.colName}>{exp.name}</Text>
+                  <View style={styles.colName}>
+                    <Text style={{ fontWeight: "normal" }}>
+                      {exp.name}
+                    </Text>
+
+                    {exp.description && (
+                      <Text style={{ fontSize: 8, color: "#555" }}>
+                        {exp.description}
+                      </Text>
+                    )}
+                  </View>
 
                   <Text style={styles.col}>{exp.baseAmount}</Text>
                   <Text style={styles.col}>{exp.unit}</Text>

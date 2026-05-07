@@ -263,6 +263,7 @@ export default function AddIncomeForm({
          <FormLabel>Date & Time *</FormLabel>
          <FormControl>
           <DateTimePicker
+          disabled={false}
            value={field.value}
            onChange={field.onChange}
           />

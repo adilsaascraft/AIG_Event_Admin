@@ -64,113 +64,144 @@ const currentStatus = statusMap[event.dynamicStatus] || statusMap.Upcoming
   const displayStatus = event.dynamicStatus
 
   return (
-    <Card className="flex flex-col md:flex-row items-start md:items-center p-4 gap-4 relative shadow-sm">
-      {/* Event Image */}
-      <div className="w-[300px] h-[250px] relative">
-        <Image
-          src={event.eventImage}
-          alt={event.eventName}
-          fill
-          sizes="(max-width: 150px) 100vw, 200px"
-          className="object-cover rounded-md"
+    <Card className="flex flex-col md:flex-row p-4 gap-4 relative shadow-sm overflow-hidden">
+
+  {/* Event Image */}
+  <div className="w-full md:w-[300px] h-[220px] md:h-[250px] relative shrink-0">
+    <Image
+      src={event.eventImage}
+      alt={event.eventName}
+      fill
+      sizes="(max-width: 768px) 100vw, 300px"
+      className="object-cover rounded-md"
+    />
+  </div>
+
+  {/* Content */}
+  <CardContent className="p-0 space-y-3 text-sm flex-1 min-w-0 w-full">
+
+   <div className="flex items-center gap-4 flex-wrap">
+  {/* Event Name */}
+  <h3 className="text-base font-semibold text-sky-800 leading-6 break-words">
+    {event.eventName}
+  </h3>
+
+  {/* Status Badge */}
+  <div
+    className={clsx(
+      "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium",
+      currentStatus.color
+    )}
+  >
+    {currentStatus.icon}
+    {displayStatus}
+  </div>
+</div>
+
+    {/* Venue */}
+    <div className="flex items-start gap-2 text-gray-600 w-full">
+      <MapIcon size={14} className="mt-1 shrink-0" />
+      <span className="break-words whitespace-normal">
+        {event.venueName?.venueName}
+      </span>
+    </div>
+
+    {/* Date */}
+    <div className="flex items-start gap-2 text-gray-600 w-full">
+      <Calendar size={14} className="mt-1 shrink-0" />
+      <span className="break-words whitespace-normal">
+        {formattedStart} – {formattedEnd}
+      </span>
+    </div>
+
+    {/* Type + Category */}
+    <div className="flex flex-wrap items-start gap-4 text-gray-700">
+      <div className="flex items-start gap-1 min-w-0">
+        <Tag size={14} className="mt-1 shrink-0" />
+        <span className="break-words whitespace-normal">
+          {event.eventType}
+        </span>
+      </div>
+
+      <div className="flex items-start gap-1 min-w-0">
+        <Layers size={14} className="mt-1 shrink-0" />
+        <span className="break-words whitespace-normal">
+          {event.eventCategory}
+        </span>
+      </div>
+    </div>
+
+    {/* Organizer + Department */}
+    <div className="flex flex-wrap items-start gap-4 text-gray-700">
+      <div className="flex items-start gap-1 min-w-0">
+        <Users size={14} className="mt-1 shrink-0" />
+        <span className="break-words whitespace-normal">
+          {event.organizer?.organizerName}
+        </span>
+      </div>
+
+      <div className="flex items-start gap-1 min-w-0">
+        <Building2 size={14} className="mt-1 shrink-0" />
+        <span className="break-words whitespace-normal">
+          {event.department?.departmentName}
+        </span>
+      </div>
+    </div>
+
+    {/* Group + Brochure */}
+    <div className="flex flex-wrap items-start gap-4 text-gray-700">
+      <div className="flex items-start gap-1 min-w-0">
+        <Layers size={14} className="mt-1 shrink-0" />
+        <span className="break-words whitespace-normal">
+          {event.groupName?.groupName}
+        </span>
+      </div>
+
+      {event.brochureUpload && (
+        <div className="flex items-start gap-1">
+          <FileText size={14} className="mt-1 shrink-0" />
+          <a
+            href={event.brochureUpload}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sky-700 hover:underline break-all"
+          >
+            View Brochure
+          </a>
+        </div>
+      )}
+    </div>
+
+    {/* Countdown */}
+    {event.dynamicStatus === "Upcoming" && (
+      <div className="w-full">
+        <CountdownTimer
+          startDateTime={event.startDateTime}
+          endDateTime={event.endDateTime}
+          dynamicStatus={event.dynamicStatus}
         />
       </div>
+    )}
 
-      {/* Content */}
-      <CardContent className="p-0 space-y-2 text-sm">
-            <h3 className="text-base font-semibold text-sky-800 truncate">
-              {event.eventName}
-            </h3>
+    {/* Progress bar */}
+    <div className="w-full">
+      <EventProgressBar
+        startDateTime={event.startDateTime}
+        endDateTime={event.endDateTime}
+        status={event.dynamicStatus}
+      />
+    </div>
+  </CardContent>
 
-            <div className="flex items-center gap-2 text-gray-600">
-              <MapIcon size={14} />
-              <span className="truncate">
-                {event.venueName?.venueName}
-              </span>
-            </div>
-
-            {/* ✅ FIXED DATE */}
-            <div className="flex items-center gap-2 text-gray-600">
-              <Calendar size={14} />
-              <span>
-                {formattedStart} – {formattedEnd}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 text-gray-700">
-              <div className="flex items-center gap-1">
-                <Tag size={14} />
-                <span>{event.eventType}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Layers size={14} />
-                <span>{event.eventCategory}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 text-gray-700">
-              <div className="flex items-center gap-1">
-                <Users size={14} />
-                <span className="truncate">
-                  {event.organizer?.organizerName}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Building2 size={14} />
-                <span className="truncate">
-                  {event.department?.departmentName}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 text-gray-700">
-              <div className="flex items-center gap-1">
-                <Layers size={14} />
-                <span className="truncate">
-                  {event.groupName?.groupName}
-                </span>
-              </div>
-
-              {event.brochureUpload && (
-                <div className="flex items-center gap-1">
-                  <FileText size={14} />
-                  <a
-                    href={event.brochureUpload}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sky-700 hover:underline"
-                  >
-                    View Brochure
-                  </a>
-                </div>
-              )}
-            </div>
-
-           
-            {/* ⏳ Countdown */}
-              {event.dynamicStatus === "Upcoming" && (
-                <CountdownTimer
-                  startDateTime={event.startDateTime}
-                  endDateTime={event.endDateTime}
-                  dynamicStatus={event.dynamicStatus}
-                />
-              )}
-
-              {/* 📊 Progress bar (Live only) */}
-              <EventProgressBar
-                startDateTime={event.startDateTime}
-                endDateTime={event.endDateTime}
-                status={event.dynamicStatus}
-              />
-          </CardContent>
-      {/* Manage Button */}
-      <div className="absolute top-4 right-4">
-        <Button
-          className="bg-sky-800 hover:bg-sky-900 text-white px-4 py-2 rounded-lg"
-          onClick={handleManage}
-        >
-          Manage
-        </Button>
-      </div>
-    </Card>
+  {/* Button */}
+  <div className="absolute top-4 right-4">
+    <Button
+      className="bg-sky-800 hover:bg-sky-900 text-white px-4 py-2 rounded-lg"
+      onClick={handleManage}
+    >
+      Manage
+    </Button>
+  </div>
+</Card>
   )
 }

@@ -17,6 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 /* ================= TYPES ================= */
 
 type Props = {
+  disabled:boolean
   value?: Date;
   onChange?: (date: Date | undefined) => void;
   minuteStep?: number;
@@ -40,6 +41,7 @@ function toSafeDate(input: unknown): Date | undefined {
 export function DateTimePicker({
   value,
   onChange,
+  disabled,
   minuteStep = 5,
   placeholder,
   className,
@@ -140,6 +142,7 @@ export function DateTimePicker({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <Button
+        disabled={disabled}
           type="button"
           variant="outline"
           className={cn(

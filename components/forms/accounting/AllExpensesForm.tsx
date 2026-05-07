@@ -34,6 +34,7 @@ import {
 import { fetcher } from "@/lib/fetcher";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { DateTimePicker } from "@/components/DateTimePicker";
+import { Textarea } from "@/components/ui/textarea"
 
 type AddExpenseFormProps = {
   defaultValues?: Partial<z.infer<typeof AllExpensesSchema> & { _id: string }>
@@ -72,6 +73,7 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
     defaultValues: {
       expenseCategoryId: "",
       name: "",
+      description: "",
       baseAmount: 0,
       unit: 1,
       unitType: "",
@@ -89,6 +91,7 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
     form.reset({
       expenseCategoryId: selectedCategory,
       name: "",
+      description: "",
       baseAmount: 0,
       unit: 1,
       unitType: "",
@@ -312,9 +315,31 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                   <FormLabel>Date *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                    disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                       mode="date"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
+
+            {/* Short Description */}
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Short Description *</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Write something..."
+                      className="min-h-[120px] resize-none"
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />

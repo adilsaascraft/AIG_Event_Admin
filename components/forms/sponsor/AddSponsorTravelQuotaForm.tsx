@@ -3,12 +3,8 @@
 import React, { useEffect, useState } from 'react'
 import { RegistrationQuotaSchema, RegistrationQuotaValues } from '@/validations/sponsorSchema'
 import { z } from 'zod'
-import { format } from 'date-fns'
 import { FaUserPlus } from "react-icons/fa"
-import { Calendar } from "@/components/ui/calendar"
-import { CalendarIcon } from 'lucide-react'
 import InputWithIcon from "@/components/InputWithIcon"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   zodResolver,
   useForm,
@@ -28,7 +24,6 @@ import {
   SelectValue,
   SheetClose,
   toast,
-  status,
 } from '@/lib/imports'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { DateTimePicker } from '@/components/DateTimePicker'
@@ -67,7 +62,6 @@ export default function AddSponsorTravelQuotaForm({
       endDateTime: defaultValues?.endDateTime
         ? new Date(defaultValues.endDateTime)
         : undefined,
-      status: 'Active',
       ...defaultValues,
     },
   })
@@ -104,7 +98,7 @@ export default function AddSponsorTravelQuotaForm({
     if (defaultValues) {
       form.reset(defaultValues)
     } else {
-      form.reset({ ...form.getValues(), status: 'Active' })
+      form.reset({ ...form.getValues(),})
     }
   }, [defaultValues, form])
 
@@ -119,7 +113,6 @@ export default function AddSponsorTravelQuotaForm({
       const bodyData = {
         sponsorId: data.sponsorId,
         quota: Number(data.quota),
-        status: data.status,
         startDateTime: data.startDateTime ? new Date(data.startDateTime).toISOString() : null,
         endDateTime: data.endDateTime ? new Date(data.endDateTime).toISOString() : null,
       }
@@ -239,6 +232,7 @@ export default function AddSponsorTravelQuotaForm({
                   <FormLabel>Start Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                    disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                     />
@@ -256,6 +250,7 @@ export default function AddSponsorTravelQuotaForm({
                   <FormLabel>End Date & Time *</FormLabel>
                   <FormControl>
                     <DateTimePicker
+                    disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                     />
@@ -265,35 +260,6 @@ export default function AddSponsorTravelQuotaForm({
               )}
             />
 
-
-            {/* Status */}
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Status</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full p-3">
-                        <SelectValue placeholder="Select status type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {status.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </form>
         </Form>
       </div>

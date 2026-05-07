@@ -10,7 +10,7 @@ export default function RegistrationSettingPage() {
 
   return (
     <div className="p-4">
-      <RegistrationSettingClient eventId={eventId} />
+      <RegistrationSettingClient eventId={eventId} defaultValues={""}/>
     </div>
   );
 }

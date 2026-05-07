@@ -26,12 +26,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 interface RegistrationSettingClientProps {
   eventId: string;
+  defaultValues: any;
 }
 
-export default function RegistrationSettingClient({ eventId }: RegistrationSettingClientProps) {
+export default function RegistrationSettingClient({ eventId, defaultValues }: RegistrationSettingClientProps) {
   const [settingId, setSettingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -44,21 +46,16 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
       accompanyRegistration: false,
       workshopRegistration: false,
       banquetRegistration: false,
-      eventRegistrationStartDate: undefined,
-      eventRegistrationEndDate: undefined,
-      regClosedMessage:""
+      eventRegistrationStartDate: defaultValues?.eventRegistrationStartDate
+        ? new Date(defaultValues.eventRegistrationStartDate)
+        : undefined,
+
+      eventRegistrationEndDate: defaultValues?.eventRegistrationEndDate
+        ? new Date(defaultValues.eventRegistrationEndDate)
+        : undefined,
+      regClosedMessage: ""
     },
   });
-
-  const startDate = form.watch("eventRegistrationStartDate");
-
-  // Auto-clear end date if start date > end date
-  useEffect(() => {
-    const endDate = form.getValues("eventRegistrationEndDate");
-    if (startDate && endDate && endDate < startDate) {
-      form.setValue("eventRegistrationEndDate", undefined);
-    }
-  }, [startDate, form]);
 
   // 🧩 Fetch settings (GET)
   const fetchSettings = async () => {
@@ -83,7 +80,7 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
         const s = data.data[0];
         setSettingId(s._id);
         form.reset({
-          regClosedMessage:s.regClosedMessage,
+          regClosedMessage: s.regClosedMessage,
           attendeeRegistration: s.attendeeRegistration,
           accompanyRegistration: s.accompanyRegistration,
           workshopRegistration: s.workshopRegistration,
@@ -121,10 +118,10 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
       const body = JSON.stringify({
         ...data,
         eventRegistrationStartDate: data.eventRegistrationStartDate
-          ? data.eventRegistrationStartDate.toISOString()
+          ? data.eventRegistrationStartDate
           : null,
         eventRegistrationEndDate: data.eventRegistrationEndDate
-          ? data.eventRegistrationEndDate.toISOString()
+          ? data.eventRegistrationEndDate
           : null,
       });
 
@@ -215,9 +212,8 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
                   name={key}
                   render={({ field }) => (
                     <Card
-                      className={`border rounded-xl shadow-sm transition-colors duration-200 ${
-                        isEditing ? "border-sky-500/60 bg-sky-50" : "border-gray-200"
-                      }`}
+                      className={`border rounded-xl shadow-sm transition-colors duration-200 ${isEditing ? "border-sky-500/60 bg-sky-50" : "border-gray-200"
+                        }`}
                     >
                       <CardContent className="flex items-center justify-between p-4">
                         <div>
@@ -233,9 +229,8 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
                             />
                           </FormControl>
                           <span
-                            className={`font-medium ${
-                              field.value ? "text-green-600" : "text-muted-foreground"
-                            }`}
+                            className={`font-medium ${field.value ? "text-green-600" : "text-muted-foreground"
+                              }`}
                           >
                             {field.value ? "Yes" : "No"}
                           </span>
@@ -252,52 +247,64 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
 
           {/* --- Dates Section --- */}
           <div
-            className={`rounded-xl p-4 transition-colors duration-200 ${
-              isEditing ? "border border-sky-500/60 bg-sky-50" : ""
-            }`}
+            className={`rounded-xl p-4 transition-colors duration-200 ${isEditing ? "border border-sky-500/60 bg-sky-50" : ""
+              }`}
           >
             <h3 className="font-medium text-lg mb-4">Registration Dates (2)</h3>
 
-            <FormField
-              control={form.control}
-              name="eventRegistrationStartDate"
-              render={({ field }) => (
-                <FormItem className="space-y-2">
-                  <FormLabel>Event Registration Start Date</FormLabel>
-                  <FormControl>
-                    <DatePicker
-                      date={field.value}
-                      onChange={field.onChange}
-                      disablePast
-                      disabled={!isEditing && !!settingId}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-4 md:flex-row">
+              {/* Start Date */}
+              <div className="flex-1">
+                <FormField
+                  control={form.control}
+                  name="eventRegistrationStartDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Event Registration Start Date & Time *
+                      </FormLabel>
+
+                      <FormControl>
+                        <DateTimePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          disabled={!isEditing && !!settingId}
+                        />
+                      </FormControl>
+
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* End Date */}
+              <div className="flex-1">
+                <FormField
+                  control={form.control}
+                  name="eventRegistrationEndDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Event Registration End Date & Time *
+                      </FormLabel>
+
+                      <FormControl>
+                        <DateTimePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          disabled={!isEditing && !!settingId}
+                        />
+                      </FormControl>
+
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
 
             <FormField
-              control={form.control}
-              name="eventRegistrationEndDate"
-              render={({ field }) => (
-                <FormItem className="space-y-2 mt-6">
-                  <FormLabel>Event Registration End Date</FormLabel>
-                  <FormControl>
-                    <DatePicker
-                      date={field.value}
-                      onChange={field.onChange}
-                      disablePast
-                      minDate={form.getValues("eventRegistrationStartDate")}
-                      disabled={!isEditing && !!settingId}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-             <FormField
               control={form.control}
               name="regClosedMessage"
               render={({ field }) => (
@@ -345,46 +352,3 @@ export default function RegistrationSettingClient({ eventId }: RegistrationSetti
   );
 }
 
-/* -------------------- DatePicker -------------------- */
-function DatePicker({
-  date,
-  onChange,
-  disablePast,
-  minDate,
-  disabled,
-}: {
-  date?: Date;
-  onChange: (date?: Date) => void;
-  disablePast?: boolean;
-  minDate?: Date;
-  disabled?: boolean;
-}) {
-  const today = new Date(new Date().setHours(0, 0, 0, 0));
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className="w-full justify-start text-left font-normal"
-          disabled={disabled}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, "MM/dd/yyyy") : <span>Pick a date</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="p-0">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={onChange}
-          disabled={(d) => {
-            if (disablePast && d < today) return true;
-            if (minDate && d < minDate) return true;
-            return false;
-          }}
-          initialFocus
-        />
-      </PopoverContent>
-    </Popover>
-  );
-}

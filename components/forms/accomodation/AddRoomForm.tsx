@@ -1,3 +1,5 @@
+// AddRoomForm.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,7 +18,11 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { RoomSchema, RoomFormValues } from "@/validations/accomodationSchema";
+import {
+  RoomSchema,
+  RoomFormValues,
+} from "@/validations/accomodationSchema";
+
 import { fetcher } from "@/lib/fetcher";
 
 import {
@@ -36,16 +42,25 @@ import { DateTimePicker } from "@/components/DateTimePicker";
 
 // ----------------------
 type Props = {
+  defaultValues?: any;
   data?: string | null;
   onClose: () => void;
   onSuccess: () => void;
 };
 
-export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
+export default function AddRoomForm({
+  data,
+  defaultValues,
+  onSuccess,
+}: Props) {
   const { eventId } = useParams();
+
   const [loading, setLoading] = useState(false);
 
-  // ✅ FETCH ROOM BY ID (EDIT MODE)
+  // ======================
+  // FETCH ROOM
+  // ======================
+
   const { data: roomRes, isLoading: roomLoading } = useSWR(
     data
       ? `${process.env.NEXT_PUBLIC_API_URL}/api/add-rooms/${data}`
@@ -55,9 +70,10 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
 
   const roomData = roomRes?.data;
 
-  // ----------------------
-  // ✅ HOTEL LIST API (USE YOUR OWN API HERE)
-  // ----------------------
+  // ======================
+  // FETCH HOTELS
+  // ======================
+
   const { data: hotelRes } = useSWR(
     `${process.env.NEXT_PUBLIC_API_URL}/api/hotels/active`,
     fetcher
@@ -65,43 +81,149 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
 
   const hotels = hotelRes?.data || [];
 
-  // ----------------------
+  // ======================
   // FORM
-  // ----------------------
+  // ======================
+
   const form = useForm<RoomFormValues>({
     resolver: zodResolver(RoomSchema),
+    mode: "onChange",
     defaultValues: {
       hotelId: "",
-      numberOfRooms: 1,
-      checkinDate: undefined,
-      
+
+      numberOfRooms: undefined,
+
+      checkinDateTime: defaultValues?.checkinDateTime
+        ? new Date(defaultValues.checkinDateTime)
+        : undefined,
+
+      checkoutDateTime: defaultValues?.checkoutDateTime
+        ? new Date(defaultValues.checkoutDateTime)
+        : undefined,
+
+      hotelCheckinTime: "",
+
+      hotelCheckoutTime: "",
     },
   });
 
-  // ✅ RESET FORM (EDIT MODE)
+  // ======================
+  // WATCH HOTEL
+  // ======================
+
+  const selectedHotelId = form.watch("hotelId");
+
+  const selectedHotel = hotels.find(
+    (hotel: any) => hotel._id === selectedHotelId
+  );
+  const checkinValue = form.watch(
+    "checkinDateTime"
+  );
+
+  // ======================
+  // SET HOTEL TIMINGS
+  // ======================
+
+  useEffect(() => {
+    if (selectedHotel) {
+      form.setValue(
+        "hotelCheckinTime",
+        selectedHotel.checkinTime
+      );
+
+      form.setValue(
+        "hotelCheckoutTime",
+        selectedHotel.checkoutTime
+      );
+    }
+  }, [selectedHotel, form]);
+
+
+  useEffect(() => {
+    if (
+      checkinValue &&
+      selectedHotel?.checkoutTime
+    ) {
+      // Clone checkin date
+      const autoCheckout = new Date(
+        checkinValue
+      );
+
+      // Next day
+      autoCheckout.setDate(
+        autoCheckout.getDate() + 1
+      );
+
+      // Apply hotel checkout time
+      const [hours, minutes] =
+        selectedHotel.checkoutTime.split(":");
+
+      autoCheckout.setHours(
+        Number(hours),
+        Number(minutes),
+        0,
+        0
+      );
+
+      // Auto set checkout
+      form.setValue(
+        "checkoutDateTime",
+        autoCheckout,
+        {
+          shouldValidate: true,
+        }
+      );
+    }
+  }, [checkinValue, selectedHotel, form]);
+
+  // ======================
+  // RESET EDIT DATA
+  // ======================
+
   useEffect(() => {
     if (roomData) {
       form.reset({
         _id: roomData._id,
+
         hotelId: roomData.hotelId?._id || "",
-        numberOfRooms: roomData.numberOfRooms || 1,
-        checkinDate: roomData.checkinDate
-          ? new Date(roomData.checkinDate)
-          : undefined,
+
+        numberOfRooms:
+          roomData.numberOfRooms || 1,
+
+        checkinDateTime:
+          roomData.checkinDateTime
+            ? new Date(roomData.checkinDateTime)
+            : undefined,
+
+        checkoutDateTime:
+          roomData.checkoutDateTime
+            ? new Date(roomData.checkoutDateTime)
+            : undefined,
+
+        hotelCheckinTime:
+          roomData.hotelId?.checkinTime || "",
+
+        hotelCheckoutTime:
+          roomData.hotelId?.checkoutTime || "",
       });
     }
-  }, [roomData]);
+  }, [roomData, form]);
 
-  // ----------------------
+  // ======================
   // SUBMIT
-  // ----------------------
-  const onSubmit = async (values: RoomFormValues) => {
+  // ======================
+
+  const onSubmit = async (
+    values: RoomFormValues
+  ) => {
     try {
       setLoading(true);
 
       const token = localStorage.getItem("token");
 
-      const method = values._id ? "PUT" : "POST";
+      const method = values._id
+        ? "PUT"
+        : "POST";
 
       const url = values._id
         ? `${process.env.NEXT_PUBLIC_API_URL}/api/add-rooms/${values._id}`
@@ -109,38 +231,62 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
 
       const res = await fetch(url, {
         method,
+
         headers: {
           "Content-Type": "application/json",
-          Authorization: token ? `Bearer ${token}` : "",
+
+          Authorization: token
+            ? `Bearer ${token}`
+            : "",
         },
+
         body: JSON.stringify({
           hotelId: values.hotelId,
-          numberOfRooms: values.numberOfRooms,
-          checkinDate: values.checkinDate,
+
+          numberOfRooms:
+            values.numberOfRooms,
+
+          checkinDateTime:
+            values.checkinDateTime,
+
+          checkoutDateTime:
+            values.checkoutDateTime,
         }),
       });
 
       const result = await res.json();
 
-      if (!res.ok) throw new Error(result.message);
+      if (!res.ok) {
+        throw new Error(result.message);
+      }
 
       toast(
-        values._id ? "Room updated successfully!" : "Room created successfully!",
-        { description: getIndianFormattedDate() }
+        values._id
+          ? "Room updated successfully!"
+          : "Room created successfully!",
+        {
+          description:
+            getIndianFormattedDate(),
+        }
       );
 
       onSuccess();
+
       form.reset();
     } catch (err: any) {
-      toast.error(err.message || "Something went wrong ❌");
+      toast.error(
+        err.message ||
+        "Something went wrong ❌"
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // ----------------------
+  // ======================
   // UI
-  // ----------------------
+  // ======================
+
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scroll">
@@ -156,21 +302,36 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
               name="hotelId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Hotel *</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <FormLabel>
+                    Hotel *
+                  </FormLabel>
+
+                  <Select
+                    onValueChange={
+                      field.onChange
+                    }
+                    value={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger className="w-full p-3">
                         <SelectValue placeholder="Select Hotel" />
                       </SelectTrigger>
                     </FormControl>
+
                     <SelectContent>
-                      {hotels.map((hotel: any) => (
-                        <SelectItem key={hotel._id} value={hotel._id}>
-                          {hotel.hotelName}
-                        </SelectItem>
-                      ))}
+                      {hotels.map(
+                        (hotel: any) => (
+                          <SelectItem
+                            key={hotel._id}
+                            value={hotel._id}
+                          >
+                            {hotel.hotelName}
+                          </SelectItem>
+                        )
+                      )}
                     </SelectContent>
                   </Select>
+
                   <FormMessage />
                 </FormItem>
               )}
@@ -182,49 +343,131 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
               name="numberOfRooms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Number of Rooms *</FormLabel>
+                  <FormLabel>
+                    Number of Rooms *
+                  </FormLabel>
+
                   <FormControl>
                     <Input
                       type="number"
-                      value={field.value ?? ""}
+                      value={
+                        field.value ?? ""
+                      }
                       onChange={(e) =>
                         field.onChange(
-                          e.target.value === "" ? "" : Number(e.target.value)
+                          e.target.value === ""
+                            ? ""
+                            : Number(
+                              e.target.value
+                            )
                         )
                       }
+                      placeholder="Enter number of rooms"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* START */}
+            {/* HOTEL TIMINGS */}
+            {selectedHotel && (
+              <div className="grid grid-cols-2 gap-4 rounded-xl border bg-slate-50 p-4">
+                <div>
+                  <p className="text-xs text-slate-500">
+                    Standard Check-in
+                  </p>
+
+                  <p className="text-sm font-semibold text-sky-800">
+                    {
+                      selectedHotel.checkinTime
+                    }
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-500">
+                    Standard Check-out
+                  </p>
+
+                  <p className="text-sm font-semibold text-sky-800">
+                    {
+                      selectedHotel.checkoutTime
+                    }
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* CHECKIN */}
             <FormField
               control={form.control}
-              name="checkinDate"
+              name="checkinDateTime"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Check-in Date *</FormLabel>
+                  <FormLabel>
+                    Check-in *
+                  </FormLabel>
+
                   <FormControl>
                     <DateTimePicker
+                    disabled={false}
                       value={field.value}
-                      onChange={field.onChange}
-                      mode="date"
+                      onChange={
+                        field.onChange
+                      }
+                      mode="datetime"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            {/* CHECKOUT */}
+            <FormField
+              control={form.control}
+              name="checkoutDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Check-out *
+                  </FormLabel>
+
+                  <FormControl>
+                    <div className="pointer-events-none opacity-70">
+                      <DateTimePicker
+                      disabled={false}
+                        value={field.value}
+                        onChange={field.onChange}
+                        mode="datetime"
+                      />
+                    </div>
+                  </FormControl>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <p className="text-xs text-sky-800 hover:text-sky-900">
+  Checkout is automatically calculated
+  based on hotel standard checkout time.
+</p>
           </form>
         </Form>
       </div>
 
       {/* FOOTER */}
-      <div className="sticky bottom-0 border-t px-6 py-4 flex justify-between">
+      <div className="sticky bottom-0 flex justify-between border-t px-6 py-4">
         <SheetClose asChild>
-          <Button variant="outline" disabled={loading || roomLoading}>
+          <Button
+            variant="outline"
+            disabled={
+              loading || roomLoading
+            }
+          >
             Close
           </Button>
         </SheetClose>
@@ -232,7 +475,9 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
         <Button
           type="submit"
           form="room-form"
-          disabled={loading || roomLoading}
+          disabled={
+            loading || roomLoading
+          }
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
           {loading
@@ -240,8 +485,8 @@ export default function AddRoomForm({ data, onClose, onSuccess }: Props) {
               ? "Updating..."
               : "Creating..."
             : data
-            ? "Update"
-            : "Create"}
+              ? "Update"
+              : "Create"}
         </Button>
       </div>
     </div>

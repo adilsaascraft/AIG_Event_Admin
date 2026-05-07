@@ -50,8 +50,17 @@ export default function SponsorBoothClient({ eventId }: { eventId: string }) {
     setSheetOpen(true)
   }
 
-  const handleEdit = (hall: SponsorBoothValues & { _id: string }) => {
-    setEditingBooth(hall)
+  const handleEdit = (hall: any) => {
+    setEditingBooth({
+      ...hall,
+
+      // convert populated object -> id
+      hallId:
+        typeof hall.hallId === "object"
+          ? hall.hallId?._id
+          : hall.hallId,
+    })
+
     setSheetOpen(true)
   }
 
@@ -104,47 +113,52 @@ export default function SponsorBoothClient({ eventId }: { eventId: string }) {
       enableSorting: false,
       enableHiding: false,
     },
-      {
-          accessorKey: "booth",
-          header: sortableHeader("Booth Name / Number"),
-          cell:({row}) => {
-            return(
-              <span className="text-extrabold font-medium">{row.original.booth}</span>
-            )
-          }
-        },
-        {
-          accessorKey: "hall",
-          header: sortableHeader("Hall Name"),
-          cell:({row}) => {
-            return(
-              <span className="text-extrabold font-medium">{row.original.hall}</span>
-            )
-          }
-        },
-        {
-          accessorKey: "stallType",
-          header: sortableHeader("Stall Type"),
-          cell:({row}) => {
-            return(
-              <span className="text-extrabold font-medium">{row.original.stallType}</span>
-            )
-          }
-        },
-        {
+    {
+      accessorKey: "booth",
+      header: sortableHeader("Booth Name / Number"),
+      cell: ({ row }) => {
+        return (
+          <span className="text-extrabold font-medium">{row.original.booth}</span>
+        )
+      }
+    },
+    {
+      accessorKey: "hallId",
+      header: sortableHeader("Hall Name"),
+
+      cell: ({ row }) => {
+        const hall: any = row.original.hallId;
+
+        return (
+          <span className="text-extrabold font-medium">
+            {hall?.hallName || "N/A"}
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "stallType",
+      header: sortableHeader("Stall Type"),
+      cell: ({ row }) => {
+        return (
+          <span className="text-extrabold font-medium">{row.original.stallType}</span>
+        )
+      }
+    },
+    {
       accessorKey: "boothImageUpload",
       header: "View Floor Plan",
       cell: ({ row }) => {
         const file = row.original.boothImageUpload;
-    
+
         // Handle both uploaded File and string URL
         const fileUrl =
           typeof file === "string"
             ? file
             : file instanceof File
-            ? URL.createObjectURL(file)
-            : undefined;
-    
+              ? URL.createObjectURL(file)
+              : undefined;
+
         return fileUrl ? (
           <Button
             variant="outline"
@@ -159,7 +173,7 @@ export default function SponsorBoothClient({ eventId }: { eventId: string }) {
         );
       },
     },
-     {
+    {
       accessorKey: "status",
       header: sortableHeader("Status"),
       cell: ({ row }) => {
@@ -167,10 +181,9 @@ export default function SponsorBoothClient({ eventId }: { eventId: string }) {
         const isActive = type === "Active";
         return (
           <span
-            className={`px-3 py-1 rounded-full text-xs font-medium ${
-              isActive ? "text-green-800 hover:text-green-900 bg-green-100 hover:bg-green-200"
-               : "text-red-800 hover:text-red-900 bg-red-100 hover:bg-red-200"
-            }`}
+            className={`px-3 py-1 rounded-full text-xs font-medium ${isActive ? "text-green-800 hover:text-green-900 bg-green-100 hover:bg-green-200"
+                : "text-red-800 hover:text-red-900 bg-red-100 hover:bg-red-200"
+              }`}
           >
             {isActive ? "Active" : "Inactive"}
           </span>

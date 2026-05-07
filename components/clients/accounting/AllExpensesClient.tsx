@@ -12,7 +12,6 @@ import {
 import { fetcher } from "@/lib/fetcher";
 import { toast } from "sonner";
 import AllExpensesForm from "@/components/forms/accounting/AllExpensesForm";
-import { PDFDownloadLink } from "@react-pdf/renderer";
 import AllExpensesPDF from "@/components/AllExpensesPDF";
 import {
   AlertDialog,
@@ -27,7 +26,7 @@ import {
 import AmountInWords from "@/components/AmountInWords";
 import { formatShortDate } from "@/lib/formatIndianDate";
 import { CATEGORY_COLORS } from "@/utils/categoryColors";
-  import { pdf } from "@react-pdf/renderer";
+import { pdf } from "@react-pdf/renderer";
 export default function AllExpensesClient({ eventId }: { eventId: string }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingRow, setEditingRow] = useState<string | null>(null);
@@ -155,64 +154,63 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
 
 
-const handleDownloadPDF = async () => {
-  try {
-    setDownloading(true);
+  const handleDownloadPDF = async () => {
+    try {
+      setDownloading(true);
 
-    // 🔥 Fetch fresh data
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/all-expenses`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      }
-    );
+      // 🔥 Fetch fresh data
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/all-expenses`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
 
-    const freshData = await res.json();
+      const freshData = await res.json();
 
-    // 🔥 Fetch latest note also
-    const noteRes = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/note`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      }
-    );
+      // 🔥 Fetch latest note also
+      const noteRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/note`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
 
-    const freshNote = await noteRes.json();
+      const freshNote = await noteRes.json();
 
-    // 🔥 Generate PDF
-    const blob = await pdf(
-      <AllExpensesPDF
-        data={{
-          ...freshData,
-          note: freshNote.data,
-        }}
-      />
-    ).toBlob();
+      // 🔥 Generate PDF
+      const blob = await pdf(
+        <AllExpensesPDF
+          data={{
+            ...freshData,
+            note: freshNote.data,
+          }}
+        />
+      ).toBlob();
 
-    // 🔥 Dynamic filename
-    const fileName = `${
-      freshData?.event?.eventName || "AIG_Event"
-    }_expenses.pdf`;
+      // 🔥 Dynamic filename
+      const fileName = `${freshData?.event?.eventName || "AIG_Event"
+        }_expenses.pdf`;
 
-    // 🔥 Download
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    link.click();
+      // 🔥 Download
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
 
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to download PDF");
-  } finally {
-    setDownloading(false);
-  }
-};
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to download PDF");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div>
@@ -332,10 +330,20 @@ const handleDownloadPDF = async () => {
                   >
 
                     {/* DATE */}
-                    <div>{formatShortDate(exp.date)}</div>
+                    <div>{formatShortDate(exp.date || "-")}</div>
 
-                    {/* NAME */}
-                    <div className="pl-2">{exp.name}</div>
+
+                    {/* NAME & Description */}
+                    <div className="pl-2">
+                      <div className="font-medium">
+                        {exp?.name || "-"}
+                      </div>
+
+                      <div className="text-xs text-gray-500">
+                        {exp?.description || "-"}
+                      </div>
+                    </div>
+
 
                     {/* EDIT MODE */}
                     {isEditing ? (
@@ -459,11 +467,11 @@ const handleDownloadPDF = async () => {
       </div>
 
       {/* PDF */}
-<div className="flex justify-center mt-6">
-  <Button onClick={handleDownloadPDF} disabled={downloading} className="bg-sky-800 hover:bg-sky-900">
-    {downloading ? "Generating PDF..." : "Download PDF"}
-  </Button>
-</div>
+      <div className="flex justify-center mt-6">
+        <Button onClick={handleDownloadPDF} disabled={downloading} className="bg-sky-800 hover:bg-sky-900">
+          {downloading ? "Generating PDF..." : "Download PDF"}
+        </Button>
+      </div>
 
       {/* DELETE */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
