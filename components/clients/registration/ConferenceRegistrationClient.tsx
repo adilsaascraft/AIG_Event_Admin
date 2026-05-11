@@ -55,56 +55,56 @@ export default function ConferenceRegistrationClient({
   };
 
   const handleEdit = (rowData: any) => {
-  setFormMode("edit");
+    setFormMode("edit");
 
-  // 🔹 MAP DYNAMIC
-  const dynamic: Record<string, any> = {};
-  (rowData.dynamicFormAnswers || []).forEach((item: any) => {
-    dynamic[item.id] = item.value;
-  });
+    // 🔹 MAP DYNAMIC
+    const dynamic: Record<string, any> = {};
+    (rowData.dynamicFormAnswers || []).forEach((item: any) => {
+      dynamic[item.id] = item.value;
+    });
 
-  // 🔹 MAP SLAB ADDITIONAL
-  const slabFields: Record<string, any> = {};
-  (rowData.additionalAnswers || []).forEach((item: any) => {
-    slabFields[item.id] = item.value;
-  });
+    // 🔹 MAP SLAB ADDITIONAL
+    const slabFields: Record<string, any> = {};
+    (rowData.additionalAnswers || []).forEach((item: any) => {
+      slabFields[item.id] = item.value;
+    });
 
-  setEditingRegistration({
-    userId: rowData.userId || "",
+    setEditingRegistration({
+      userId: rowData.userId || "",
 
-    // 🔹 Static
-    prefix: rowData.prefix || "",
-    name: rowData.name || "",
-    email: rowData.email || "",
-    mobile: rowData.mobile || "",
-    gender: rowData.gender || "",
-    affiliation: rowData.affiliation || "",
-    designation: rowData.designation || "",
-    department: rowData.department || "",
+      // 🔹 Static
+      prefix: rowData.prefix || "",
+      name: rowData.name || "",
+      email: rowData.email || "",
+      mobile: rowData.mobile || "",
+      gender: rowData.gender || "",
+      affiliation: rowData.affiliation || "",
+      designation: rowData.designation || "",
+      department: rowData.department || "",
 
-    address: rowData.address || "",
-    country: rowData.country || "",
-    state: rowData.state || "",
-    city: rowData.city || "",
-    pincode: rowData.pincode || "",
+      address: rowData.address || "",
+      country: rowData.country || "",
+      state: rowData.state || "",
+      city: rowData.city || "",
+      pincode: rowData.pincode || "",
 
-    mciRegistered: rowData.mciRegistered || "no",
-    mciNumber: rowData.mciNumber || "",
-    mciState: rowData.mciState || "",
+      mciRegistered: rowData.mciRegistered || "no",
+      mciNumber: rowData.mciNumber || "",
+      mciState: rowData.mciState || "",
 
-    // 🔥 IMPORTANT
-    dynamic,
+      // 🔥 IMPORTANT
+      dynamic,
 
-    slab: {
-      slabId: rowData.registrationSlabId?._id || "",
-      amount: rowData.registrationSlabId?.amount || 0,
-      fields: slabFields,
-    },
-  });
+      slab: {
+        slabId: rowData.registrationSlabId?._id || "",
+        amount: rowData.registrationSlabId?.amount || 0,
+        fields: slabFields,
+      },
+    });
 
-  setPrefillEmail(null);
-  setViewMode("form");
-};
+    setPrefillEmail(null);
+    setViewMode("form");
+  };
 
   const handleFormSuccess = async (message?: string) => {
     if (message) toast.success(message);
@@ -261,17 +261,27 @@ export default function ConferenceRegistrationClient({
       ),
       enableSorting: false,
     },
+
     {
-      accessorKey: "regNum",
-      header: sortableHeader("Registration No."),
-      cell: ({ row }) => <span className="font-semibold">{row.original.regNum}</span>,
-    },
-    { accessorKey: "name", header: sortableHeader("Full Name") },
-    { accessorKey: "gender", header: sortableHeader("Gender") },
-    {
-      accessorKey: "registrationSlabId.slabName",
-      header: "Slab Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Sponsor"}</span>,
+      id: "attendee",
+      header: sortableHeader("Attendee Name"),
+      cell: ({ row }) => {
+        const { prefix, name, regNum } = row.original;
+
+        return (
+          <div className="flex flex-col">
+            {/* Prefix + Name */}
+            <span className="font-medium">
+              {prefix} {name}
+            </span>
+
+            {/* Registration Number */}
+            <span className="text-xs text-muted-foreground">
+              {regNum}
+            </span>
+          </div>
+        );
+      },
     },
     {
       accessorKey: "email",
@@ -283,6 +293,13 @@ export default function ConferenceRegistrationClient({
         </div>
       ),
     },
+    { accessorKey: "gender", header: sortableHeader("Gender") },
+    {
+      accessorKey: "registrationSlabId.slabName",
+      header: "Slab Category",
+      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Sponsor"}</span>,
+    },
+    
     { accessorKey: "address", header: "Address" },
     { accessorKey: "city", header: "City" },
     { accessorKey: "state", header: "State" },

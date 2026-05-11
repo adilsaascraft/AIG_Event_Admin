@@ -113,13 +113,39 @@ export const BanquetSchema = z.object({
   _id: z.string().optional(),
   banquetslabName: z.string().min(1, "Banquet slab name is required.").max(100),
   amount: z.number().min(0),
-  startDate: z.string().min(1, 'start date required'),
-  endDate: z.string().min(1, 'end date required'),
+  startDateTime: z.coerce.date({
+      message: "Start date time is required",
+    }),
+    endDateTime: z.coerce.date({
+      message: "End date time is required",
+    }),
   status: z
     .string()
     .min(1, 'Status is required.')
     .max(30, 'Status cannot exceed 30 characters.'),
-});
+})
+// ✅ Required validation (after optional)
+  .refine((data) => data.startDateTime, {
+    message: "Start date & time is required",
+    path: ["startDateTime"],
+  })
+
+  .refine((data) => data.endDateTime, {
+    message: "End date & time is required",
+    path: ["endDateTime"],
+  })
+
+  // ✅ Logical validation
+  .refine(
+    (data) =>
+      data.startDateTime &&
+      data.endDateTime &&
+      data.endDateTime > data.startDateTime,
+    {
+      message: "End date must be after Start date",
+      path: ["endDateTime"],
+    }
+  );
 
 export type BanquetValues = z.infer<typeof BanquetSchema>;
 
@@ -221,11 +247,12 @@ export const WorkshopSchema = z.object({
         .min(1, "At least 1 registration allowed.")
     ),
 
-  startDate: z.string({ required_error: "Start date is required." }),
-  startTime: z.string({ required_error: "Start time is required." }),
-
-  endDate: z.string({ required_error: "End date is required." }),
-  endTime: z.string({ required_error: "End time is required." }),
+  startDateTime: z.coerce.date({
+      message: "Start date time is required",
+    }),
+    endDateTime: z.coerce.date({
+      message: "End date time is required",
+    }),
   status: z
     .string()
     .min(1, 'Status is required.')
@@ -234,7 +261,30 @@ export const WorkshopSchema = z.object({
   isEventRegistrationRequired: z.boolean({
     required_error: "Event registration requirement must be specified.",
   }),
-});
+})
+
+// ✅ Required validation (after optional)
+  .refine((data) => data.startDateTime, {
+    message: "Start date & time is required",
+    path: ["startDateTime"],
+  })
+
+  .refine((data) => data.endDateTime, {
+    message: "End date & time is required",
+    path: ["endDateTime"],
+  })
+
+  // ✅ Logical validation
+  .refine(
+    (data) =>
+      data.startDateTime &&
+      data.endDateTime &&
+      data.endDateTime > data.startDateTime,
+    {
+      message: "End date must be after Start date",
+      path: ["endDateTime"],
+    }
+  );
 
 export type WorkshopValues = z.infer<typeof WorkshopSchema>;
 
@@ -274,13 +324,36 @@ export const DiscountCodeSchema = z.object({
         .min(1, "At least 1 redemption number required.")
     ),
 
-  startDate: z.string({ required_error: "Start date is required." }),
-  startTime: z.string({ required_error: "Start time is required." }),
+startDateTime: z.coerce.date({
+      message: "Start date time is required",
+    }),
+    endDateTime: z.coerce.date({
+      message: "End date time is required",
+    }),
 
-  endDate: z.string({ required_error: "End date is required." }),
-  endTime: z.string({ required_error: "End time is required." }),
+})
+// ✅ Required validation (after optional)
+  .refine((data) => data.startDateTime, {
+    message: "Start date & time is required",
+    path: ["startDateTime"],
+  })
 
-});
+  .refine((data) => data.endDateTime, {
+    message: "End date & time is required",
+    path: ["endDateTime"],
+  })
+
+  // ✅ Logical validation
+  .refine(
+    (data) =>
+      data.startDateTime &&
+      data.endDateTime &&
+      data.endDateTime > data.startDateTime,
+    {
+      message: "End date must be after Start date",
+      path: ["endDateTime"],
+    }
+  );
 
 export type DiscountCodeValues = z.infer<typeof DiscountCodeSchema>;
 

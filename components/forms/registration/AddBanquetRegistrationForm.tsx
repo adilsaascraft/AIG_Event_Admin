@@ -209,7 +209,7 @@ export default function AddBanquetRegistrationForm({
       if (!res.ok) throw new Error(json.message)
 
       toast.success('Banquet registered successfully')
-      onSuccess()
+      await onSuccess()
     } catch (err: any) {
       toast.error(err.message || 'Something went wrong')
     } finally {
@@ -334,11 +334,10 @@ export default function AddBanquetRegistrationForm({
                       <label
                         key={a._id}
                         className={`flex items-center gap-3 rounded-md border p-3 cursor-pointer transition
-              ${
-                selected
-                  ? 'border-sky-600 bg-sky-50'
-                  : 'border-gray-200 hover:border-sky-400'
-              }`}
+              ${selected
+                            ? 'border-sky-600 bg-sky-50'
+                            : 'border-gray-200 hover:border-sky-400'
+                          }`}
                       >
                         <input
                           type="radio"
@@ -404,36 +403,14 @@ export default function AddBanquetRegistrationForm({
         {/* SUBMIT */}
         <div className="flex justify-center">
           <Button
-            type="button"
+            type="submit"
             disabled={loading}
-            onClick={() => setOpenConfirm(true)}
             className="bg-sky-800 hover:bg-sky-900 px-8 py-3 text-base md:text-lg"
           >
-            {loading ? 'Saving...' : 'Submit'}
+            {loading ? "Registering..." : "Confirm Registration"}
           </Button>
         </div>
       </form>
-
-      <AlertDialog open={openConfirm} onOpenChange={setOpenConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Banquet Registration</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to submit this banquet registration?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={form.handleSubmit(onSubmit)}
-              className="bg-sky-800 hover:bg-sky-900"
-            >
-              Confirm
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Form>
   )
 }

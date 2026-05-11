@@ -108,8 +108,8 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
     {
       accessorKey: "banquetslabName",
       header: sortableHeader("Banquet Slab Name"),
-      cell:({row}) => {
-        return(
+      cell: ({ row }) => {
+        return (
           <span className="text-extrabold font-medium">{row.original.banquetslabName}</span>
         )
       }
@@ -120,30 +120,68 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
       cell: ({ row }) => <span className="text-background px-1 py-1 rounded-lg text-bold font-medium bg-green-800 hover:bg-green-900">₹{" "}{row.original.amount || 0}</span>,
     },
     {
-      accessorKey: "startDate",
-      header: "Start Date",
+      header: sortableHeader("Start Date & Time"),
+      accessorKey: "startDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.startDateTime
+
+        if (!dt) {
+          return (
+            <span className="text-muted-foreground">
+              N/A
+            </span>
+          )
+        }
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        )
+      },
+    },
+
+    {
+      header: sortableHeader("End Date & Time"),
+      accessorKey: "endDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.endDateTime
+
+        if (!dt) {
+          return (
+            <span className="text-muted-foreground">
+              N/A
+            </span>
+          )
+        }
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        )
+      },
     },
     {
-      accessorKey: "endDate",
-      header: "End Date",
+      accessorKey: "status",
+      header: sortableHeader("Status"),
+      cell: ({ row }) => {
+        const type = row.original.status;
+        const isActive = type === "Active";
+        return (
+          <span
+            className={`text-white px-3 py-1 rounded-full text-xs font-medium ${isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
+              }`}
+          >
+            {isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
     },
-    {
-  accessorKey: "status",
-  header: sortableHeader("Status"),
-  cell: ({ row }) => {
-    const type = row.original.status;
-    const isActive = type === "Active";
-    return (
-      <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
-          isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
-        }`}
-      >
-        {isActive ? "Active" : "Inactive"}
-      </span>
-    );
-  },
-},
     {
       id: "actions",
       header: "Actions",
@@ -215,9 +253,9 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
             defaultValues={
               editingBanquet
                 ? {
-                    ...editingBanquet,
-                    
-                  }
+                  ...editingBanquet,
+
+                }
                 : undefined
             }
             onSave={handleSave}

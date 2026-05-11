@@ -66,7 +66,7 @@ export default function AddAccompanyRegistrationForm({
   )
 
   const [openConfirm, setOpenConfirm] = useState(false)
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   // -----------------------------
   // FORM
   // -----------------------------
@@ -129,42 +129,44 @@ export default function AddAccompanyRegistrationForm({
     }
   }, [watch('accompanies')])
 
-  // -----------------------------
-  // SUBMIT
-  // -----------------------------
   async function onSubmit(values: AccompanyRegistrationFormValues) {
     try {
-      setLoading(true)
+      setIsSubmitting(true);
 
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('Unauthorized')
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("Unauthorized");
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/accompanies/${eventId}/add`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(values),
         }
-      )
+      );
 
-      const result = await res.json()
-      if (!res.ok) throw new Error(result.message)
+      const result = await res.json();
 
-      localStorage.removeItem('accompanies')
+      if (!res.ok) {
+        throw new Error(result.message || "Failed to add accompany");
+      }
 
-      toast.success('Accompany added successfully', {
+      localStorage.removeItem("accompanies");
+
+      toast.success("Accompany added successfully", {
         description: getIndianFormattedDate(),
-      })
+      });
 
-      onSuccess()
+      // refresh table instantly
+      await onSuccess?.();
+
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong')
+      toast.error(err.message || "Something went wrong");
     } finally {
-      setLoading(false)
+      setIsSubmitting(false);
     }
   }
 
@@ -341,35 +343,14 @@ export default function AddAccompanyRegistrationForm({
 
         <div className="flex justify-center">
           <Button
-            type="button"
-            disabled={loading}
-            onClick={() => setOpenConfirm(true)}
-            className="bg-sky-800 hover:bg-sky-900 px-8 py-3 text-base md:text-lg"
+            className='bg-sky-800 hover:bg-sky-900'
+            type="submit"
+            disabled={isSubmitting}
           >
-            {loading ? 'Saving...' : 'Submit'}
+            {isSubmitting ? "Registering..." : "Confirm Registration"}
           </Button>
         </div>
       </form>
-      <AlertDialog open={openConfirm} onOpenChange={setOpenConfirm}>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Confirm Accompany Registration</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Are you sure you want to submit this accompany registration?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-      
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={form.handleSubmit(onSubmit)}
-                    className="bg-sky-800 hover:bg-sky-900"
-                  >
-                    Confirm
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
     </Form>
   )
 }

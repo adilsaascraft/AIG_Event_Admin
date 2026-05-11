@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
 import { ageClass, relationClass, genderClass } from "@/utils/classHelpers";
 import EntitySkeleton from "@/components/EntitySkeleton";
-import * as XLSX from "xlsx";
-import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { ExportCsvButton } from "@/components/common/ExportCsvButton";
+import { formatExcelDate, getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { Input } from "@/components/ui/input";
 
 export default function AccompanyingRegistrationClient({ eventId }: { eventId: string }) {
@@ -52,7 +52,7 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
       return {
         _id: record._id,
         userName: user.name || "-",
-        userRegNum: registration.regNum || "-",
+        regNum: registration.regNum || "-",
         userEmail: user.email || "-",
         userMobile: user.mobile || "-",
         accompanyNames: accompanies.map((a: any) => a.fullName || "-"),
@@ -105,39 +105,6 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
     }
   };
 
-  // -------------------------
-  // Export (unchanged)
-  // -------------------------
-  const handleExport = () => {
-    try {
-      if (!grouped.length) return toast.info("No data to export");
-
-      const exportData = grouped.flatMap((u: any) =>
-        u.accompanyNames.map((_: any, i: number) => ({
-          "User Name": u.userName,
-          "User Reg No": u.userRegNum,
-          Email: u.userEmail,
-          Mobile: u.userMobile,
-          "Accompany Name": u.accompanyNames[i],
-          "Accompany Reg No": u.accompanyRegNums[i],
-          Relation: u.relations[i],
-          Gender: u.genders[i],
-          Age: u.ages[i],
-          "Meal Preference": u.meals[i],
-          Status: u.isSuspendedList[i] ? "Suspended" : "Active",
-        }))
-      );
-
-      const ws = XLSX.utils.json_to_sheet(exportData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Accompanies");
-      const date = new Date().toISOString().split("T")[0];
-      XLSX.writeFile(wb, `${eventName}_${date}_Accompanies.xlsx`);
-      toast.success("Exported successfully");
-    } catch {
-      toast.error("Export failed");
-    }
-  };
 
   // -------------------------
   // Email validation (FULL PAGE)
@@ -163,12 +130,14 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
       );
 
       const json = await res.json();
+      console.log(json)
       if (!res.ok || !json.exists) throw new Error(json.message);
 
       setValidatedData({
         userId: json.existing.userId,
         eventRegistrationId: json.existing._id,
-        accompanyAmount: json.existing.registrationSlabId.AccompanyAmount,
+        accompanyAmount:
+          json.existing?.registrationSlabId?.AccompanyAmount ?? 0,
       });
 
       toast.success("Email validated");
@@ -194,17 +163,17 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
     },
     {
       accessorKey: "userName",
-      header: sortableHeader("User Name / Reg No"),
+      header: sortableHeader("Attendee Name"),
       cell: ({ row }) => (
         <div>
           <div className="font-semibold">{row.original.userName}</div>
-          <div className="text-sm text-gray-500">{row.original.userRegNum}</div>
+          <div className="text-sm text-gray-500">{row.original.regNum}</div>
         </div>
       ),
     },
     {
       accessorKey: "userEmail",
-      header: sortableHeader("Contact"),
+      header: sortableHeader("Contact Details"),
       cell: ({ row }) => (
         <div>
           <div className="text-sm font-medium">{row.original.userEmail}</div>
@@ -281,7 +250,7 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
             <Button
               key={subId}
               size="sm"
-              className={row.original.isSuspendedList[i] ? "bg-green-700" : "bg-red-700"}
+              className={row.original.isSuspendedList[i] ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}
               onClick={() => handleSuspend(row.original._id, subId, row.original.isSuspendedList[i])}
             >
               {row.original.isSuspendedList[i] ? "Reactivate" : "Suspend"}
@@ -306,12 +275,54 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
           <div className="flex justify-between items-center mb-4">
             <h1 className="text-2xl font-bold">Accompany Registration Data</h1>
             <div className="flex gap-3">
+              <ExportCsvButton
+                endpoint={`/api/accompanies/event-admin/events/${eventId}/paid`}
+                fileName={`${eventName.replace(/\s+/g, "_")}_Accompanies`}
+                transform={(res) => {
+                  const rows = res.data || [];
+
+                  return rows.flatMap((record: any) => {
+                    const user = record.user || {};
+                    const registration = record.registration || {};
+
+                    return (record.paidAccompanies || []).map((a: any) => ({
+                      // ✅ Attendee
+                      AttendeeName: user.name || "",
+                      AttendeeEmail: user.email || "",
+                      AttendeeMobile: user.mobile || "",
+                      AttendeeRegNum: registration.regNum || "",
+
+                      // ✅ Registration
+                      RegistrationPaid: registration.isPaid ? "Yes" : "No",
+                      SlabName:
+                        registration.registrationSlabId?.slabName || "",
+                      SlabAmount:
+                        registration.registrationSlabId?.amount || 0,
+
+                      // ✅ Accompany
+                      AccompanyName: a.fullName || "",
+                      AccompanyRegNum: a.regNum || "",
+                      Relation: a.relation || "",
+                      Gender: a.gender || "",
+                      Age: a.age || "",
+                      Amount: a.amount || 0,
+
+                      // ✅ Flags
+                      SpotRegistration: a.spotRegistration ? "Yes" : "No",
+                      IsPaid: a.isPaid ? "Yes" : "No",
+                      RegNumGenerated: a.regNumGenerated ? "Yes" : "No",
+                      Status: a.isSuspended ? "Suspended" : "Active",
+
+                      // ✅ Date
+                      ExportedAt: formatExcelDate(new Date().toISOString()),
+                    }));
+                  });
+                }}
+              />
               <Button className="bg-sky-800 hover:bg-sky-900" onClick={() => setViewMode("email")}>
                 + Add Accompany
               </Button>
-              <Button className="bg-sky-800 hover:bg-sky-900" onClick={handleExport}>
-                Export Data
-              </Button>
+
             </div>
           </div>
 
@@ -321,43 +332,43 @@ export default function AccompanyingRegistrationClient({ eventId }: { eventId: s
 
       {/* -------- EMAIL VIEW -------- */}
       {viewMode === "email" && (
-  <div className="p-6 max-w-2xl mx-auto">
-    <div className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4 rounded-md">
-      <h2 className="text-xl font-semibold">
-        Add Accompany — Verify Email
-      </h2>
+        <div className="p-6 max-w-2xl mx-auto">
+          <div className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4 rounded-md">
+            <h2 className="text-xl font-semibold">
+              Add Accompany — Verify Email
+            </h2>
 
-      <p className="text-center text-sm md:text-base">
-        Enter the user email to check duplicates and prefill data if available.
-      </p>
+            <p className="text-center text-sm md:text-base">
+              Enter the user email to check duplicates and prefill data if available.
+            </p>
 
-      <div className="w-full flex flex-col items-center gap-3">
-        <Input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Enter registered email"
-          className="max-w-md bg-white"
-        />
+            <div className="w-full flex flex-col items-center gap-3">
+              <Input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter registered email"
+                className="max-w-md bg-white"
+              />
 
-        <div className="flex gap-2">
-          <Button
-            onClick={validateEmail}
-            disabled={emailLoading}
-            className="bg-sky-800 text-white hover:bg-sky-900"
-          >
-            {emailLoading ? "Validating..." : "Validate"}
-          </Button>
+              <div className="flex gap-2">
+                <Button
+                  onClick={validateEmail}
+                  disabled={emailLoading}
+                  className="bg-sky-800 text-white hover:bg-sky-900"
+                >
+                  {emailLoading ? "Validating..." : "Validate"}
+                </Button>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <Button variant="ghost" onClick={() => setViewMode("table")}>
+                Back to table
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="mt-4">
-        <Button variant="ghost" onClick={() => setViewMode("table")}>
-          Back to table
-        </Button>
-      </div>
-    </div>
-  </div>
-)}
+      )}
 
 
       {/* -------- FORM VIEW -------- */}

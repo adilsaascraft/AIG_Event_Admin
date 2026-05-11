@@ -34,7 +34,6 @@ type AttendeeRow = {
   relation: string;
   gender: string;
   age: number | string;
-  mealPreference: string;
   isSuspended: boolean;
 };
 
@@ -46,10 +45,10 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
-    // Email validation state
+  // Email validation state
   const [email, setEmail] = useState("");
   const [emailLoading, setEmailLoading] = useState(false);
-    // Validated data
+  // Validated data
   const [validatedData, setValidatedData] = useState<{
     userId: string;
     eventRegistrationId: string;
@@ -65,64 +64,64 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
       const registration = record.registration ?? {};
       const paidBanquets = record.paidBanquets ?? [];
 
-     const attendees: AttendeeRow[] = paidBanquets
-  .map((pb: any) => {
-    const subId = pb._id;               // ALWAYS paidBanquet parent ID
-    const parentId = record._id;        // registration document id
-    const isSuspended = !!pb.isSuspended; // ALWAYS from parent
+      const attendees: AttendeeRow[] = paidBanquets
+        .map((pb: any) => {
+          const subId = pb._id;               // ALWAYS paidBanquet parent ID
+          const parentId = record._id;        // registration document id
+          const isSuspended = !!pb.isSuspended; // ALWAYS from parent
 
-    // 1️⃣ Self
-    if (pb.userId) {
-      return {
-        parentId,
-        subId,
-        type: "Self",
-        fullName: user.name || "-",
-        regNum: registration.regNum || "Not Available",
-        relation: "Self",
-        gender: "-",
-        age: "-",
-        mealPreference: "-",
-        isSuspended,
-      };
-    }
+          // 1️⃣ Self
+          if (pb.userId) {
+            return {
+              parentId,
+              subId,
+              type: "Self",
+              fullName: user.name || "-",
+              regNum: registration.regNum || "Not Available",
+              relation: "Self",
+              gender: "-",
+              age: "-",
+              mealPreference: "-",
+              isSuspended,
+            };
+          }
 
-    // 2️⃣ Accompany
-    if (pb.accompanyDetails) {
-      const a = pb.accompanyDetails;
-      return {
-        parentId,
-        subId,                // correct id to send API
-        type: "Accompany",
-        fullName: a.fullName || "-",
-        regNum: a.regNum || "Not Available",
-        relation: a.relation || "-",
-        gender: a.gender || "-",
-        age: a.age ?? "-",
-        mealPreference: a.mealPreference || "-",
-        isSuspended,          // ← FIXED!! always from parent pb
-      };
-    }
+          // 2️⃣ Accompany
+          if (pb.accompanyDetails) {
+            const a = pb.accompanyDetails;
+            return {
+              parentId,
+              subId,                // correct id to send API
+              type: "Accompany",
+              fullName: a.fullName || "-",
+              regNum: a.regNum || "Not Available",
+              relation: a.relation || "-",
+              gender: a.gender || "-",
+              age: a.age ?? "-",
+              mealPreference: a.mealPreference || "-",
+              isSuspended,          // ← FIXED!! always from parent pb
+            };
+          }
 
-    // 3️⃣ Other
-    if (pb.otherName) {
-      return {
-        parentId,
-        subId,
-        type: "Other",
-        fullName: pb.otherName || "-",
-        regNum: "Not Available",
-        relation: "Other",
-        gender: pb.gender ?? "-",
-        age: pb.age ?? "-",
-        mealPreference: pb.mealPreference ?? "-",
-        isSuspended,
-      };
-    }
+          // 3️⃣ Other
+          if (pb.otherName) {
+            return {
+              parentId,
+              subId,
+              type: "Other",
+              fullName: pb.otherName || "-",
+              regNum: "Not Available",
+              relation: "Other",
+              gender: pb.gender ?? "-",
+              age: pb.age ?? "-",
+              mealPreference: pb.mealPreference ?? "-",
+              isSuspended,
+            };
+          }
 
-    return null;
-  })
-  .filter(Boolean) as AttendeeRow[];
+          return null;
+        })
+        .filter(Boolean) as AttendeeRow[];
 
 
       return {
@@ -140,46 +139,46 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
 
   // Suspend / Reactivate per attendee (uses registrationId = parent id, subId = pb._id)
   const handleSuspend = async (registrationId: string, subId: string, currentStatus: boolean) => {
-  console.log("Submitting data:", registrationId, subId, currentStatus);
+    console.log("Submitting data:", registrationId, subId, currentStatus);
 
-  try {
-    setLoadingId(subId);
+    try {
+      setLoadingId(subId);
 
-    const token = localStorage.getItem("token");
-    if (!token) throw new Error("Unauthorized! Token not found.");
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("Unauthorized! Token not found.");
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/banquet-registrations/event-admin/${registrationId}/suspend/${subId}`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ isSuspended: !currentStatus }),
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/banquet-registrations/event-admin/${registrationId}/suspend/${subId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ isSuspended: !currentStatus }),
+        }
+      );
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || "Failed to update status");
+
+      if (currentStatus) {
+        toast.success("Attendee reactivated successfully!", {
+          description: getIndianFormattedDate(),
+        });
+      } else {
+        toast.warning("Attendee suspended successfully!", {
+          description: getIndianFormattedDate(),
+        });
       }
-    );
 
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.message || "Failed to update status");
-
-    if (currentStatus) {
-      toast.success("Attendee reactivated successfully!", {
-        description: getIndianFormattedDate(),
-      });
-    } else {
-      toast.warning("Attendee suspended successfully!", {
-        description: getIndianFormattedDate(),
-      });
+      await mutate(SWR_KEY);
+    } catch (err: any) {
+      toast.error(err?.message || "Something went wrong ❌");
+    } finally {
+      setLoadingId(null);
     }
-
-    await mutate(SWR_KEY);
-  } catch (err: any) {
-    toast.error(err?.message || "Something went wrong ❌");
-  } finally {
-    setLoadingId(null);
-  }
-};
+  };
 
 
   // Export to Excel
@@ -391,25 +390,6 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
         </div>
       ),
     },
-
-    // 8. Meal Preference (stacked)
-    {
-      id: "meal",
-      header: sortableHeader("Meal Preference"),
-      cell: ({ row }) => (
-        <div>
-          {row.original.attendees.map((a: AttendeeRow, i: number) => (
-            <div
-              key={`${row.original.registrationId}_${a.subId ?? i}_meal`}
-              className="text-gray-900 mb-1"
-            >
-              {a.mealPreference}
-            </div>
-          ))}
-        </div>
-      ),
-    },
-
     // 9. Status (stacked)
     {
       id: "status",
@@ -419,9 +399,8 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
           {row.original.attendees.map((a: AttendeeRow, i: number) => (
             <span
               key={`${row.original.registrationId}_${a.subId ?? i}_status`}
-              className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${
-                a.isSuspended ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
-              }`}
+              className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${a.isSuspended ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
+                }`}
             >
               {a.isSuspended ? "Suspended" : "Active"}
             </span>
@@ -448,9 +427,8 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
                   <AlertDialogTrigger asChild>
                     <Button
                       size="sm"
-                      className={`${
-                        isSuspended ? "bg-green-700 hover:bg-green-800" : "bg-red-700 hover:bg-red-800"
-                      }`}
+                      className={`${isSuspended ? "bg-green-700 hover:bg-green-800" : "bg-red-700 hover:bg-red-800"
+                        }`}
                     >
                       {isSuspended ? "Reactivate" : "Suspend"}
                     </Button>
@@ -458,9 +436,8 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
 
                   <AlertDialogContent className="max-w-sm rounded-md border border-gray-300 p-5">
                     <AlertDialogHeader
-                      className={`${
-                        isSuspended ? "bg-green-700" : "bg-red-700"
-                      } -mx-5 -mt-5 px-5 py-2 rounded-t-md`}
+                      className={`${isSuspended ? "bg-green-700" : "bg-red-700"
+                        } -mx-5 -mt-5 px-5 py-2 rounded-t-md`}
                     >
                       <AlertDialogTitle className="text-white text-base font-semibold">
                         Please Confirm
@@ -493,9 +470,8 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
                       <AlertDialogAction
                         disabled={loadingId === subId}
                         onClick={() => handleSuspend(registrationId, subId, isSuspended)}
-                        className={`${
-                          isSuspended ? "bg-green-700 hover:bg-green-800" : "bg-red-700 hover:bg-red-800"
-                        } text-white rounded-md px-4 py-2 text-sm font-medium`}
+                        className={`${isSuspended ? "bg-green-700 hover:bg-green-800" : "bg-red-700 hover:bg-red-800"
+                          } text-white rounded-md px-4 py-2 text-sm font-medium`}
                       >
                         {loadingId === subId ? "Please wait..." : "Confirm"}
                       </AlertDialogAction>
@@ -512,12 +488,12 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
 
   // Loading & Error UI
   if (isLoading) return <EntitySkeleton title="Paid Banquet Registrations" />;
-  // if (error)
-  //   return (
-  //     <div className="p-4 text-red-600">
-  //       Failed to load banquet registration data.
-  //     </div>
-  //   );
+  if (error)
+    return (
+      <div className="p-4 text-red-600">
+        Failed to load banquet registration data.
+      </div>
+    );
 
   return (
     <div className="bg-background text-foreground">
@@ -543,43 +519,43 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
 
       {/* -------- EMAIL VIEW -------- */}
       {viewMode === "email" && (
-  <div className="p-6 max-w-2xl mx-auto">
-    <div className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4 rounded-md">
-      <h2 className="text-xl font-semibold">
-        Add Banquet — Verify Email
-      </h2>
+        <div className="p-6 max-w-2xl mx-auto">
+          <div className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4 rounded-md">
+            <h2 className="text-xl font-semibold">
+              Add Banquet — Verify Email
+            </h2>
 
-      <p className="text-center text-sm md:text-base">
-        Enter the user email to check duplicates and prefill data if available.
-      </p>
+            <p className="text-center text-sm md:text-base">
+              Enter the user email to check duplicates and prefill data if available.
+            </p>
 
-      <div className="w-full flex flex-col items-center gap-3">
-        <Input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Enter registered email"
-          className="max-w-md bg-white"
-        />
+            <div className="w-full flex flex-col items-center gap-3">
+              <Input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter registered email"
+                className="max-w-md bg-white"
+              />
 
-        <div className="flex gap-2">
-          <Button
-            onClick={validateEmail}
-            disabled={emailLoading}
-            className="bg-sky-800 text-white hover:bg-sky-900"
-          >
-            {emailLoading ? "Validating..." : "Validate"}
-          </Button>
+              <div className="flex gap-2">
+                <Button
+                  onClick={validateEmail}
+                  disabled={emailLoading}
+                  className="bg-sky-800 text-white hover:bg-sky-900"
+                >
+                  {emailLoading ? "Validating..." : "Validate"}
+                </Button>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <Button variant="ghost" onClick={() => setViewMode("table")}>
+                Back to table
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="mt-4">
-        <Button variant="ghost" onClick={() => setViewMode("table")}>
-          Back to table
-        </Button>
-      </div>
-    </div>
-  </div>
-)}
+      )}
 
 
       {/* -------- FORM VIEW -------- */}
@@ -596,6 +572,7 @@ export default function BanquetRegistrationClient({ eventId }: { eventId: string
             userId={validatedData.userId}
             eventRegistrationId={validatedData.eventRegistrationId}
             onSuccess={async () => {
+              await mutate(SWR_KEY);
               setViewMode("table");
             }}
           />

@@ -67,7 +67,7 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
       const result = await res.json();
       if (!res.ok) throw new Error(result.message || "Delete failed");
 
-      toast("Workshop deleted successfully!", {
+      toast.warning("Workshop deleted successfully!", {
         description: getIndianFormattedDate(),
       });
 
@@ -149,39 +149,53 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
       accessorKey: "maxRegAllowed",
       header: "Maximum Registration Allowed",
     },
-    {
-  header: "Start Date & Time",
-  cell: ({ row }) => {
-    const { startDate, startTime } = row.original;
-
-    if (!startDate || !startTime) return <span>-</span>;
-
-    // Your API date format is like "03/12/2025" (dd/MM/yyyy)
-    const parsed = new Date(
-      startDate.split("/").reverse().join("-") + " " + startTime
-    );
-
-    if (isNaN(parsed.getTime())) return <span>-</span>;
-
-    return <span>{format(parsed, "dd MMM yyyy, hh:mm a")}</span>;
-  },
-},
-{
-  header: "End Date & Time",
-  cell: ({ row }) => {
-    const { endDate, endTime } = row.original;
-
-    if (!endDate || !endTime) return <span>-</span>;
-
-    const parsed = new Date(
-      endDate.split("/").reverse().join("-") + " " + endTime
-    );
-
-    if (isNaN(parsed.getTime())) return <span>-</span>;
-
-    return <span>{format(parsed, "dd MMM yyyy, hh:mm a")}</span>;
-  },
-},
+        {
+          header: sortableHeader("Start Date & Time"),
+          accessorKey: "startDateTime",
+          cell: ({ row }) => {
+            const dt = row.original?.startDateTime
+    
+            if (!dt) {
+              return (
+                <span className="text-muted-foreground">
+                  N/A
+                </span>
+              )
+            }
+    
+            return (
+              <div className="flex flex-col">
+                <span className="font-medium">
+                  {getIndianFormattedDate(new Date(dt))}
+                </span>
+              </div>
+            )
+          },
+        },
+    
+        {
+          header: sortableHeader("End Date & Time"),
+          accessorKey: "endDateTime",
+          cell: ({ row }) => {
+            const dt = row.original?.endDateTime
+    
+            if (!dt) {
+              return (
+                <span className="text-muted-foreground">
+                  N/A
+                </span>
+              )
+            }
+    
+            return (
+              <div className="flex flex-col">
+                <span className="font-medium">
+                  {getIndianFormattedDate(new Date(dt))}
+                </span>
+              </div>
+            )
+          },
+        },
 {
   accessorKey: "status",
   header: sortableHeader("Status"),
@@ -282,8 +296,6 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
               editingWorkshop
                 ? {
                     ...editingWorkshop,
-                    startDate: editingWorkshop.startDate || "",
-                    endDate: editingWorkshop.endDate || "",
                   }
                 : undefined
             }

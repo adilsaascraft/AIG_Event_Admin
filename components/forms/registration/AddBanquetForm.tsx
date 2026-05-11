@@ -27,14 +27,8 @@ import {
   toast,
   status,
 } from '@/lib/imports'
-import { getIndianFormattedDate } from '@/lib/formatIndianDate'
-import { NewCustomDatePicker } from "@/components/NewCustomDatePicker"
-
-// New Custom Date Helper
-const toDate = (str: string) => {
-  const [d, m, y] = str.split("/").map(Number)
-  return new Date(y, m - 1, d)
-}
+import { getIndianFormattedDate } from '@/lib/formatIndianDate';
+import { DateTimePicker } from '@/components/DateTimePicker';
 
 type AddBanquetFormProps = {
   eventId: string
@@ -51,38 +45,18 @@ export default function AddBanquetSlabForm({ eventId, defaultValues, onSave }: A
     defaultValues: {
       banquetslabName: '',
       amount: undefined,
-      startDate: "",
-      endDate: "",
+      startDateTime: defaultValues?.startDateTime
+        ? new Date(defaultValues.startDateTime)
+        : undefined,
+
+      endDateTime: defaultValues?.endDateTime
+        ? new Date(defaultValues.endDateTime)
+        : undefined,
       status: 'Active',
       ...defaultValues,
     },
   })
 
-    // New Custom date picker 
-  
-    const { watch, setValue } = form
-  
-    const startDate = watch("startDate")
-    const endDate = watch("endDate")
-  
-    // AUTO FIX END DATE
-    useEffect(() => {
-      if (!startDate || !endDate) return
-  
-      const s = toDate(startDate)
-      const e = toDate(endDate)
-  
-      if (e <= s) {
-        const newEnd = new Date(s)
-        newEnd.setDate(newEnd.getDate() + 1)
-  
-        const formatted = `${String(newEnd.getDate()).padStart(2, "0")}/${String(
-          newEnd.getMonth() + 1
-        ).padStart(2, "0")}/${newEnd.getFullYear()}`
-  
-        setValue("endDate", formatted)
-      }
-    }, [startDate])
 
   async function onSubmit(data: z.infer<typeof BanquetSchema>) {
     try {
@@ -185,29 +159,41 @@ export default function AddBanquetSlabForm({ eventId, defaultValues, onSave }: A
 
 
             {/* Start & End Dates */}
-            <FormField
-              control={form.control}
-              name="startDate"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Start Date</FormLabel>
-                  <NewCustomDatePicker name="startDate" />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="endDate"
-              render={() => (
-                <FormItem>
-                  <FormLabel>End Date</FormLabel>
-                  <NewCustomDatePicker name="endDate" />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                        <FormField
+                          control={form.control}
+                          name="startDateTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Start Date & Time *</FormLabel>
+                              <FormControl>
+                                <DateTimePicker
+                                  disabled={false}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+            
+                        <FormField
+                          control={form.control}
+                          name="endDateTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>End Date & Time *</FormLabel>
+                              <FormControl>
+                                <DateTimePicker
+                                  disabled={false}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
             {/* Status */}
             <FormField

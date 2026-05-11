@@ -30,6 +30,7 @@ import {
 } from '@/lib/imports'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { IndianRupee, Percent } from 'lucide-react';
+import { DateTimePicker } from "@/components/DateTimePicker";
 
 
 type AddDiscountCodeFormProps = {
@@ -52,10 +53,13 @@ export default function AddDiscountCodeForm({
       codeName: '',
       discount: undefined,
       redemptionLimit: undefined,
-      startDate: '',
-      startTime: '',
-      endDate: '',
-      endTime: '',
+       startDateTime: defaultValues?.startDateTime
+          ? new Date(defaultValues.startDateTime)
+          : undefined,
+
+        endDateTime: defaultValues?.endDateTime
+          ? new Date(defaultValues.endDateTime)
+          : undefined,
       ...defaultValues,
     },
   })
@@ -65,10 +69,13 @@ export default function AddDiscountCodeForm({
     if (defaultValues) {
       form.reset({
         ...defaultValues,
-        startDate: defaultValues.startDate || '',
-        startTime: defaultValues.startTime || '',
-        endDate: defaultValues.endDate || '',
-        endTime: defaultValues.endTime || '',
+         startDateTime: defaultValues?.startDateTime
+          ? new Date(defaultValues.startDateTime)
+          : undefined,
+
+        endDateTime: defaultValues?.endDateTime
+          ? new Date(defaultValues.endDateTime)
+          : undefined,
       })
     } else {
       form.reset({ ...form.getValues() })
@@ -84,8 +91,6 @@ export default function AddDiscountCodeForm({
 
       const body = JSON.stringify({
         ...data,
-        startDate: data.startDate,
-        endDate: data.endDate,
       })
 
       const url = defaultValues?._id
@@ -134,7 +139,7 @@ export default function AddDiscountCodeForm({
     discountType === "Percentage"
       ? "e.g, 20, 30 , 50"
       : discountType === "Fixed"
-      ? "e.g, Rs 200, 500, 700"
+      ? "e.g, 200, 500, 700"
       : "Enter discount";
 
   return (
@@ -253,21 +258,42 @@ export default function AddDiscountCodeForm({
               )}
             />
 
-            {/* Start Date + Time */}
-            <div className="flex flex-col sm:flex-row gap-4 w-full">
-              <CustomDatePicker name="startDate" label="Start Date *" />
-              <div className="w-full sm:w-1/2">
-                <CustomTimePicker name="startTime" label="Start Time *" />
-              </div>
-            </div>
-
-            {/* End Date + Time */}
-            <div className="flex flex-col sm:flex-row gap-4 w-full mt-4">
-              <CustomDatePicker name="endDate" label="End Date *" />
-              <div className="w-full sm:w-1/2 mt-4 sm:mt-0">
-                <CustomTimePicker name="endTime" label="End Time *" />
-              </div>
-            </div>
+            {/* Start & End Dates */}
+                        <FormField
+                          control={form.control}
+                          name="startDateTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Start Date & Time *</FormLabel>
+                              <FormControl>
+                                <DateTimePicker
+                                  disabled={false}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+            
+                        <FormField
+                          control={form.control}
+                          name="endDateTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>End Date & Time *</FormLabel>
+                              <FormControl>
+                                <DateTimePicker
+                                  disabled={false}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
           </form>
         </Form>

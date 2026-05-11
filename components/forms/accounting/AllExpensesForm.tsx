@@ -34,14 +34,17 @@ import {
 import { fetcher } from "@/lib/fetcher";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { DateTimePicker } from "@/components/DateTimePicker";
-import { Textarea } from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/textarea";
 
 type AddExpenseFormProps = {
-  defaultValues?: Partial<z.infer<typeof AllExpensesSchema> & { _id: string }>
-  onSave: (entry: z.infer<typeof AllExpensesSchema> & { _id: string }) => void
-}
+  defaultValues?: Partial<z.infer<typeof AllExpensesSchema> & { _id: string }>;
+  onSave: (entry: z.infer<typeof AllExpensesSchema> & { _id: string }) => void;
+};
 
-export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFormProps) {
+export default function AllExpensesForm({
+  defaultValues,
+  onSave,
+}: AddExpenseFormProps) {
   const { eventId } = useParams();
   const [loading, setLoading] = useState(false);
   const [selectedHead, setSelectedHead] = useState("");
@@ -53,15 +56,17 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
 
   const expenseHeads = data?.data || [];
 
-  // ✅ Categories
   const categories = useMemo(() => {
     const map = new Map();
+
     expenseHeads.forEach((item: any) => {
       const cat = item.expenseCategoryId;
+
       if (cat && !map.has(cat._id)) {
         map.set(cat._id, cat.expenseCategoryName);
       }
     });
+
     return Array.from(map.entries()).map(([id, name]) => ({
       _id: id,
       name,
@@ -71,13 +76,13 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
   const form = useForm<AllExpensesValues>({
     resolver: zodResolver(AllExpensesSchema),
     defaultValues: {
-      expenseCategoryId: "",
-      name: "",
-      description: "",
-      baseAmount: 0,
-      unit: 1,
-      unitType: "",
-      gstTax: 0,
+      expenseCategoryId: defaultValues?.expenseCategoryId || "",
+      name: defaultValues?.name || "",
+      description: defaultValues?.description || "",
+      baseAmount: defaultValues?.baseAmount || 0,
+      unit: defaultValues?.unit || 1,
+      unitType: defaultValues?.unitType || "",
+      gstTax: defaultValues?.gstTax || 0,
       date: defaultValues?.date
         ? new Date(defaultValues.date)
         : undefined,
@@ -86,8 +91,9 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
 
   const selectedCategory = form.watch("expenseCategoryId");
 
-  // ✅ Reset on category change
   useEffect(() => {
+    if (defaultValues?._id) return;
+
     form.reset({
       expenseCategoryId: selectedCategory,
       name: "",
@@ -97,19 +103,19 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
       unitType: "",
       gstTax: 0,
     });
+
     setSelectedHead("");
   }, [selectedCategory]);
 
-  // ✅ Filter heads
   const filteredHeads = useMemo(() => {
     return expenseHeads.filter(
       (h: any) => h.expenseCategoryId?._id === selectedCategory
     );
   }, [selectedCategory, expenseHeads]);
 
-  // ✅ Auto-fill
   const handleHeadSelect = (headId: string) => {
     const selected = expenseHeads.find((h: any) => h._id === headId);
+
     if (!selected) return;
 
     form.setValue("name", selected.name);
@@ -119,7 +125,6 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
     form.setValue("gstTax", selected.gstTax || 0);
   };
 
-  // ✅ Live calculation
   const baseAmount = form.watch("baseAmount") || 0;
   const unit = form.watch("unit") || 0;
   const gstTax = form.watch("gstTax") || 0;
@@ -134,28 +139,44 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
 
       const token = localStorage.getItem("token");
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/all-expenses`,
+      const isEdit = !!defaultValues?._id;
+
+      const url = isEdit
+        ? `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/all-expenses/${defaultValues._id}`
+        : `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/all-expenses`;
+
+      const method = isEdit ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.message);
+      }
+
+      toast.success(
+        isEdit
+          ? "Expense updated successfully!"
+          : "Expense added successfully!",
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(data), // ✅ clean payload
+          description: getIndianFormattedDate(),
         }
       );
 
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.message);
-
-      toast.success("Expense added successfully!", {
-        description: getIndianFormattedDate(),
-      });
-
       onSave?.(result.data);
-      form.reset();
-      setSelectedHead("");
+
+      if (!isEdit) {
+        form.reset();
+        setSelectedHead("");
+      }
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -172,17 +193,18 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 px-3"
           >
-            {/* Category */}
             <FormField
               control={form.control}
               name="expenseCategoryId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Expense Category *</FormLabel>
+
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full p-3">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
+
                     <SelectContent>
                       {categories.map((cat) => (
                         <SelectItem key={cat._id} value={cat._id}>
@@ -191,14 +213,15 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       ))}
                     </SelectContent>
                   </Select>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Head */}
             <FormItem>
               <FormLabel>Expense Head *</FormLabel>
+
               <Select
                 value={selectedHead}
                 onValueChange={(val) => {
@@ -209,6 +232,7 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                 <SelectTrigger className="w-full p-3">
                   <SelectValue placeholder="Select expense head" />
                 </SelectTrigger>
+
                 <SelectContent>
                   {filteredHeads.map((h: any) => (
                     <SelectItem key={h._id} value={h._id}>
@@ -219,13 +243,13 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
               </Select>
             </FormItem>
 
-            {/* Base Amount */}
             <FormField
               control={form.control}
               name="baseAmount"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Amount Per Unit *</FormLabel>
+
                   <FormControl>
                     <input
                       placeholder="Enter amount for per unit"
@@ -237,18 +261,19 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       className="w-full border p-2 rounded"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Unit */}
             <FormField
               control={form.control}
               name="unit"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Total Unit *</FormLabel>
+
                   <FormControl>
                     <input
                       placeholder="Enter total unit..."
@@ -260,18 +285,19 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       className="w-full border p-2 rounded"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Unit Type */}
             <FormField
               control={form.control}
               name="unitType"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Unit Type *</FormLabel>
+
                   <FormControl>
                     <input
                       placeholder="Enter unit type e.g, qty , piece, day etc"
@@ -279,18 +305,19 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       className="w-full border p-2 rounded"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* GST */}
             <FormField
               control={form.control}
               name="gstTax"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>GST Percentage (%)</FormLabel>
+
                   <FormControl>
                     <input
                       placeholder="Enter gst percentage % amount"
@@ -302,6 +329,7 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       className="w-full border p-2 rounded"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
@@ -313,28 +341,28 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Date *</FormLabel>
+
                   <FormControl>
                     <DateTimePicker
-                    disabled={false}
+                      disabled={false}
                       value={field.value}
                       onChange={field.onChange}
                       mode="date"
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-
-
-            {/* Short Description */}
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Short Description *</FormLabel>
+
                   <FormControl>
                     <Textarea
                       placeholder="Write something..."
@@ -342,12 +370,12 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
                       {...field}
                     />
                   </FormControl>
+
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* ✅ Live Preview */}
             <div className="bg-gray-50 p-3 rounded text-sm">
               <p>Amount: ₹ {totalAmount}</p>
               <p>GST: ₹ {gstAmount}</p>
@@ -357,8 +385,7 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
         </Form>
       </div>
 
-      {/* Footer */}
-      <div className="sticky bottom-0 border-t px-6 py-4 flex justify-between">
+      <div className="sticky bottom-0 border-t px-6 py-4 flex justify-between bg-white">
         <SheetClose asChild>
           <Button variant="outline">Close</Button>
         </SheetClose>
@@ -368,7 +395,13 @@ export default function AllExpensesForm({ defaultValues, onSave }: AddExpenseFor
           form="all-expense-form"
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          {loading ? "Creating..." : "Create"}
+          {loading
+            ? defaultValues?._id
+              ? "Updating..."
+              : "Creating..."
+            : defaultValues?._id
+            ? "Update Expense"
+            : "Create Expense"}
         </Button>
       </div>
     </div>

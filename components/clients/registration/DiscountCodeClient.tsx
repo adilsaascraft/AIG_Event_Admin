@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react";
 import useSWR from "swr";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -164,38 +163,52 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
       header: "Redemption Limit",
     },
     {
-  header: "Start Date & Time",
-  cell: ({ row }) => {
-    const { startDate, startTime } = row.original;
-
-    if (!startDate || !startTime) return <span>-</span>;
-
-    // Your API date format is like "03/12/2025" (dd/MM/yyyy)
-    const parsed = new Date(
-      startDate.split("/").reverse().join("-") + " " + startTime
-    );
-
-    if (isNaN(parsed.getTime())) return <span>-</span>;
-
-    return <span>{format(parsed, "dd MMM yyyy, hh:mm a")}</span>;
-  },
-},
-{
-  header: "End Date & Time",
-  cell: ({ row }) => {
-    const { endDate, endTime } = row.original;
-
-    if (!endDate || !endTime) return <span>-</span>;
-
-    const parsed = new Date(
-      endDate.split("/").reverse().join("-") + " " + endTime
-    );
-
-    if (isNaN(parsed.getTime())) return <span>-</span>;
-
-    return <span>{format(parsed, "dd MMM yyyy, hh:mm a")}</span>;
-  },
-},
+              header: sortableHeader("Start Date & Time"),
+              accessorKey: "startDateTime",
+              cell: ({ row }) => {
+                const dt = row.original?.startDateTime
+        
+                if (!dt) {
+                  return (
+                    <span className="text-muted-foreground">
+                      N/A
+                    </span>
+                  )
+                }
+        
+                return (
+                  <div className="flex flex-col">
+                    <span className="font-medium">
+                      {getIndianFormattedDate(new Date(dt))}
+                    </span>
+                  </div>
+                )
+              },
+            },
+        
+            {
+              header: sortableHeader("End Date & Time"),
+              accessorKey: "endDateTime",
+              cell: ({ row }) => {
+                const dt = row.original?.endDateTime
+        
+                if (!dt) {
+                  return (
+                    <span className="text-muted-foreground">
+                      N/A
+                    </span>
+                  )
+                }
+        
+                return (
+                  <div className="flex flex-col">
+                    <span className="font-medium">
+                      {getIndianFormattedDate(new Date(dt))}
+                    </span>
+                  </div>
+                )
+              },
+            },
 
     {
       id: "actions",
@@ -279,8 +292,7 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
               editingCode
                 ? {
                     ...editingCode,
-                    startDate: editingCode.startDate || "",
-                    endDate: editingCode.endDate || "",
+                    
                   }
                 : undefined
             }

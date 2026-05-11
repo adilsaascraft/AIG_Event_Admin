@@ -32,6 +32,7 @@ import {
 } from '@/lib/imports'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { NewCustomDatePicker } from '@/components/NewCustomDatePicker';
+import { DateTimePicker } from '@/components/DateTimePicker';
 
 // New Custom Date Helper
 const toDate = (str: string) => {
@@ -63,75 +64,52 @@ export default function AddWorkshopForm({
       workshopRegistrationType: 'Paid',
       amount: undefined,
       maxRegAllowed: undefined,
-      startDate: '',
-      startTime: '',
-      endDate: '',
-      endTime: '',
+      startDateTime: defaultValues?.startDateTime
+        ? new Date(defaultValues.startDateTime)
+        : undefined,
+
+      endDateTime: defaultValues?.endDateTime
+        ? new Date(defaultValues.endDateTime)
+        : undefined,
       isEventRegistrationRequired: false,
       ...defaultValues,
     },
   })
 
 
-  // New Custom date picker 
-    
-      const { watch, setValue } = form
-    
-      const startDate = watch("startDate")
-      const endDate = watch("endDate")
-    
-      // AUTO FIX END DATE
-      useEffect(() => {
-        if (!startDate || !endDate) return
-    
-        const s = toDate(startDate)
-        const e = toDate(endDate)
-    
-        if (e <= s) {
-          const newEnd = new Date(s)
-          newEnd.setDate(newEnd.getDate() + 1)
-    
-          const formatted = `${String(newEnd.getDate()).padStart(2, "0")}/${String(
-            newEnd.getMonth() + 1
-          ).padStart(2, "0")}/${newEnd.getFullYear()}`
-    
-          setValue("endDate", formatted)
-        }
-      }, [startDate])
-
   // Add this near the top with your imports
-const [categories, setCategories] = useState<
-  { _id: string; workshopCategoryName: string }[]
->([])
+  const [categories, setCategories] = useState<
+    { _id: string; workshopCategoryName: string }[]
+  >([])
 
-// ✅ Fetch workshop categories dynamically
-useEffect(() => {
-  async function fetchCategories() {
-    try {
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('Unauthorized! Token not found.')
+  // ✅ Fetch workshop categories dynamically
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const token = localStorage.getItem('token')
+        if (!token) throw new Error('Unauthorized! Token not found.')
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/workshop-categories/active`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/workshop-categories/active`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
 
-      const result = await res.json()
-      if (!res.ok) throw new Error(result.message || 'Failed to load categories')
+        const result = await res.json()
+        if (!res.ok) throw new Error(result.message || 'Failed to load categories')
 
-      setCategories(result.data || [])
-    } catch (err: any) {
-      console.error('Error fetching categories:', err.message)
-      toast.error(err.message || 'Failed to fetch workshop categories ❌')
+        setCategories(result.data || [])
+      } catch (err: any) {
+        console.error('Error fetching categories:', err.message)
+        toast.error(err.message || 'Failed to fetch workshop categories ❌')
+      }
     }
-  }
 
-  if (eventId) fetchCategories()
-}, [eventId])
+    if (eventId) fetchCategories()
+  }, [eventId])
 
 
   const workshopRegistrationType = form.watch('workshopRegistrationType')
@@ -148,10 +126,13 @@ useEffect(() => {
     if (defaultValues) {
       form.reset({
         ...defaultValues,
-        startDate: defaultValues.startDate || '',
-        startTime: defaultValues.startTime || '',
-        endDate: defaultValues.endDate || '',
-        endTime: defaultValues.endTime || '',
+        startDateTime: defaultValues?.startDateTime
+          ? new Date(defaultValues.startDateTime)
+          : undefined,
+
+        endDateTime: defaultValues?.endDateTime
+          ? new Date(defaultValues.endDateTime)
+          : undefined,
         status: 'Active',
         workshopRegistrationType: defaultValues.workshopRegistrationType || 'Paid',
       })
@@ -169,8 +150,6 @@ useEffect(() => {
 
       const body = JSON.stringify({
         ...data,
-        startDate: data.startDate,
-        endDate: data.endDate,
       })
 
       const url = defaultValues?._id
@@ -236,40 +215,40 @@ useEffect(() => {
             />
 
             {/* Workshop Category */}
-          <FormField
-            control={form.control}
-            name="workshopCategory"
-            render={({ field }) => (
-              <FormItem className="w-full">
-                <FormLabel>Workshop Category *</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  defaultValue={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger className="w-full p-3">
-                      <SelectValue placeholder="Select workshop category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {categories.length > 0 ? (
-                      categories.map((cat) => (
-                        <SelectItem key={cat._id} value={cat.workshopCategoryName}>
-                          {cat.workshopCategoryName}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <div className="px-2 py-2 text-gray-500 text-sm">
-                        No categories found
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="workshopCategory"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Workshop Category *</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full p-3">
+                        <SelectValue placeholder="Select workshop category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {categories.length > 0 ? (
+                        categories.map((cat) => (
+                          <SelectItem key={cat._id} value={cat.workshopCategoryName}>
+                            {cat.workshopCategoryName}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="px-2 py-2 text-gray-500 text-sm">
+                          No categories found
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
 
             {/* Hall Name */}
@@ -363,64 +342,70 @@ useEffect(() => {
             />
 
             {/* Start & End Dates */}
-                        <FormField
-                          control={form.control}
-                          name="startDate"
-                          render={() => (
-                            <FormItem>
-                              <FormLabel>Start Date</FormLabel>
-                              <NewCustomDatePicker name="startDate" />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+            <FormField
+              control={form.control}
+              name="startDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      disabled={false}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              
-                <CustomTimePicker name="startTime" label="Start Time *" />
-            
-            
-                        <FormField
-                          control={form.control}
-                          name="endDate"
-                          render={() => (
-                            <FormItem>
-                              <FormLabel>End Date</FormLabel>
-                              <NewCustomDatePicker name="endDate" />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+            <FormField
+              control={form.control}
+              name="endDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>End Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      disabled={false}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <CustomTimePicker name="endTime" label="End Time *" />
-              
 
-        
+
 
             {/* Status */}
-                        <FormField
-                          control={form.control}
-                          name="status"
-                          render={({ field }) => (
-                            <FormItem className="w-full">
-                              <FormLabel>Status</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className="w-full p-3">
-                                    <SelectValue placeholder="Select status type" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  {status.map((s) => (
-                                    <SelectItem key={s.value} value={s.value}>
-                                      {s.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Status</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="w-full p-3">
+                        <SelectValue placeholder="Select status type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {status.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Switch */}
             <div className="flex items-center space-x-2 pt-4">
@@ -461,8 +446,8 @@ useEffect(() => {
               ? 'Updating...'
               : 'Creating...'
             : defaultValues?._id
-            ? 'Update'
-            : 'Create'}
+              ? 'Update'
+              : 'Create'}
         </Button>
       </div>
     </div>
