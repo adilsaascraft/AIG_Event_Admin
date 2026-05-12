@@ -118,7 +118,7 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
     data: agentData,
     isLoading: agentLoading,
   } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/travel-agents`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/travel-agents/active`,
     fetcher
   );
 
@@ -279,8 +279,12 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                       <Command>
                         <CommandInput placeholder="Search delegate..." />
 
-                        <CommandList className="max-h-full">
-                          <CommandEmpty>No delegate found.</CommandEmpty>
+                       <CommandList className="max-h-full">
+                          {regLoading && <div className="p-2 text-sm">Loading delegates...</div>}
+
+                          {!regLoading && registrations.length === 0 && (
+                            <CommandEmpty>No delegate found.</CommandEmpty>
+                          )}
 
                           <CommandGroup>
                             {registrations.map((r) => {
@@ -559,7 +563,12 @@ export default function TravelForm({ eventId, defaultValues, onSave }: Props) {
                         <CommandInput placeholder="Search travel agent..." />
 
                         <CommandList>
-                          <CommandEmpty>No agent found.</CommandEmpty>
+                          {agentLoading && <div className="p-2 text-sm">Loading agents...</div>}
+
+                          {!agentLoading && agents.length === 0 && (
+                            <CommandEmpty>No agent found.</CommandEmpty>
+                          )}
+                    
 
                           <CommandGroup>
                             {agents.map((a) => {

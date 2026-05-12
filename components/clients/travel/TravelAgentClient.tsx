@@ -38,7 +38,7 @@ export default function AllTravelAgentsClient({ eventId }: { eventId: string }) 
   const [editingAgent, setEditingAgent] = useState<any | null>(null);
 
   const { data, isLoading, mutate } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/travel-agents`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/travel-agents`,
     fetcher
   );
 

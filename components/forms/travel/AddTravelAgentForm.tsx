@@ -101,7 +101,7 @@ export default function AddTravelAgentForm({
       } else {
         // CREATE
         res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/travel-agents`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/travel-agents`,
           {
             method: "POST",
             headers: {
