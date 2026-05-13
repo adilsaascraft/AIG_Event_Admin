@@ -106,6 +106,7 @@ export type RecordExpenseValues = z.infer<typeof RecordExpenseSchema>;
 
 export const AllExpensesSchema = z.object({
   _id: z.string().optional(),
+  expenseHeadId: z.string().optional(),
   eventId: z.string().optional(),
   expenseCategoryId: z.string().optional(),
 

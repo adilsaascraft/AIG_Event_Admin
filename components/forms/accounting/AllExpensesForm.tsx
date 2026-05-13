@@ -37,8 +37,22 @@ import { DateTimePicker } from "@/components/DateTimePicker";
 import { Textarea } from "@/components/ui/textarea";
 
 type AddExpenseFormProps = {
-  defaultValues?: Partial<z.infer<typeof AllExpensesSchema> & { _id: string }>;
-  onSave: (entry: z.infer<typeof AllExpensesSchema> & { _id: string }) => void;
+  defaultValues?: Partial<
+    z.infer<typeof AllExpensesSchema> & {
+      _id: string;
+
+      expenseHeadId?: string;
+
+      // ✅ add this
+      expenseHeadName?: string;
+    }
+  >;
+
+  onSave: (
+    entry: z.infer<typeof AllExpensesSchema> & {
+      _id: string;
+    }
+  ) => void;
 };
 
 export default function AllExpensesForm({
@@ -46,8 +60,8 @@ export default function AllExpensesForm({
   onSave,
 }: AddExpenseFormProps) {
   const { eventId } = useParams();
+
   const [loading, setLoading] = useState(false);
-  const [selectedHead, setSelectedHead] = useState("");
 
   const { data } = useSWR(
     `${process.env.NEXT_PUBLIC_API_URL}/api/expense-heads/active`,
@@ -68,21 +82,39 @@ export default function AllExpensesForm({
     });
 
     return Array.from(map.entries()).map(([id, name]) => ({
-      _id: id,
+      _id: id as string,
       name,
     }));
   }, [expenseHeads]);
 
+  const matchedExpenseHeadId =
+  expenseHeads.find(
+    (h: any) =>
+      h.name === defaultValues?.expenseHeadName &&
+      h.expenseCategoryId?._id ===
+        defaultValues?.expenseCategoryId
+  )?._id || "";
+
   const form = useForm<AllExpensesValues>({
     resolver: zodResolver(AllExpensesSchema),
+
     defaultValues: {
+      expenseHeadId: matchedExpenseHeadId,
+
       expenseCategoryId: defaultValues?.expenseCategoryId || "",
+
       name: defaultValues?.name || "",
+
       description: defaultValues?.description || "",
+
       baseAmount: defaultValues?.baseAmount || 0,
+
       unit: defaultValues?.unit || 1,
+
       unitType: defaultValues?.unitType || "",
+
       gstTax: defaultValues?.gstTax || 0,
+
       date: defaultValues?.date
         ? new Date(defaultValues.date)
         : undefined,
@@ -91,21 +123,29 @@ export default function AllExpensesForm({
 
   const selectedCategory = form.watch("expenseCategoryId");
 
+  const selectedHead = form.watch("expenseHeadId");
+
   useEffect(() => {
     if (defaultValues?._id) return;
 
     form.reset({
+      expenseHeadId: "",
+
       expenseCategoryId: selectedCategory,
+
       name: "",
+
       description: "",
+
       baseAmount: 0,
+
       unit: 1,
+
       unitType: "",
+
       gstTax: 0,
     });
-
-    setSelectedHead("");
-  }, [selectedCategory]);
+  }, [selectedCategory, defaultValues?._id, form]);
 
   const filteredHeads = useMemo(() => {
     return expenseHeads.filter(
@@ -114,23 +154,37 @@ export default function AllExpensesForm({
   }, [selectedCategory, expenseHeads]);
 
   const handleHeadSelect = (headId: string) => {
-    const selected = expenseHeads.find((h: any) => h._id === headId);
+    const selected = expenseHeads.find(
+      (h: any) => h._id === headId
+    );
 
     if (!selected) return;
 
+    // ✅ important for dropdown label
+    form.setValue("expenseHeadId", selected._id);
+
+    // ✅ autofill
     form.setValue("name", selected.name);
+
     form.setValue("baseAmount", selected.amount);
+
     form.setValue("unit", selected.unit || 1);
+
     form.setValue("unitType", selected.unitType || "");
+
     form.setValue("gstTax", selected.gstTax || 0);
   };
 
   const baseAmount = form.watch("baseAmount") || 0;
+
   const unit = form.watch("unit") || 0;
+
   const gstTax = form.watch("gstTax") || 0;
 
   const totalAmount = baseAmount * unit;
+
   const gstAmount = (totalAmount * gstTax) / 100;
+
   const grandTotal = totalAmount + gstAmount;
 
   async function onSubmit(data: z.infer<typeof AllExpensesSchema>) {
@@ -149,10 +203,13 @@ export default function AllExpensesForm({
 
       const res = await fetch(url, {
         method,
+
         headers: {
           "Content-Type": "application/json",
+
           Authorization: `Bearer ${token}`,
         },
+
         body: JSON.stringify(data),
       });
 
@@ -174,8 +231,25 @@ export default function AllExpensesForm({
       onSave?.(result.data);
 
       if (!isEdit) {
-        form.reset();
-        setSelectedHead("");
+        form.reset({
+          expenseHeadId: "",
+
+          expenseCategoryId: "",
+
+          name: "",
+
+          description: "",
+
+          baseAmount: 0,
+
+          unit: 1,
+
+          unitType: "",
+
+          gstTax: 0,
+
+          date: undefined,
+        });
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -200,7 +274,10 @@ export default function AllExpensesForm({
                 <FormItem>
                   <FormLabel>Expense Category *</FormLabel>
 
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                  >
                     <SelectTrigger className="w-full p-3">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
@@ -224,10 +301,7 @@ export default function AllExpensesForm({
 
               <Select
                 value={selectedHead}
-                onValueChange={(val) => {
-                  setSelectedHead(val);
-                  handleHeadSelect(val);
-                }}
+                onValueChange={handleHeadSelect}
               >
                 <SelectTrigger className="w-full p-3">
                   <SelectValue placeholder="Select expense head" />
@@ -378,7 +452,9 @@ export default function AllExpensesForm({
 
             <div className="bg-gray-50 p-3 rounded text-sm">
               <p>Amount: ₹ {totalAmount}</p>
+
               <p>GST: ₹ {gstAmount}</p>
+
               <p className="font-bold">Total: ₹ {grandTotal}</p>
             </div>
           </form>
@@ -400,8 +476,8 @@ export default function AllExpensesForm({
               ? "Updating..."
               : "Creating..."
             : defaultValues?._id
-            ? "Update Expense"
-            : "Create Expense"}
+              ? "Update Expense"
+              : "Create Expense"}
         </Button>
       </div>
     </div>

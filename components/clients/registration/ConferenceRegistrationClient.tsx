@@ -23,6 +23,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import clsx from "clsx";
 
 export default function ConferenceRegistrationClient({
   eventId,
@@ -297,8 +298,63 @@ export default function ConferenceRegistrationClient({
     {
       accessorKey: "registrationSlabId.slabName",
       header: "Slab Category",
-      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Sponsor"}</span>,
+      cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "N/A"}</span>,
     },
+    {
+  accessorKey: "registrationType",
+  header: "Registration Mode",
+  cell: ({ row }) => {
+    const type = row.original.registrationType;
+
+    const bgColor =
+      type === "Sponsor Registration"
+        ? "bg-purple-100 text-purple-800"
+        : type === "Online Registration"
+        ? "bg-green-100 text-green-800"
+        : type === "Offline Registration"
+        ? "bg-orange-100 text-orange-800"
+        : "bg-gray-100 text-gray-800";
+
+    return (
+      <span
+        className={`px-2 py-1 rounded-md text-xs font-medium ${bgColor}`}
+      >
+        {type || "N/A"}
+      </span>
+    );
+  },
+},
+{
+  id: "registrationBy",
+  header: "Registration By",
+  cell: ({ row }) => {
+    const r = row.original;
+
+    const sponsor = r.sponsorId?.sponsorName;
+    const admin = r.eventAdminId?.name;
+
+    const value =
+      sponsor ? sponsor :
+      admin ? admin :
+      r.userId ? "Self" :
+      "N/A";
+
+    return (
+      <span
+        className={clsx(
+          "px-2 py-1 rounded-md text-xs font-medium",
+          sponsor
+            ? "bg-purple-100 text-purple-800"
+            : admin
+            ? "bg-orange-100 text-orange-800"
+            : "bg-green-100 text-green-800"
+        )}
+      >
+        {value}
+      </span>
+    );
+  },
+},
     
     { accessorKey: "address", header: "Address" },
     { accessorKey: "city", header: "City" },

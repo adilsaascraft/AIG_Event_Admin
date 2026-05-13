@@ -50,7 +50,23 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
   const note = noteData?.data;
 
-  const categories = data?.categories || [];
+  const categories =
+  [...(data?.categories || [])].sort((a: any, b: any) => {
+    const aIsMisc =
+      a.expenseCategoryName?.toLowerCase() ===
+      "miscellaneous";
+
+    const bIsMisc =
+      b.expenseCategoryName?.toLowerCase() ===
+      "miscellaneous";
+
+    // ✅ move Miscellaneous to bottom
+    if (aIsMisc && !bIsMisc) return 1;
+
+    if (!aIsMisc && bIsMisc) return -1;
+
+    return 0;
+  });
   const event = data?.event;
   const totals = data?.totals;
 
@@ -80,7 +96,9 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
   if (!data) return null;
 
-  const handleDownloadPDF = async () => {
+  const handleDownloadPDF = async (
+    showDescription: boolean
+  ) => {
     try {
       setDownloading(true);
 
@@ -112,10 +130,13 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
             ...freshData,
             note: freshNote.data,
           }}
+          showDescription={showDescription}
         />
       ).toBlob();
 
-      const fileName = `${freshData?.event?.eventName || "AIG_Event"}_expenses.pdf`;
+      const fileName = `${freshData?.event?.eventName || "AIG_Event"
+        }_expenses_${showDescription ? "with_description" : "without_description"
+        }.pdf`;
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -251,10 +272,21 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                     <div className="flex justify-end gap-2">
                       <Pencil
                         className="cursor-pointer"
+
                         onClick={() => {
-                          setEditingExpense(exp);
+                          setEditingExpense({
+                            ...exp,
+
+                            // ✅ category select value
+                            expenseCategoryId: cat._id,
+
+                            // ✅ IMPORTANT
+                            expenseHeadName: exp.name,
+                          });
+
                           setSheetOpen(true);
                         }}
+
                       />
 
                       <Trash2
@@ -332,13 +364,27 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
       </div>
 
       <div className="flex justify-center mt-6">
-        <Button
-          onClick={handleDownloadPDF}
-          disabled={downloading}
-          className="bg-sky-800 hover:bg-sky-900"
-        >
-          {downloading ? "Generating PDF..." : "Download PDF"}
-        </Button>
+        <div className="flex justify-center gap-4 mt-6">
+          <Button
+            onClick={() => handleDownloadPDF(true)}
+            disabled={downloading}
+            className="bg-sky-800 hover:bg-sky-900"
+          >
+            {downloading
+              ? "Generating PDF..."
+              : "Download With Narration"}
+          </Button>
+
+          <Button
+            onClick={() => handleDownloadPDF(false)}
+            disabled={downloading}
+            variant="outline"
+          >
+            {downloading
+              ? "Generating PDF..."
+              : "Download Without Narration"}
+          </Button>
+        </div>
       </div>
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>

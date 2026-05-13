@@ -121,8 +121,29 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function AllExpensesPDF({ data }: any) {
-  const { event, categories, totals, note } = data;
+export default function AllExpensesPDF({
+  data,
+  showDescription = true,
+}: any) {
+  const { event, totals, note } = data;
+
+const categories =
+  [...(data?.categories || [])].sort((a: any, b: any) => {
+    const aIsMisc =
+      a.expenseCategoryName?.toLowerCase() ===
+      "miscellaneous";
+
+    const bIsMisc =
+      b.expenseCategoryName?.toLowerCase() ===
+      "miscellaneous";
+
+    // ✅ move Miscellaneous to bottom
+    if (aIsMisc && !bIsMisc) return 1;
+
+    if (!aIsMisc && bIsMisc) return -1;
+
+    return 0;
+  });
 
   return (
     <Document>
@@ -173,152 +194,152 @@ export default function AllExpensesPDF({ data }: any) {
 
         {/* CATEGORY LOOP */}
         {/* CATEGORY LOOP */}
-{categories.map((cat: any, index: number) => {
-  const colors = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+        {categories.map((cat: any, index: number) => {
+          const colors = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
 
-  return (
-    <View key={cat._id} wrap={false}>
+          return (
+            <View key={cat._id} wrap={false}>
 
-      {/* CATEGORY HEADER */}
-      <View
-        style={[
-          styles.categoryHeader,
-          { backgroundColor: colors.header },
-        ]}
-      >
-        <Text style={styles.colDate} />
+              {/* CATEGORY HEADER */}
+              <View
+                style={[
+                  styles.categoryHeader,
+                  { backgroundColor: colors.header },
+                ]}
+              >
+                <Text style={styles.colDate} />
 
-        <Text style={styles.colName}>
-          {cat.expenseCategoryName}
-        </Text>
-      </View>
+                <Text style={styles.colName}>
+                  {cat.expenseCategoryName}
+                </Text>
+              </View>
 
-      {/* ROWS */}
-      {cat.expenses.map((exp: any) => (
-        <View
-          key={exp._id}
-          style={[
-            styles.row,
-            { backgroundColor: colors.row },
-          ]}
-        >
-          <Text style={styles.colDate}>
-            {new Date(exp.date).toLocaleDateString("en-IN", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
-          </Text>
+              {/* ROWS */}
+              {cat.expenses.map((exp: any) => (
+                <View
+                  key={exp._id}
+                  style={[
+                    styles.row,
+                    { backgroundColor: colors.row },
+                  ]}
+                >
+                  <Text style={styles.colDate}>
+                    {new Date(exp.date).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </Text>
 
-          <View style={styles.colName}>
-            <Text style={{ fontWeight: "normal" }}>
-              {exp.name}
-            </Text>
+                  <View style={styles.colName}>
+                    <Text style={{ fontWeight: "normal" }}>
+                      {exp.name}
+                    </Text>
 
-            {exp.description && (
-              <Text style={{ fontSize: 8, color: "#555" }}>
-                {exp.description}
-              </Text>
-            )}
-          </View>
+                    {showDescription && exp.description && (
+                      <Text style={{ fontSize: 8, color: "#555" }}>
+                        {exp.description}
+                      </Text>
+                    )}
+                  </View>
 
-          <Text style={styles.col}>
-            {exp.baseAmount}
-          </Text>
+                  <Text style={styles.col}>
+                    {exp.baseAmount}
+                  </Text>
 
-          <Text style={styles.col}>
-            {exp.unit}
-          </Text>
+                  <Text style={styles.col}>
+                    {exp.unit}
+                  </Text>
 
-          <Text style={styles.col}>
-            {exp.gstTax}%
-          </Text>
+                  <Text style={styles.col}>
+                    {exp.gstTax}%
+                  </Text>
 
-          <Text style={styles.col}>
-            {exp.gstAmount}
-          </Text>
+                  <Text style={styles.col}>
+                    {exp.gstAmount}
+                  </Text>
 
-          <Text style={styles.col}>
-            {exp.totalAmountWithoutGst}
-          </Text>
+                  <Text style={styles.col}>
+                    {exp.totalAmountWithoutGst}
+                  </Text>
 
-          <Text style={styles.colRight}>
-            {exp.totalAmountWithGst}
-          </Text>
-        </View>
-      ))}
+                  <Text style={styles.colRight}>
+                    {exp.totalAmountWithGst}
+                  </Text>
+                </View>
+              ))}
 
-      {/* TOTAL ROW */}
-      <View
-        style={{
-          flexDirection: "row",
-          paddingVertical: 6,
-          paddingHorizontal: 4,
-          borderTop: "1px solid #d1d5db",
-          backgroundColor: "#fff",
-          alignItems: "center",
-        }}
-      >
-        {/* EMPTY */}
-        <Text style={styles.colDate}></Text>
+              {/* TOTAL ROW */}
+              <View
+                style={{
+                  flexDirection: "row",
+                  paddingVertical: 6,
+                  paddingHorizontal: 4,
+                  borderTop: "1px solid #d1d5db",
+                  backgroundColor: "#fff",
+                  alignItems: "center",
+                }}
+              >
+                {/* EMPTY */}
+                <Text style={styles.colDate}></Text>
 
-        {/* TOTAL */}
-        <Text
-          style={{
-            ...styles.colName,
-            fontWeight: "bold",
-          }}
-        >
-          Total
-        </Text>
+                {/* TOTAL */}
+                <Text
+                  style={{
+                    ...styles.colName,
+                    fontWeight: "bold",
+                  }}
+                >
+                  Total
+                </Text>
 
-        {/* BASE AMOUNT */}
-        <Text
-          style={{
-            ...styles.col,
-            fontWeight: "bold",
-          }}
-        >
-          {cat.expenses.reduce(
-            (sum: number, exp: any) =>
-              sum + Number(exp.baseAmount || 0),
-            0
-          )}
-        </Text>
+                {/* BASE AMOUNT */}
+                <Text
+                  style={{
+                    ...styles.col,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {cat.expenses.reduce(
+                    (sum: number, exp: any) =>
+                      sum + Number(exp.baseAmount || 0),
+                    0
+                  )}
+                </Text>
 
-        {/* UNIT EMPTY */}
-        <Text style={styles.col}></Text>
+                {/* UNIT EMPTY */}
+                <Text style={styles.col}></Text>
 
-        {/* GST TAX EMPTY */}
-        <Text style={styles.col}></Text>
+                {/* GST TAX EMPTY */}
+                <Text style={styles.col}></Text>
 
-        {/* GST */}
-        <Text
-          style={{
-            ...styles.col,
-            fontWeight: "bold",
-          }}
-        >
-          {cat.totalGstAmount}
-        </Text>
+                {/* GST */}
+                <Text
+                  style={{
+                    ...styles.col,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {cat.totalGstAmount}
+                </Text>
 
-        {/* WITHOUT GST EMPTY */}
-        <Text style={styles.col}></Text>
+                {/* WITHOUT GST EMPTY */}
+                <Text style={styles.col}></Text>
 
-        {/* FINAL */}
-        <Text
-          style={{
-            ...styles.colRight,
-            fontWeight: "bold",
-          }}
-        >
-          {cat.totalAmountWithGst}
-        </Text>
-      </View>
+                {/* FINAL */}
+                <Text
+                  style={{
+                    ...styles.colRight,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {cat.totalAmountWithGst}
+                </Text>
+              </View>
 
-    </View>
-  );
-})}
+            </View>
+          );
+        })}
 
         {/* SEPARATOR */}
         <View style={styles.separator} />
