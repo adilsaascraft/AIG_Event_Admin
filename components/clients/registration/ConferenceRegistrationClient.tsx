@@ -330,22 +330,18 @@ export default function ConferenceRegistrationClient({
   cell: ({ row }) => {
     const r = row.original;
 
-    const sponsor = r.sponsorId?.sponsorName;
-    const admin = r.eventAdminId?.name;
-
     const value =
-      sponsor ? sponsor :
-      admin ? admin :
-      r.userId ? "Self" :
-      "N/A";
+      r.sponsorId?.sponsorName ||
+      r.eventAdminId?.name ||
+      "Self";
 
     return (
       <span
         className={clsx(
           "px-2 py-1 rounded-md text-xs font-medium",
-          sponsor
+          r.sponsorId
             ? "bg-purple-100 text-purple-800"
-            : admin
+            : r.eventAdminId
             ? "bg-orange-100 text-orange-800"
             : "bg-green-100 text-green-800"
         )}
