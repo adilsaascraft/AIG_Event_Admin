@@ -76,12 +76,12 @@ export default function StaticRegistrationForm({
               <Input
                 type="email"
                 {...field}
-                readOnly={disableEmail || mode === "edit"}
-                disabled={disableEmail || mode === "edit"}
+                readOnly={disableEmail || mode === 'edit'}
+                disabled={disableEmail || mode === 'edit'}
                 className={
-                  disableEmail || mode === "edit"
-                    ? "bg-gray-100 border-gray-300 text-gray-600 cursor-not-allowed"
-                    : ""
+                  disableEmail || mode === 'edit'
+                    ? 'bg-gray-100 border-gray-300 text-gray-600 cursor-not-allowed'
+                    : ''
                 }
               />
             </FormControl>
@@ -136,76 +136,76 @@ export default function StaticRegistrationForm({
       />
 
       {/* Department */}
-<FormField
-  control={form.control}
-  name="department"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Department</FormLabel>
-      <FormControl>
-        <Input placeholder="Enter department" {...field} />
-      </FormControl>
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+      <FormField
+        control={form.control}
+        name="department"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Department</FormLabel>
+            <FormControl>
+              <Input placeholder="Enter department" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
 
-{/* MCI Registered */}
-<FormField
-  control={form.control}
-  name="mciRegistered"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>MCI Registered?</FormLabel>
-      <FormControl>
-        <Select onValueChange={field.onChange} value={field.value}>
-          <SelectTrigger className="w-full p-3">
-            <SelectValue placeholder="Select option" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="yes">Yes</SelectItem>
-            <SelectItem value="no">No</SelectItem>
-          </SelectContent>
-        </Select>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+      {/* MCI Registered */}
+      <FormField
+        control={form.control}
+        name="mciRegistered"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>MCI Registered?</FormLabel>
+            <FormControl>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger className="w-full p-3">
+                  <SelectValue placeholder="Select option" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
 
-{mciRegistered === "yes" && (
-  <>
-    {/* MCI Number */}
-    <FormField
-      control={form.control}
-      name="mciNumber"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>MCI Number</FormLabel>
-          <FormControl>
-            <Input placeholder="Enter MCI Number" {...field} />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      {mciRegistered === 'yes' && (
+        <>
+          {/* MCI Number */}
+          <FormField
+            control={form.control}
+            name="mciNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>MCI Number</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter MCI Number" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* MCI State */}
+          <FormField
+            control={form.control}
+            name="mciState"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>MCI State</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter MCI State" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
       )}
-    />
-
-    {/* MCI State */}
-    <FormField
-      control={form.control}
-      name="mciState"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>MCI State</FormLabel>
-          <FormControl>
-            <Input placeholder="Enter MCI State" {...field} />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  </>
-)}
 
       {/* Gender */}
       <FormField
@@ -268,9 +268,37 @@ export default function StaticRegistrationForm({
         render={({ field }) => (
           <FormItem>
             <FormLabel>State *</FormLabel>
+
             <FormControl>
-              <Input placeholder="Enter state" {...field} />
+              <Input
+                placeholder="Enter state"
+                {...field}
+                onChange={(e) => {
+                  let value = e.target.value
+
+                  // Remove leading spaces only
+                  value = value.replace(/^\s+/, '')
+
+                  // Allow only single spaces between words
+                  value = value.replace(/\s{2,}/g, ' ')
+
+                  // Capitalize each word
+                  value = value.replace(
+                    /\b\w+/g,
+                    (word) =>
+                      word.charAt(0).toUpperCase() +
+                      word.slice(1).toLowerCase(),
+                  )
+
+                  field.onChange(value)
+                }}
+                onBlur={(e) => {
+                  // Remove trailing spaces only when leaving input
+                  field.onChange(e.target.value.trim())
+                }}
+              />
             </FormControl>
+
             <FormMessage />
           </FormItem>
         )}
@@ -304,7 +332,7 @@ export default function StaticRegistrationForm({
                 inputMode="numeric"
                 maxLength={10}
                 onChange={(e) =>
-                  field.onChange(e.target.value.replace(/\D/g, ""))
+                  field.onChange(e.target.value.replace(/\D/g, ''))
                 }
               />
             </FormControl>
@@ -313,5 +341,5 @@ export default function StaticRegistrationForm({
         )}
       />
     </div>
-  );
+  )
 }

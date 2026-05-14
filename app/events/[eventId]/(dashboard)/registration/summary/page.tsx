@@ -18,8 +18,8 @@ import {
 } from "@/components/ui/select";
 import ConferenceSummaryCard from "@/components/card/ConferenceSummaryCard";
 import WorkshopSummaryCard from "@/components/card/WorkshopSummaryCard";
-import BanquetSummaryCard from "@/components/card/BanquetSummaryCard";
-import AccompanyingSummaryCard from "@/components/card/AccompanyingSummaryCard";
+import HighlightText from "@/components/HighlightText";
+import clsx from "clsx";
 
 // ✅ Helper for sortable headers
 function sortableHeader(label: string) {
@@ -58,48 +58,141 @@ const columns: ColumnDef<any>[] = [
   },
 
   {
-    accessorKey: "regNum",
-    header: sortableHeader("Registration No."),
-    cell: ({ row }) => <span className="font-semibold">{row.original.regNum}</span>,
-  },
-
-  { accessorKey: "name", header: sortableHeader("Full Name") },
-  { accessorKey: "gender", header: sortableHeader("Gender") },
-
-  {
-    accessorKey: "registrationSlabId.slabName",
-    header: "Category",
-    cell: ({ row }) => <span>{row.original.registrationSlabId?.slabName || "Other"}</span>,
-  },
-
-  {
-    accessorKey: "email",
-    header: "Contact Details",
-    cell: ({ row }) => (
-      <div>
-        <div className="font-medium">{row.original.email}</div>
-        <div className="text-sm text-gray-500">{row.original.mobile}</div>
-      </div>
-    ),
-  },
-
-  { accessorKey: "address", header: "Address" },
-  { accessorKey: "city", header: "City" },
-  { accessorKey: "state", header: "State" },
-  { accessorKey: "country", header: "Country" },
-
-  {
-    accessorKey: "registrationSlabId.amount",
-    header: "Amount Paid",
-    cell: ({ row }) => {
-      const amt = row.original.registrationSlabId?.amount || 0;
-      return (
-        <span className={amt > 0 ? "text-green-700 font-semibold" : "text-blue-700"}>
-          ₹ {amt}
-        </span>
-      );
-    },
-  },
+        id: 'attendee',
+        header: sortableHeader('Attendee Name'),
+        cell: ({ row, table }) => {
+          const { prefix, name, regNum } = row.original
+  
+          const search = table.getState().globalFilter || ''
+  
+          return (
+            <div className="flex flex-col">
+              {/* Prefix + Name */}
+              <span className="font-medium">
+                <HighlightText text={`${prefix} ${name}`} search={search} />
+              </span>
+  
+              {/* Registration Number */}
+              <span className="text-xs text-muted-foreground">
+                <HighlightText text={regNum} search={search} />
+              </span>
+            </div>
+          )
+        },
+      },
+      {
+        accessorKey: 'email',
+        header: 'Contact Details',
+        cell: ({ row, table }) => {
+          const search = table.getState().globalFilter || ''
+  
+          return (
+            <div>
+              <div className="font-medium text-gray-900">
+                <HighlightText text={row.original.email} search={search} />
+              </div>
+  
+              <div className="text-sm text-gray-500">
+                <HighlightText text={row.original.mobile} search={search} />
+              </div>
+            </div>
+          )
+        },
+      },
+      { accessorKey: 'gender', header: sortableHeader('Gender') },
+      {
+        accessorKey: 'registrationSlabId.slabName',
+        header: 'Slab Category',
+        cell: ({ row }) => (
+          <span>{row.original.registrationSlabId?.slabName || 'N/A'}</span>
+        ),
+      },
+      {
+        accessorKey: 'registrationType',
+        header: 'Registration Mode',
+        cell: ({ row }) => {
+          const type = row.original.registrationType
+  
+          const bgColor =
+            type === 'Sponsor Registration'
+              ? 'bg-purple-100 text-purple-800'
+              : type === 'Online Registration'
+                ? 'bg-green-100 text-green-800'
+                : type === 'Offline Registration'
+                  ? 'bg-orange-100 text-orange-800'
+                  : 'bg-gray-100 text-gray-800'
+  
+          return (
+            <span
+              className={`px-2 py-1 rounded-md text-xs font-medium ${bgColor}`}
+            >
+              {type || 'N/A'}
+            </span>
+          )
+        },
+      },
+      {
+        id: 'registrationBy',
+        header: 'Registration By',
+        cell: ({ row }) => {
+          const r = row.original
+  
+          const value = r.sponsorId?.sponsorName || r.eventAdminId?.name || 'Self'
+  
+          return (
+            <span
+              className={clsx(
+                'px-2 py-1 rounded-md text-xs font-medium',
+                r.sponsorId
+                  ? 'bg-purple-100 text-purple-800'
+                  : r.eventAdminId
+                    ? 'bg-orange-100 text-orange-800'
+                    : 'bg-green-100 text-green-800',
+              )}
+            >
+              {value}
+            </span>
+          )
+        },
+      },
+  
+      { accessorKey: 'address', header: 'Address' },
+      {
+        accessorKey: 'city',
+        header: 'City',
+        cell: ({ row, table }) => (
+          <HighlightText
+            text={row.original.city}
+            search={table.getState().globalFilter || ''}
+          />
+        ),
+      },
+      {
+        accessorKey: 'state',
+        header: 'State',
+        cell: ({ row, table }) => (
+          <HighlightText
+            text={row.original.state}
+            search={table.getState().globalFilter || ''}
+          />
+        ),
+      },
+      { accessorKey: 'country', header: 'Country' },
+      {
+        accessorKey: 'registrationSlabId.amount',
+        header: 'Amount Paid',
+        cell: ({ row }) => (
+          <span
+            className={`font-semibold ${
+              row.original.registrationSlabId?.amount > 0
+                ? 'text-green-800'
+                : 'text-blue-700'
+            }`}
+          >
+            ₹ {row.original.registrationSlabId?.amount || 0}
+          </span>
+        ),
+      },
 ];
 
 export default function RegistrationSummaryPage() {
@@ -144,11 +237,9 @@ export default function RegistrationSummaryPage() {
     <div className="p-4">
       <h1 className="text-2xl font-semibold mb-3">Summary</h1>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
         <ConferenceSummaryCard />
         <WorkshopSummaryCard />
-        <BanquetSummaryCard />
-        <AccompanyingSummaryCard />
       </div>
 
       {/* MONTH FILTER */}
@@ -192,7 +283,7 @@ export default function RegistrationSummaryPage() {
 
 
       <h2 className="text-xl font-semibold my-3">
-        Registrations for{" "}
+        Conference Registrations for{" "}
         {new Date(selectedYear, selectedMonth).toLocaleString("en-US", {
           month: "long",
           year: "numeric",
