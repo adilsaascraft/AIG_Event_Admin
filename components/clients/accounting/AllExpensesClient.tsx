@@ -51,8 +51,8 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
   const note = noteData?.data;
 
   const CATEGORY_ORDER = [
-    'rooms',
-    'travels',
+    'room',
+    'travel',
     'food & hospitality',
     'entertainment & engagement',
     'miscellaneous',

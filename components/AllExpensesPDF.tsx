@@ -129,8 +129,8 @@ export default function AllExpensesPDF({
 const { event, totals, note } = data
 
 const CATEGORY_ORDER = [
-  'rooms',
-  'travels',
+  'room',
+  'travel',
   'food & hospitality',
   'entertainment & engagement',
   'miscellaneous',

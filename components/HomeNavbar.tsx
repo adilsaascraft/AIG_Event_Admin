@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
 import { mutate as globalMutate } from 'swr'
-import ModeToggle from '@/components/ModeToggle'
 
 export default function HomeNavbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -72,8 +71,7 @@ export default function HomeNavbar() {
         {/* Right: Icons */}
         <div className="flex items-center space-x-4 relative" ref={dropdownRef}>
 
-          {/* ✅ Dark / Light toggle */}
-          <ModeToggle />
+          
 
           <HoverCard>
             <HoverCardTrigger>
