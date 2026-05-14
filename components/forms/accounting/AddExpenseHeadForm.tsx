@@ -154,7 +154,7 @@ export default function AddExpenseHeadForm({
 
   return (
     <div className="flex flex-col h-screen">
-      <div className="flex-1 overflow-y-auto custom-scroll">
+      <div className="flex-1 overflow-y-auto custom-scroll mb-24">
         <Form {...form}>
           <form
             id="expense-head-form"

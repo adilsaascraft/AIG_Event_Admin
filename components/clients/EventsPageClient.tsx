@@ -114,11 +114,10 @@ export default function EventsPageClient({
     <>
       {/* Header */}
       <div className="flex justify-center items-center bg-sky-100 space-x-2 p-4 mb-4">
-    <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
-      Welcome to your dashboard,{" "}
-      <span className="text-sky-800 hover:text-sky-900">{userName}!</span>
-    </h1>
-
+        <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
+          Welcome to your dashboard,{' '}
+          <span className="text-sky-800 hover:text-sky-900">{userName}!</span>
+        </h1>
       </div>
 
       <div className="p-4 bg-background text-foreground">
@@ -132,13 +131,13 @@ export default function EventsPageClient({
             <button
               key={tab}
               onClick={() => {
-                setActiveTab(tab);
-                setCurrentPage(1);
+                setActiveTab(tab)
+                setCurrentPage(1)
               }}
               className={`pb-2 border-b-2 transition-colors duration-200 cursor-pointer ${
                 tab === activeTab
-                  ? "border-[#035D8A] text-[#035D8A] font-semibold"
-                  : "border-transparent dark:hover:text-foreground hover:text-black"
+                  ? 'border-[#035D8A] text-[#035D8A] font-semibold'
+                  : 'border-transparent dark:hover:text-foreground hover:text-black'
               }`}
             >
               {tab}
@@ -165,6 +164,38 @@ export default function EventsPageClient({
               <EventCardSkeleton key={i} />
             ))}
           </div>
+        ) : activeTab === 'All' ? (
+          ['Live', 'Upcoming', 'Past'].map((status) => {
+            const events = groupedEvents[status as keyof typeof groupedEvents]
+
+            // 🔍 Apply search inside grouped events
+            const searchedEvents = events.filter((event) => {
+              const q = search.toLowerCase()
+
+              return (
+                event.eventName?.toLowerCase().includes(q) ||
+                event.venueName?.venueName?.toLowerCase().includes(q) ||
+                event.organizer?.organizerName?.toLowerCase().includes(q) ||
+                event.department?.departmentName?.toLowerCase().includes(q)
+              )
+            })
+
+            if (!searchedEvents.length) return null
+
+            return (
+              <div key={status} className="mb-8">
+                <h2 className="text-xl font-bold mb-4 text-sky-800">
+                  {status} Events
+                </h2>
+
+                <div className="flex flex-col gap-4">
+                  {searchedEvents.map((event) => (
+                    <EventCard key={event._id} event={event} />
+                  ))}
+                </div>
+              </div>
+            )
+          })
         ) : filteredEvents.length > 0 ? (
           <div className="flex flex-col gap-4">
             {paginatedEvents.map((event) => (
@@ -198,8 +229,8 @@ export default function EventsPageClient({
                 onClick={() => setCurrentPage(i + 1)}
                 className={`px-3 py-1 border rounded transition-colors duration-200 ${
                   currentPage === i + 1
-                    ? "bg-[#035D8A] text-white"
-                    : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                    ? 'bg-[#035D8A] text-white'
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                 }`}
               >
                 {i + 1}
@@ -209,5 +240,5 @@ export default function EventsPageClient({
         )}
       </div>
     </>
-  );
+  )
 }

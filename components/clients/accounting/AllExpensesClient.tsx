@@ -50,23 +50,47 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
   const note = noteData?.data;
 
-  const categories =
-  [...(data?.categories || [])].sort((a: any, b: any) => {
-    const aIsMisc =
-      a.expenseCategoryName?.toLowerCase() ===
-      "miscellaneous";
+  const CATEGORY_ORDER = [
+    'rooms',
+    'travels',
+    'food & hospitality',
+    'entertainment & engagement',
+    'miscellaneous',
+  ]
 
-    const bIsMisc =
-      b.expenseCategoryName?.toLowerCase() ===
-      "miscellaneous";
+  const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
+    const aName = (a.expenseCategoryName || '').trim().toLowerCase()
 
-    // ✅ move Miscellaneous to bottom
-    if (aIsMisc && !bIsMisc) return 1;
+    const bName = (b.expenseCategoryName || '').trim().toLowerCase()
 
-    if (!aIsMisc && bIsMisc) return -1;
+    const aIndex = CATEGORY_ORDER.indexOf(aName)
+    const bIndex = CATEGORY_ORDER.indexOf(bName)
 
-    return 0;
+    const aKnown = aIndex !== -1
+    const bKnown = bIndex !== -1
+
+    // ✅ both predefined
+    if (aKnown && bKnown) {
+      return aIndex - bIndex
+    }
+
+    // ✅ custom categories before Miscellaneous
+    if (!aKnown && bName === 'miscellaneous') {
+      return -1
+    }
+
+    if (aName === 'miscellaneous' && !bKnown) {
+      return 1
+    }
+
+    // ✅ known categories before custom
+    if (aKnown) return -1
+    if (bKnown) return 1
+
+    // ✅ alphabetical for custom categories
+    return aName.localeCompare(bName)
   });
+
   const event = data?.event;
   const totals = data?.totals;
 
@@ -216,8 +240,8 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
           </div>
 
           <div className="text-center">
-            <h1 className="text-lg font-bold">AIG ACADEMICS FOUNDATION</h1>
-            <p className="text-sm uppercase">Approximate Budget Proposal</p>
+            <h1 className="text-lg font-bold"></h1>
+            <p className="text-sm uppercase"></p>
           </div>
 
           <div />

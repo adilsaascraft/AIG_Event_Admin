@@ -435,7 +435,7 @@ export default function AllExpensesForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Short Description *</FormLabel>
+                  <FormLabel>Narration</FormLabel>
 
                   <FormControl>
                     <Textarea

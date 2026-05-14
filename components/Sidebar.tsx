@@ -171,7 +171,7 @@ export default function Sidebar() {
 }
 
   return (
-    <aside className="w-[280px] border-r bg-gray-50/50 h-screen overflow-y-auto scrollbar-hide">
+    <aside className="w-[280px] border-r bg-gray-50/50 h-screen overflow-y-auto custom-scrollbar">
       <div className="p-4">
         {/* ----------------------------------- */}
         {/* Heading */}

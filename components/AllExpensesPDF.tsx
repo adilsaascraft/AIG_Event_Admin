@@ -125,25 +125,50 @@ export default function AllExpensesPDF({
   data,
   showDescription = true,
 }: any) {
-  const { event, totals, note } = data;
 
-const categories =
-  [...(data?.categories || [])].sort((a: any, b: any) => {
-    const aIsMisc =
-      a.expenseCategoryName?.toLowerCase() ===
-      "miscellaneous";
+const { event, totals, note } = data
 
-    const bIsMisc =
-      b.expenseCategoryName?.toLowerCase() ===
-      "miscellaneous";
+const CATEGORY_ORDER = [
+  'rooms',
+  'travels',
+  'food & hospitality',
+  'entertainment & engagement',
+  'miscellaneous',
+]
 
-    // ✅ move Miscellaneous to bottom
-    if (aIsMisc && !bIsMisc) return 1;
+const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
+  const aName = (a.expenseCategoryName || '').trim().toLowerCase()
 
-    if (!aIsMisc && bIsMisc) return -1;
+  const bName = (b.expenseCategoryName || '').trim().toLowerCase()
 
-    return 0;
-  });
+  const aIndex = CATEGORY_ORDER.indexOf(aName)
+  const bIndex = CATEGORY_ORDER.indexOf(bName)
+
+  const aKnown = aIndex !== -1
+  const bKnown = bIndex !== -1
+
+  // ✅ predefined order
+  if (aKnown && bKnown) {
+    return aIndex - bIndex
+  }
+
+  // ✅ custom categories before Miscellaneous
+  if (!aKnown && bName === 'miscellaneous') {
+    return -1
+  }
+
+  if (aName === 'miscellaneous' && !bKnown) {
+    return 1
+  }
+
+  // ✅ predefined before custom
+  if (aKnown) return -1
+
+  if (bKnown) return 1
+
+  // ✅ alphabetical custom sorting
+  return aName.localeCompare(bName)
+});
 
   return (
     <Document>
@@ -171,9 +196,8 @@ const categories =
           </View>
 
           <View style={styles.centerHeader}>
-            <Text style={styles.title}>AIG ACADEMICS FOUNDATION</Text>
+            <Text style={styles.title}></Text>
             <Text style={styles.subTitle}>
-              Approximate Budget Proposal
             </Text>
           </View>
 
