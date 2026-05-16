@@ -15,11 +15,11 @@ export const departments = [
 ] as const;
 
 export const prefix = [
-  { value: "Mr", label: "Mr" },
-  { value: "Ms", label: "Ms" },
-  { value: "Mrs", label: "Mrs" },
   { value: "Dr", label: "Dr" },
   { value: "Prof", label: "Prof" },
+  { value: "Mr", label: "Mr" },
+  { value: "Miss", label: "Miss" },
+  { value: "Mrs", label: "Mrs" },
 ] as const;
 
 

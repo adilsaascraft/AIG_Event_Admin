@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { UseFormReturn } from "react-hook-form";
 import { EventRegistrationFormValues } from "@/validations/registrationSchema";
+import { prefix } from "@/lib/constants";
 
 interface Props {
   form: UseFormReturn<EventRegistrationFormValues>;
@@ -34,19 +35,32 @@ export default function StaticRegistrationForm({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Prefix */}
-      <FormField
-        control={form.control}
-        name="prefix"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Prefix *</FormLabel>
-            <FormControl>
-              <Input placeholder="Dr, Mr, Ms..." {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      {/* Prefix */}
+<FormField
+  control={form.control}
+  name="prefix"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Prefix *</FormLabel>
+      <FormControl>
+        <Select onValueChange={field.onChange} value={field.value || "Dr"}>
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Prefix" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {prefix.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
       {/* Full Name */}
       <FormField
