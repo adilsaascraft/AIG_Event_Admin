@@ -32,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { prefix } from "@/lib/constants";
+import { countries, states } from "@/data/locationData";
 
 interface Props {
   eventId: string;
@@ -77,6 +78,7 @@ export default function AddRegistrationForm({
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const selectedCountry = form.watch("country");
 
   /* ================= PREFILL ================= */
 
@@ -239,7 +241,6 @@ export default function AddRegistrationForm({
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Prefix */}
             {/* Prefix */}
             <FormField
               control={form.control}
@@ -477,67 +478,110 @@ export default function AddRegistrationForm({
               )}
             />
 
-            {/* Country */}
+             {/* Country */}
             <FormField
               control={form.control}
               name="country"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Country *</FormLabel>
+            
                   <FormControl>
-                    <Input
-                      {...field}
-                      placeholder="Enter attendee country name"
-                    />
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+            
+                        // Reset state when country changes
+                        form.setValue("state", "");
+                      }}
+                    >
+                      <SelectTrigger className="w-full p-3">
+                        <SelectValue placeholder="Select Country" />
+                      </SelectTrigger>
+            
+                      <SelectContent className="max-h-72">
+                        {countries.map((country) => (
+                          <SelectItem
+                            key={country.value}
+                            value={country.value}
+                          >
+                            {country.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </FormControl>
+            
                   <FormMessage />
                 </FormItem>
               )}
             />
-
+            
             {/* State */}
             <FormField
               control={form.control}
               name="state"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>State *</FormLabel>
-
+                  <FormLabel>
+                    {selectedCountry === "India"
+                      ? "State *"
+                      : "State / Province *"}
+                  </FormLabel>
+            
                   <FormControl>
-                    <Input
-                      placeholder="Enter state"
-                      {...field}
-                      onChange={(e) => {
-                        let value = e.target.value
-
-                        // Remove leading spaces only
-                        value = value.replace(/^\s+/, '')
-
-                        // Allow only single spaces between words
-                        value = value.replace(/\s{2,}/g, ' ')
-
-                        // Capitalize each word
-                        value = value.replace(
-                          /\b\w+/g,
-                          (word) =>
-                            word.charAt(0).toUpperCase() +
-                            word.slice(1).toLowerCase(),
-                        )
-
-                        field.onChange(value)
-                      }}
-                      onBlur={(e) => {
-                        // Remove trailing spaces only when leaving input
-                        field.onChange(e.target.value.trim())
-                      }}
-                    />
+                    {selectedCountry === "India" ? (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger className="w-full p-3">
+                          <SelectValue placeholder="Select State" />
+                        </SelectTrigger>
+            
+                        <SelectContent className="max-h-72">
+                          {states.India.map((state) => (
+                            <SelectItem
+                              key={state.value}
+                              value={state.value}
+                            >
+                              {state.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        placeholder="Enter State / Province"
+                        {...field}
+                        onChange={(e) => {
+                          let value = e.target.value;
+            
+                          value = value.replace(/^\s+/, "");
+                          value = value.replace(/\s{2,}/g, " ");
+            
+                          value = value.replace(
+                            /\b\w+/g,
+                            (word) =>
+                              word.charAt(0).toUpperCase() +
+                              word.slice(1).toLowerCase()
+                          );
+            
+                          field.onChange(value);
+                        }}
+                        onBlur={(e) => {
+                          field.onChange(e.target.value.trim());
+                        }}
+                      />
+                    )}
                   </FormControl>
-
+            
                   <FormMessage />
                 </FormItem>
               )}
             />
-
+            
             {/* City */}
             <FormField
               control={form.control}
@@ -545,9 +589,32 @@ export default function AddRegistrationForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>City *</FormLabel>
+            
                   <FormControl>
-                    <Input {...field} placeholder="Enter attendee city name" />
+                    <Input
+                      placeholder="Enter city"
+                      {...field}
+                      onChange={(e) => {
+                        let value = e.target.value;
+            
+                        value = value.replace(/^\s+/, "");
+                        value = value.replace(/\s{2,}/g, " ");
+            
+                        value = value.replace(
+                          /\b\w+/g,
+                          (word) =>
+                            word.charAt(0).toUpperCase() +
+                            word.slice(1).toLowerCase()
+                        );
+            
+                        field.onChange(value);
+                      }}
+                      onBlur={(e) => {
+                        field.onChange(e.target.value.trim());
+                      }}
+                    />
                   </FormControl>
+            
                   <FormMessage />
                 </FormItem>
               )}

@@ -49,6 +49,7 @@ const sideTabs: SideTab[] = [
     subtabs: [
       { name: "Summary", icon: ClipboardList },
       { name: "Create User", icon: UserPlus },
+      { name: "Signup Users", icon: UserPlus },
       { name: "Registration Form", icon: FileText },
       { name: "Conference Registrations", icon: Users },
       { name: "Workshop Registrations", icon: Users },

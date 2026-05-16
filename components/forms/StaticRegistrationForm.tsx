@@ -19,6 +19,7 @@ import {
 import { UseFormReturn } from "react-hook-form";
 import { EventRegistrationFormValues } from "@/validations/registrationSchema";
 import { prefix } from "@/lib/constants";
+import { countries, states } from "@/data/locationData";
 
 interface Props {
   form: UseFormReturn<EventRegistrationFormValues>;
@@ -32,6 +33,7 @@ export default function StaticRegistrationForm({
   disableEmail,
 }: Props) {
   const mciRegistered = form.watch("mciRegistered");
+  const selectedCountry = form.watch("country");
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Prefix */}
@@ -261,77 +263,146 @@ export default function StaticRegistrationForm({
       />
 
       {/* Country */}
-      <FormField
-        control={form.control}
-        name="country"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Country *</FormLabel>
-            <FormControl>
-              <Input placeholder="Enter country" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+<FormField
+  control={form.control}
+  name="country"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Country *</FormLabel>
+
+      <FormControl>
+        <Select
+          value={field.value}
+          onValueChange={(value) => {
+            field.onChange(value);
+
+            // Reset state when country changes
+            form.setValue("state", "");
+          }}
+        >
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Country" />
+          </SelectTrigger>
+
+          <SelectContent className="max-h-72">
+            {countries.map((country) => (
+              <SelectItem
+                key={country.value}
+                value={country.value}
+              >
+                {country.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+{/* State */}
+<FormField
+  control={form.control}
+  name="state"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>
+        {selectedCountry === "India"
+          ? "State *"
+          : "State / Province *"}
+      </FormLabel>
+
+      <FormControl>
+        {selectedCountry === "India" ? (
+          <Select
+            value={field.value}
+            onValueChange={field.onChange}
+          >
+            <SelectTrigger className="w-full p-3">
+              <SelectValue placeholder="Select State" />
+            </SelectTrigger>
+
+            <SelectContent className="max-h-72">
+              {states.India.map((state) => (
+                <SelectItem
+                  key={state.value}
+                  value={state.value}
+                >
+                  {state.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <Input
+            placeholder="Enter State / Province"
+            {...field}
+            onChange={(e) => {
+              let value = e.target.value;
+
+              value = value.replace(/^\s+/, "");
+              value = value.replace(/\s{2,}/g, " ");
+
+              value = value.replace(
+                /\b\w+/g,
+                (word) =>
+                  word.charAt(0).toUpperCase() +
+                  word.slice(1).toLowerCase()
+              );
+
+              field.onChange(value);
+            }}
+            onBlur={(e) => {
+              field.onChange(e.target.value.trim());
+            }}
+          />
         )}
-      />
+      </FormControl>
 
-      {/* State */}
-      <FormField
-        control={form.control}
-        name="state"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>State *</FormLabel>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
-            <FormControl>
-              <Input
-                placeholder="Enter state"
-                {...field}
-                onChange={(e) => {
-                  let value = e.target.value
+{/* City */}
+<FormField
+  control={form.control}
+  name="city"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>City *</FormLabel>
 
-                  // Remove leading spaces only
-                  value = value.replace(/^\s+/, '')
+      <FormControl>
+        <Input
+          placeholder="Enter city"
+          {...field}
+          onChange={(e) => {
+            let value = e.target.value;
 
-                  // Allow only single spaces between words
-                  value = value.replace(/\s{2,}/g, ' ')
+            value = value.replace(/^\s+/, "");
+            value = value.replace(/\s{2,}/g, " ");
 
-                  // Capitalize each word
-                  value = value.replace(
-                    /\b\w+/g,
-                    (word) =>
-                      word.charAt(0).toUpperCase() +
-                      word.slice(1).toLowerCase(),
-                  )
+            value = value.replace(
+              /\b\w+/g,
+              (word) =>
+                word.charAt(0).toUpperCase() +
+                word.slice(1).toLowerCase()
+            );
 
-                  field.onChange(value)
-                }}
-                onBlur={(e) => {
-                  // Remove trailing spaces only when leaving input
-                  field.onChange(e.target.value.trim())
-                }}
-              />
-            </FormControl>
+            field.onChange(value);
+          }}
+          onBlur={(e) => {
+            field.onChange(e.target.value.trim());
+          }}
+        />
+      </FormControl>
 
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      {/* City */}
-      <FormField
-        control={form.control}
-        name="city"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>City *</FormLabel>
-            <FormControl>
-              <Input placeholder="Enter city" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
       {/* Pincode */}
       <FormField
