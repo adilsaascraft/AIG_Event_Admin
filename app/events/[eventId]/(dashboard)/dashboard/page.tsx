@@ -70,7 +70,7 @@ export default function Dashboard() {
         <IndianRupeeIcon size={30} className=" text-yellow-500 mr-3" />
         <div>
           <p className="text-sm font-medium text-gray-600">Ticket Sales</p>
-          <p className="text-lg font-bold">₹ 130000.00</p>
+          <p className="text-lg font-bold">130000.00</p>
         </div>
       </div>
       <div className="flex items-center p-4 bg-white shadow rounded border">

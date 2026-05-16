@@ -23,6 +23,7 @@ export const SlabSchema = z
   .object({
     _id: z.string().optional(),
     slabName: z.string().min(1, "Slab name is required.").max(100),
+    description: z.string().optional(),
 
     amount: z
       .preprocess(
@@ -44,10 +45,6 @@ export const SlabSchema = z
     endDateTime: z.coerce.date({
       message: "End date time is required",
     }),
-    status: z
-      .string()
-      .min(1, 'Status is required.')
-      .max(30, 'Status cannot exceed 30 characters.'),
 
     needAdditionalInfo: z.boolean().default(false),
 
@@ -556,7 +553,7 @@ export const EventRegistrationFormSchema = z.object({
   // 🔹 Address Info
   address: z.string().min(1, "Primary address is required"),
   country: z.string().min(1, "Country is required"),
-  state: z.string().min(1, "State is required"),
+  state: z.string().min(3, "State is required"),
   city: z.string().min(1, "City is required"),
   pincode: z
     .string()

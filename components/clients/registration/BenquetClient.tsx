@@ -115,10 +115,14 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
       }
     },
     {
-      accessorKey: "amount",
-      header: "Banquet Slab Amount",
-      cell: ({ row }) => <span className="text-background px-1 py-1 rounded-lg text-bold font-medium bg-green-800 hover:bg-green-900">₹{" "}{row.original.amount || 0}</span>,
-    },
+  accessorKey: "amount",
+  header: "Banquet Slab Amount",
+  cell: ({ row }) => (
+    <span className="px-3 py-1 rounded-lg text-sm font-semibold bg-green-100 text-green-700 border border-green-200">
+      {row.original.amount || 0}
+    </span>
+  ),
+},
     {
       header: sortableHeader("Start Date & Time"),
       accessorKey: "startDateTime",
@@ -167,21 +171,25 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
       },
     },
     {
-      accessorKey: "status",
-      header: sortableHeader("Status"),
-      cell: ({ row }) => {
-        const type = row.original.status;
-        const isActive = type === "Active";
-        return (
-          <span
-            className={`text-white px-3 py-1 rounded-full text-xs font-medium ${isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
-              }`}
-          >
-            {isActive ? "Active" : "Inactive"}
-          </span>
-        );
-      },
-    },
+  accessorKey: "status",
+  header: sortableHeader("Status"),
+  cell: ({ row }) => {
+    const type = row.original.status;
+    const isActive = type === "Active";
+
+    return (
+      <span
+        className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+          isActive
+            ? "bg-green-100 text-green-700 border-green-200"
+            : "bg-red-100 text-red-700 border-red-200"
+        }`}
+      >
+        {isActive ? "Active" : "Inactive"}
+      </span>
+    );
+  },
+},
     {
       id: "actions",
       header: "Actions",

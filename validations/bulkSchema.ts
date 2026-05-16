@@ -24,7 +24,7 @@ export const BulkRegistrationFormSchema = z
     // 🔹 Address Info
     address: z.string().min(1, "Primary address is required"),
     country: z.string().min(1, "Country is required"),
-    state: z.string().min(1, "State is required"),
+    state: z.string().min(3, "State is required"),
     city: z.string().min(1, "City is required"),
     pincode: z
       .string()

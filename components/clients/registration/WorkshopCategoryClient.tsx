@@ -119,10 +119,13 @@ export default function SponsorHallClient({ eventId }: { eventId: string }) {
   cell: ({ row }) => {
     const type = row.original.status;
     const isActive = type === "Active";
+
     return (
       <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
-          isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
+        className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+          isActive
+            ? "bg-green-100 text-green-700 border-green-200"
+            : "bg-red-100 text-red-700 border-red-200"
         }`}
       >
         {isActive ? "Active" : "Inactive"}

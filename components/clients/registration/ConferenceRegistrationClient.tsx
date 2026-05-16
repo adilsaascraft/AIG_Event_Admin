@@ -396,7 +396,7 @@ export default function ConferenceRegistrationClient({
               : 'text-blue-700'
           }`}
         >
-          ₹ {row.original.registrationSlabId?.amount || 0}
+          {row.original.registrationSlabId?.amount || 0}
         </span>
       ),
     },

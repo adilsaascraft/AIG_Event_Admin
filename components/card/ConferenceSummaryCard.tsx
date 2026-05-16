@@ -159,8 +159,8 @@ export default function ConferenceSummaryCard() {
       const slabMatch =
         slabFilter === 'all'
           ? true
-          : (r?.registrationSlabId?.slabName || 'Sponsor/Event Admin') ===
-            slabFilter
+          : (r?.registrationSlabId?.slabName || 'With No Slab') ===
+          slabFilter
 
       const stateMatch =
         stateFilter === 'all' ? true : normalizeState(r?.state) === stateFilter
@@ -221,7 +221,7 @@ export default function ConferenceSummaryCard() {
     > = {}
 
     filteredRegistrations.forEach((r: any) => {
-      const slabName = r?.registrationSlabId?.slabName || 'Sponsor/Event Admin'
+      const slabName = r?.registrationSlabId?.slabName || 'With No Slab'
 
       const amount = Number(r?.registrationSlabId?.amount || 0)
 
@@ -264,25 +264,42 @@ export default function ConferenceSummaryCard() {
       .sort((a, b) => b.value - a.value)
       .slice(0, 5)
 
+
     // =========================================
-    // Institution Analytics
+    // 🔥 Top Registration Sources Analytics
     // =========================================
 
-    const institutionMap: Record<string, number> = {}
+    const registrationSourceMap: Record<string, number> = {}
 
     filteredRegistrations.forEach((r: any) => {
-      const affiliation = r?.affiliation || 'Unknown'
+      let sourceName = 'Delegate'
 
-      institutionMap[affiliation] = (institutionMap[affiliation] || 0) + 1
+      // ✅ Sponsor Registration
+      if (r?.sponsorId?._id) {
+        sourceName = `Sponsor / ${r?.sponsorId?.sponsorName || 'Unknown'}`
+      }
+
+      // ✅ Event Admin Registration
+      else if (r?.eventAdminId?._id) {
+        sourceName = `Event Admin / ${r?.eventAdminId?.name || 'Unknown'
+          }`
+      }
+
+      // ✅ Normal Delegate Registration
+      else {
+        sourceName = 'Delegate'
+      }
+
+      registrationSourceMap[sourceName] =
+        (registrationSourceMap[sourceName] || 0) + 1
     })
 
-    const topInstitutions = Object.entries(institutionMap)
+    const topRegistrations = Object.entries(registrationSourceMap)
       .map(([name, value]) => ({
         name,
         value,
       }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 5)
 
     // =========================================
     // Latest Registration
@@ -336,7 +353,7 @@ export default function ConferenceSummaryCard() {
 
       slabAnalytics,
       topStates,
-      topInstitutions,
+      topRegistrations,
 
       latestRegistration,
 
@@ -355,7 +372,7 @@ export default function ConferenceSummaryCard() {
   const slabOptions: string[] = Array.from(
     new Set(
       registrations.map(
-        (r: any) => r?.registrationSlabId?.slabName || 'Sponsor/Event Admin',
+        (r: any) => r?.registrationSlabId?.slabName || 'nt Admin',
       ),
     ),
   )
@@ -589,8 +606,8 @@ export default function ConferenceSummaryCard() {
               const percentage =
                 analytics.totalRegistrations > 0
                   ? ((slab.count / analytics.totalRegistrations) * 100).toFixed(
-                      0,
-                    )
+                    0,
+                  )
                   : 0
 
               return (
@@ -650,35 +667,35 @@ export default function ConferenceSummaryCard() {
           </CardContent>
         </Card>
 
-        {/* Top Institutions */}
+        {/* Top Registrations */}
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Top Institutions</CardTitle>
+            <CardTitle>Top Registrations</CardTitle>
           </CardHeader>
 
           <CardContent className="space-y-4">
-            {analytics.topInstitutions.map((inst: any) => (
+            {analytics.topRegistrations.map((item: any) => (
               <div
-                key={inst.name}
-                className="flex items-center justify-between rounded-xl border p-3"
+                key={item.name}
+                className="flex items-center justify-between rounded-xl border p-3 hover:bg-muted/40 transition"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                    <FaBuilding />
+                    <MdGroups />
                   </div>
 
                   <div>
                     <p className="font-medium text-sm line-clamp-1">
-                      {inst.name}
+                      {item.name}
                     </p>
 
                     <p className="text-xs text-muted-foreground">
-                      Participants
+                      Registration Source
                     </p>
                   </div>
                 </div>
 
-                <Badge variant="secondary">{inst.value}</Badge>
+                <Badge variant="secondary">{item.value}</Badge>
               </div>
             ))}
           </CardContent>
@@ -710,7 +727,7 @@ export default function ConferenceSummaryCard() {
 
         <MiniCard
           title="Paid Registrations"
-          value={analytics.onlineCount}
+          value={analytics.paidCount}
           icon={MdVerified}
         />
       </div>
@@ -743,7 +760,7 @@ export default function ConferenceSummaryCard() {
 
                   <Badge variant="secondary">
                     {analytics.latestRegistration?.registrationSlabId
-                      ?.slabName || 'Sponsor/Event Admin'}
+                      ?.slabName || 'With No Slab'}
                   </Badge>
 
                   <Badge variant="outline">

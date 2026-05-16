@@ -114,7 +114,7 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
       }
     },
 
-    {
+   {
   accessorKey: "discountType",
   header: sortableHeader("Discount Type"),
   cell: ({ row }) => {
@@ -123,10 +123,10 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
 
     return (
       <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
+        className={`px-3 py-1 rounded-full text-xs font-semibold border ${
           isPercentage
-            ? "bg-green-800 hover:bg-green-900"
-            : "bg-sky-800 hover:bg-sky-900"
+            ? "bg-green-100 text-green-700 border-green-200"
+            : "bg-sky-100 text-sky-700 border-sky-200"
         }`}
       >
         {isPercentage ? "Percentage" : "Fixed"}
@@ -144,15 +144,13 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
 
     return (
       <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
+        className={`px-3 py-1 rounded-full text-xs font-semibold border ${
           isPercentage
-            ? "bg-green-800 hover:bg-green-900"
-            : "bg-sky-800 hover:bg-sky-900"
+            ? "bg-green-100 text-green-700 border-green-200"
+            : "bg-sky-100 text-sky-700 border-sky-200"
         }`}
       >
-        {isPercentage
-          ? `${discount} %`
-          : `₹ ${discount}`}
+        {isPercentage ? `${discount} %` : `${discount}`}
       </span>
     );
   },

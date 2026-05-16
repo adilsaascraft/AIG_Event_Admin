@@ -318,7 +318,7 @@ export default function WorkshopRegistrationClient({
               className={`font-semibold ${ws.amount > 0 ? "text-green-800" : "text-blue-700"
                 } mb-1`}
             >
-              ₹ {ws.amount}
+              {ws.amount}
             </div>
           ))}
         </div>

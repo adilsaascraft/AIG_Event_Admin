@@ -108,8 +108,8 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
     {
       accessorKey: "workshopName",
       header: sortableHeader("Workshop Name"),
-      cell:({row}) => {
-        return(
+      cell: ({ row }) => {
+        return (
           <span className="text-extrabold font-medium">{row.original.workshopName}</span>
         )
       }
@@ -119,23 +119,25 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
       header: sortableHeader("Workshop Category"),
     },
     {
-  accessorKey: "workshopRegistrationType",
-  header: sortableHeader("Workshop Type"),
-  cell: ({ row }) => {
-    const type = row.original.workshopRegistrationType;
-    const isPaid = type?.toLowerCase() === "paid";
-    return (
-      <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
-          isPaid ? "bg-green-800 hover:bg-green-900" : "bg-sky-800 hover:bg-sky-900"
-        }`}
-      >
-        {isPaid ? "Paid" : "Free"}
-      </span>
-    );
-  },
-},
-    
+      accessorKey: "workshopRegistrationType",
+      header: sortableHeader("Workshop Type"),
+      cell: ({ row }) => {
+        const type = row.original.workshopRegistrationType;
+        const isPaid = type?.toLowerCase() === "paid";
+
+        return (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold border ${isPaid
+                ? "bg-green-100 text-green-700 border-green-200"
+                : "bg-sky-100 text-sky-700 border-sky-200"
+              }`}
+          >
+            {isPaid ? "Paid" : "Free"}
+          </span>
+        );
+      },
+    },
+
     {
       accessorKey: "hallName",
       header: sortableHeader("Venue Name"),
@@ -143,76 +145,82 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
     {
       accessorKey: "amount",
       header: "Workshop Amount",
-      cell: ({ row }) => <span className="text-background px-1 py-1 rounded-lg text-bold font-medium bg-green-800 hover:bg-green-900">₹{" "}{row.original.amount || 0}</span>,
+      cell: ({ row }) => (
+        <span className="px-3 py-1 rounded-lg text-sm font-semibold bg-green-100 text-green-700 border border-green-200">
+          {row.original.amount || 0}
+        </span>
+      ),
     },
     {
       accessorKey: "maxRegAllowed",
       header: "Maximum Registration Allowed",
     },
-        {
-          header: sortableHeader("Start Date & Time"),
-          accessorKey: "startDateTime",
-          cell: ({ row }) => {
-            const dt = row.original?.startDateTime
-    
-            if (!dt) {
-              return (
-                <span className="text-muted-foreground">
-                  N/A
-                </span>
-              )
-            }
-    
-            return (
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {getIndianFormattedDate(new Date(dt))}
-                </span>
-              </div>
-            )
-          },
-        },
-    
-        {
-          header: sortableHeader("End Date & Time"),
-          accessorKey: "endDateTime",
-          cell: ({ row }) => {
-            const dt = row.original?.endDateTime
-    
-            if (!dt) {
-              return (
-                <span className="text-muted-foreground">
-                  N/A
-                </span>
-              )
-            }
-    
-            return (
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {getIndianFormattedDate(new Date(dt))}
-                </span>
-              </div>
-            )
-          },
-        },
-{
-  accessorKey: "status",
-  header: sortableHeader("Status"),
-  cell: ({ row }) => {
-    const type = row.original.status;
-    const isActive = type === "Active";
-    return (
-      <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
-          isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
-        }`}
-      >
-        {isActive ? "Active" : "Inactive"}
-      </span>
-    );
-  },
-},
+    {
+      header: sortableHeader("Start Date & Time"),
+      accessorKey: "startDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.startDateTime
+
+        if (!dt) {
+          return (
+            <span className="text-muted-foreground">
+              N/A
+            </span>
+          )
+        }
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        )
+      },
+    },
+
+    {
+      header: sortableHeader("End Date & Time"),
+      accessorKey: "endDateTime",
+      cell: ({ row }) => {
+        const dt = row.original?.endDateTime
+
+        if (!dt) {
+          return (
+            <span className="text-muted-foreground">
+              N/A
+            </span>
+          )
+        }
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        )
+      },
+    },
+    {
+      accessorKey: "status",
+      header: sortableHeader("Status"),
+      cell: ({ row }) => {
+        const type = row.original.status;
+        const isActive = type === "Active";
+
+        return (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold border ${isActive
+                ? "bg-green-100 text-green-700 border-green-200"
+                : "bg-red-100 text-red-700 border-red-200"
+              }`}
+          >
+            {isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
+    },
 
     {
       id: "actions",
@@ -295,8 +303,8 @@ export default function WorkShopClient({ eventId }: { eventId: string }) {
             defaultValues={
               editingWorkshop
                 ? {
-                    ...editingWorkshop,
-                  }
+                  ...editingWorkshop,
+                }
                 : undefined
             }
             onSave={handleSave}

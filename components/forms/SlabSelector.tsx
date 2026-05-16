@@ -58,9 +58,6 @@ export default function SlabSelector({ slabs, form }: Props) {
                 <div className="text-sm font-semibold text-gray-900 sm:text-base">
                   {slab.slabName}
                 </div>
-                <div className="mt-1 text-xs text-gray-500">
-                  Valid Through {slab.endDate}
-                </div>
               </div>
             </div>
 
@@ -69,7 +66,7 @@ export default function SlabSelector({ slabs, form }: Props) {
               {!isEditing ? (
                 <div className="flex items-center gap-2">
                   <div className="text-base font-semibold text-sky-800">
-                    ₹{isSelected ? formAmount ?? slab.amount : slab.amount}
+                    {isSelected ? formAmount ?? slab.amount : slab.amount}
                   </div>
 
                   <Edit

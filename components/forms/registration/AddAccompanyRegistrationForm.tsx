@@ -302,7 +302,7 @@ export default function AddAccompanyRegistrationForm({
                       </div>
                     ) : (
                       <div className="flex items-center justify-between border rounded-md px-3 py-2">
-                        <span className="font-semibold">₹{field.value}</span>
+                        <span className="font-semibold">{field.value}</span>
                         <Button
                           type="button"
                           size="icon"

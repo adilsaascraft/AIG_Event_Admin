@@ -34,6 +34,7 @@ import {
 import { CalendarIcon, X, Plus } from 'lucide-react'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { DateTimePicker } from '@/components/DateTimePicker'
+import { Textarea } from '@/components/ui/textarea'
 
 
 
@@ -70,17 +71,17 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
     resolver: zodResolver(SlabSchema) as any,
     defaultValues: {
       slabName: '',
+      description: '',
       amount: undefined,
       AccompanyAmount: undefined,
       // ✅ DATE FIX (IMPORTANT)
-    startDateTime: defaultValues?.startDateTime
-      ? new Date(defaultValues.startDateTime)
-      : undefined,
+      startDateTime: defaultValues?.startDateTime
+        ? new Date(defaultValues.startDateTime)
+        : undefined,
 
-    endDateTime: defaultValues?.endDateTime
-      ? new Date(defaultValues.endDateTime)
-      : undefined,
-      status: 'Active',
+      endDateTime: defaultValues?.endDateTime
+        ? new Date(defaultValues.endDateTime)
+        : undefined,
       additionalFields: [],
       ...defaultValues,
     },
@@ -88,7 +89,7 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
 
 
 
-  
+
   // ------------------------------
   // SUBMIT HANDLER
   // ------------------------------
@@ -243,6 +244,25 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
               )}
             />
 
+            {/* Description */}
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Slab Description</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      placeholder="Enter description"
+                      className="min-h-[120px]"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             {/* Amount */}
             <FormField
               control={form.control}
@@ -287,62 +307,36 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
 
             {/* Start & End Dates */}
             <FormField
-                            control={form.control}
-                            name="startDateTime"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Start Date & Time *</FormLabel>
-                                <FormControl>
-                                  <DateTimePicker
-                                  disabled={false}
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+              control={form.control}
+              name="startDateTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      disabled={false}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            <FormField
-                           control={form.control}
-                           name="endDateTime"
-                           render={({ field }) => (
-                             <FormItem>
-                               <FormLabel>End Date & Time *</FormLabel>
-                               <FormControl>
-                                 <DateTimePicker
-                                 disabled={false}
-                                   value={field.value}
-                                   onChange={field.onChange}
-                                 />
-                               </FormControl>
-                               <FormMessage />
-                             </FormItem>
-                           )}
-                         />
-
-            {/* Status */}
             <FormField
               control={form.control}
-              name="status"
+              name="endDateTime"
               render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Status</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full p-3">
-                        <SelectValue placeholder="Select status type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {status.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <FormItem>
+                  <FormLabel>End Date & Time *</FormLabel>
+                  <FormControl>
+                    <DateTimePicker
+                      disabled={false}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -392,8 +386,8 @@ export default function AddSlabCategoryForm({ eventId, defaultValues, onSave }: 
                             <div
                               key={type}
                               className={`flex items-center gap-2 border rounded-md px-3 py-2 cursor-pointer transition ${selected
-                                  ? "border-sky-600 bg-sky-50"
-                                  : "border-sky-200 hover:border-sky-400"
+                                ? "border-sky-600 bg-sky-50"
+                                : "border-sky-200 hover:border-sky-400"
                                 }`}
                             >
                               <Checkbox

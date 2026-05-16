@@ -451,11 +451,11 @@ export default function AllExpensesForm({
             />
 
             <div className="bg-gray-50 p-3 rounded text-sm">
-              <p>Amount: ₹ {totalAmount}</p>
+              <p>Amount: {totalAmount}</p>
 
-              <p>GST: ₹ {gstAmount}</p>
+              <p>GST: {gstAmount}</p>
 
-              <p className="font-bold">Total: ₹ {grandTotal}</p>
+              <p className="font-bold">Total: {grandTotal}</p>
             </div>
           </form>
         </Form>

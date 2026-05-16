@@ -279,7 +279,7 @@ export default function AddWorkshopRegistrationForm({
                       </>
                     ) : (
                       <>
-                        <span className="font-medium">₹{amount}</span>
+                        <span className="font-medium">{amount}</span>
                         <Edit
                           size={16}
                           className="cursor-pointer text-gray-400 hover:text-blue-600"
@@ -301,7 +301,7 @@ export default function AddWorkshopRegistrationForm({
       {/* TOTAL */}
       <div className="flex justify-between border-t pt-4 text-lg font-semibold">
         <span>Total Amount</span>
-        <span>₹{totalAmount}</span>
+        <span>{totalAmount}</span>
       </div>
 
       {/* SUBMIT */}

@@ -238,7 +238,7 @@ export default function AddBanquetRegistrationForm({
                   <SelectContent>
                     {banquetList.map((b) => (
                       <SelectItem key={b._id} value={b._id}>
-                        {b.banquetslabName} — ₹{b.amount}
+                        {b.banquetslabName} — {b.amount}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -273,7 +273,7 @@ export default function AddBanquetRegistrationForm({
               ) : (
                 <div className="flex w-full md:w-full items-center justify-between md:justify-end gap-3">
                   <span className="font-semibold text-lg">
-                    ₹{currentAmount}
+                    {currentAmount}
                   </span>
                   <Edit
                     size={16}

@@ -20,7 +20,7 @@ import AddSlabCategoryForm from "@/components/forms/registration/AddSlabCategory
 import { DataTable } from "@/components/DataTable"
 import { SlabValues } from "@/validations/registrationSchema"
 import { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
+import { ArrowUpDown, ArrowUp, ArrowDown, XCircle, CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
 import { fetchClient } from "@/lib/fetchClient"
 import { fetcher } from "@/lib/fetcher"
@@ -107,59 +107,79 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
     {
       accessorKey: "slabName",
       header: sortableHeader("Slab Category Name"),
-      cell:({row}) => {
-        return(
+      cell: ({ row }) => {
+        return (
           <span className="text-extrabold font-medium">{row.original.slabName}</span>
+        )
+      }
+    },
+    {
+      accessorKey: "description",
+      header: sortableHeader("Slab Description"),
+      cell: ({ row }) => {
+        return (
+          <span className="text-xs font-normal text-gray-500">{row.original.description || "N/A"}</span>
         )
       }
     },
     {
       accessorKey: "amount",
       header: "Amount",
-      cell: ({ row }) => <span className="text-background px-1 py-1 rounded-lg text-bold font-medium bg-green-800 hover:bg-green-900">₹{" "}{row.original.amount || 0}</span>,
+      cell: ({ row }) => (
+        <span className="px-3 py-1 rounded-lg text-sm font-semibold bg-green-100 text-green-700 border border-green-200">
+          {row.original.amount || 0}
+        </span>
+      ),
     },
     {
       accessorKey: "AccompanyAmount",
       header: "Accompany Amount",
-      cell: ({ row }) => <span className="text-background px-1 py-1 rounded-lg text-bold font-medium bg-sky-800 hover:bg-sky-900">₹{" "}{row.original.AccompanyAmount || 0}</span>,
+      cell: ({ row }) => (
+        <span className="px-3 py-1 rounded-lg text-sm font-semibold bg-sky-100 text-sky-700 border border-sky-200">
+          {row.original.AccompanyAmount || 0}
+        </span>
+      ),
     },
     {
-  accessorKey: "startDateTime",
-  header: "Start Date",
-  cell: ({ row }) => {
-    const value = row.original.startDateTime;
-    return value
-      ? getIndianFormattedDate(new Date(value))
-      : "Invalid Date";
-  },
-},
-{
-  accessorKey: "endDateTime",
-  header: "End Date",
-  cell: ({ row }) => {
-    const value = row.original.endDateTime;
-    return value
-      ? getIndianFormattedDate(new Date(value))
-      : "Invalid Date";
-  },
-},
+      accessorKey: "startDateTime",
+      header: "Start Date",
+      cell: ({ row }) => {
+        const value = row.original.startDateTime;
+        return value
+          ? getIndianFormattedDate(new Date(value))
+          : "Invalid Date";
+      },
+    },
     {
-  accessorKey: "status",
-  header: sortableHeader("Status"),
-  cell: ({ row }) => {
-    const type = row.original.status;
-    const isActive = type === "Active";
-    return (
-      <span
-        className={`text-white px-3 py-1 rounded-full text-xs font-medium ${
-          isActive ? "bg-green-800 hover:bg-green-900" : "bg-red-700 hover:bg-red-800"
-        }`}
-      >
-        {isActive ? "Active" : "Inactive"}
-      </span>
-    );
-  },
-},
+      accessorKey: "endDateTime",
+      header: "End Date",
+      cell: ({ row }) => {
+        const value = row.original.endDateTime;
+        return value
+          ? getIndianFormattedDate(new Date(value))
+          : "Invalid Date";
+      },
+    },
+    {
+      accessorKey: "status",
+      header: sortableHeader("Status"),
+      cell: ({ row }) => {
+        const endDate = new Date(row.original.endDateTime)
+        const isEnded = endDate.getTime() < new Date().getTime()
+
+        return isEnded ? (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 border border-red-200">
+            <XCircle className="h-4 w-4 fill-red-500 text-red-500" />
+            <span className="text-sm font-medium">Slab Ended</span>
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 border border-green-200">
+            <CheckCircle2 className="h-4 w-4 fill-green-500 text-green-500" />
+            <span className="text-sm font-medium">Slab Active</span>
+          </div>
+        )
+      },
+    },
     {
       id: "actions",
       header: "Actions",
@@ -231,8 +251,8 @@ export default function SlabCategoryClient({ eventId }: { eventId: string }) {
             defaultValues={
               editingSlab
                 ? {
-                    ...editingSlab
-                  }
+                  ...editingSlab
+                }
                 : undefined
             }
             onSave={handleSave}

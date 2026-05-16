@@ -2,7 +2,6 @@ export type SlabOption = {
   _id: string;
   slabName: string;
   amount: number;
-  endDate: string;
   needAdditionalInfo: boolean;
   additionalFields: SlabAdditionalField[];
 };
