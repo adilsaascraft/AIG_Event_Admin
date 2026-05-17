@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
+import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
 import {
   BulkRegistrationFormSchema,
   BulkRegistrationFormValues,
@@ -53,13 +54,21 @@ export default function AddRegistrationForm({
   prefillEmail,
   isExistingUser,
 }: Props) {
+
+  const { data: cardProfilesData } = useSWR(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
+  fetcher
+);
+const cardProfiles = cardProfilesData?.data || [];
+
   const form = useForm<BulkRegistrationFormValues>({
     resolver: zodResolver(BulkRegistrationFormSchema),
     defaultValues: {
       userId: defaultValues?.userId || "",
-      prefix: "",
+      prefix: "Dr",
       name: "",
       gender: "",
+      cardProfileId: "",
       email: prefillEmail || defaultValues?.email || "",
       mobile: "",
       affiliation: "",
@@ -90,6 +99,7 @@ export default function AddRegistrationForm({
     }
   }, [defaultValues, form]);
 
+
   useEffect(() => {
     if (prefillEmail) {
       form.setValue("email", prefillEmail);
@@ -97,6 +107,28 @@ export default function AddRegistrationForm({
   }, [prefillEmail, form]);
 
   const mciRegistered = form.watch("mciRegistered");
+
+
+
+    useEffect(() => {
+  if (!cardProfiles.length) return;
+
+  const delegateProfile = cardProfiles.find(
+    (item: any) =>
+      item.CardProfileName === "Delegate"
+  );
+
+  // Only set default if empty
+  if (
+    delegateProfile &&
+    !form.getValues("cardProfileId")
+  ) {
+    form.setValue(
+      "cardProfileId",
+      delegateProfile._id
+    );
+  }
+}, [cardProfiles, form]);
 
   /* ================= SUBMIT ================= */
 
@@ -185,8 +217,9 @@ export default function AddRegistrationForm({
         name: values.name,
         email: values.email,
         mobile: values.mobile,
-        prefix: values.prefix,
+        prefix: values.prefix || "Dr",
         gender: values.gender,
+        cardProfileId: values.cardProfileId,
         affiliation: values.affiliation,
         designation: values.designation,
         department: values.department,
@@ -348,9 +381,9 @@ export default function AddRegistrationForm({
                       <SelectValue placeholder="Select Gender" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="Male">Male</SelectItem>
+                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -402,6 +435,48 @@ export default function AddRegistrationForm({
                 </FormItem>
               )}
             />
+
+            {/* Badge Profile */}
+<FormField
+  control={form.control}
+  name="cardProfileId"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Badge Profile *</FormLabel>
+
+      <FormControl>
+        <Select
+        disabled
+          value={field.value}
+          onValueChange={field.onChange}
+        >
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Card Profile" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {cardProfiles
+              .sort(
+                (a: any, b: any) =>
+                  new Date(a.createdAt).getTime() -
+                  new Date(b.createdAt).getTime()
+              )
+              .map((profile: any) => (
+                <SelectItem
+                  key={profile._id}
+                  value={profile._id}
+                >
+                  {profile.CardProfileName}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
             {/* MCI */}
             <FormField

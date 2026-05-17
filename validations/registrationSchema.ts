@@ -194,11 +194,9 @@ export type CardProfileValues = z.infer<typeof CardProfileSchema>;
 export const AssignProfileSchema = z.object({
   cardProfileId: z
     .string()
-    .min(1, "Card Profile is required."),
+    .min(1, "Badge Card Profile is required."),
 
-  eventRegistrationId: z
-    .array(z.string().min(1))
-    .min(1, "Select at least one delegate."),
+  eventRegistrationId: z.string().min(1, "Select the attendee")
 });
 
 export type AssignProfileValues = z.infer<typeof AssignProfileSchema>;
@@ -539,9 +537,10 @@ export const EventRegistrationFormSchema = z.object({
 
   // 🔹 Core User Mapping
   userId: z.string().min(1, "User is required"),
-  prefix: z.string().min(1, "Prefix is required"),
+  prefix: z.string().optional(),
   name: z.string().min(1, "Full name is required"),
   gender: z.string().min(1, "Gender is required"),
+  cardProfileId: z.string().min(1, "Badge type is  required"),
   email: z.string().email("Invalid email"),
   mobile: z.string().min(8, "Phone number is required"),
 

@@ -151,6 +151,7 @@ export default function AddEventRegistrationForm({
       prefix: "",
       name: "",
       gender: "",
+      cardProfileId: "",
       email: "",
       mobile: "",
       affiliation: "",
@@ -260,11 +261,11 @@ export default function AddEventRegistrationForm({
       const url =
         `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/register?registrationSlabId=${values.slab.slabId}`;
 
-      console.log("🚀 SUBMITTING EVENT REGISTRATION");
-      console.log("userId:", values.userId);
-      console.log("registrationSlabId:", values.slab.slabId);
-      console.log("dynamicFormAnswers:", dynamicFormAnswers);
-      console.log("additionalAnswers:", additionalAnswers);
+      // console.log("🚀 SUBMITTING EVENT REGISTRATION");
+      // console.log("userId:", values.userId);
+      // console.log("registrationSlabId:", values.slab.slabId);
+      // console.log("dynamicFormAnswers:", dynamicFormAnswers);
+      // console.log("additionalAnswers:", additionalAnswers);
 
       const res = await fetch(url, {
         method: "POST",

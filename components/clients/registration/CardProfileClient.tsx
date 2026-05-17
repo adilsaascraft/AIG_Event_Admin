@@ -23,14 +23,14 @@ import { DataTable } from "@/components/DataTable"
 import { CardProfileValues } from "@/validations/registrationSchema"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
+import { ArrowUpDown, ArrowUp, ArrowDown, Info } from "lucide-react"
 import { toast } from "sonner"
 import { fetchClient } from "@/lib/fetchClient"
 import { fetcher } from "@/lib/fetcher"
 import EntitySkeleton from "@/components/EntitySkeleton"
 import { getIndianFormattedDate } from "@/lib/formatIndianDate"
 
-export default function CardProfileClient({ eventId }: { eventId: string }) {
+export default function CardProfileClient() {
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const [editingProfile, setEditingProfile] = useState<
@@ -39,14 +39,21 @@ export default function CardProfileClient({ eventId }: { eventId: string }) {
 
   // ✅ Fetch Card Profiles
   const { data, isLoading, error, mutate } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/card-profiles`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles`,
     fetcher
   )
 
-  const profiles: (CardProfileValues & { _id: string })[] = useMemo(
-    () => data?.data ?? [],
-    [data]
+  const profiles: (CardProfileValues & {
+  _id: string
+})[] = useMemo(() => {
+  const raw = data?.data ?? []
+
+  return [...raw].sort(
+    (a, b) =>
+      new Date(a.createdAt).getTime() -
+      new Date(b.createdAt).getTime()
   )
+}, [data])
 
   // ================= ADD / EDIT =================
   const handleAdd = () => {
@@ -139,54 +146,87 @@ export default function CardProfileClient({ eventId }: { eventId: string }) {
 },
 
     // ✅ Actions
-    {
-      id: "actions",
-      header: "Actions",
-      cell: ({ row }) => (
-        <div className="flex gap-2">
+{
+  id: "actions",
+  header: "Actions",
+  cell: ({ row }) => {
+    const isDelegate =
+      row.original.CardProfileName === "Delegate"
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleEdit(row.original)}
-          >
-            Edit
-          </Button>
+    // ===============================
+    // DELEGATE PROTECTED UI
+    // ===============================
+    if (isDelegate) {
+      return (
+        <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-700 w-fit">
+          <Info className="h-4 w-4" />
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button size="sm" className="bg-sky-800 hover:bg-sky-900">
-                Delete
-              </Button>
-            </AlertDialogTrigger>
-
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete{" "}
-                  <span className="font-semibold">
-                    {row.original.CardProfileName}
-                  </span>.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-
-                <AlertDialogAction
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                  onClick={() => handleDelete(row.original._id)}
-                >
-                  Confirm
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
+          <span className="text-xs font-medium">
+            Delegate can not be deleted
+          </span>
         </div>
-      ),
-    },
+      )
+    }
+
+    // ===============================
+    // NORMAL ACTIONS
+    // ===============================
+    return (
+      <div className="flex gap-2">
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleEdit(row.original)}
+        >
+          Edit
+        </Button>
+
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              size="sm"
+              className="bg-sky-800 hover:bg-sky-900"
+            >
+              Delete
+            </Button>
+          </AlertDialogTrigger>
+
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Are you sure?
+              </AlertDialogTitle>
+
+              <AlertDialogDescription>
+                This will permanently delete{" "}
+                <span className="font-semibold">
+                  {row.original.CardProfileName}
+                </span>.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel>
+                Cancel
+              </AlertDialogCancel>
+
+              <AlertDialogAction
+                className="bg-red-700 hover:bg-red-800 text-white"
+                onClick={() =>
+                  handleDelete(row.original._id)
+                }
+              >
+                Confirm
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+      </div>
+    )
+  },
+},
   ]
 
   // ================= UI =================
@@ -199,13 +239,13 @@ export default function CardProfileClient({ eventId }: { eventId: string }) {
 
       {/* HEADER */}
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Card Profiles</h1>
+        <h1 className="text-2xl font-bold">Badge Card Profiles</h1>
 
         <Button
           onClick={handleAdd}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          + Add Card Profile
+          + Add Badge Card Profile
         </Button>
       </div>
 
@@ -218,12 +258,11 @@ export default function CardProfileClient({ eventId }: { eventId: string }) {
 
           <div className="p-4 border-b">
             <h2 className="text-xl font-semibold">
-              {editingProfile ? "Edit Card Profile" : "Add Card Profile"}
+              {editingProfile ? "Edit Badge Card Profile" : "Add Badge Card Profile"}
             </h2>
           </div>
 
           <AddCardProfileForm
-            eventId={eventId}
             defaultValues={editingProfile || undefined}
             onSave={handleSave}
           />

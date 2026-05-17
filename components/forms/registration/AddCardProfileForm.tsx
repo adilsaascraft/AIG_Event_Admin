@@ -32,13 +32,11 @@ import {
 import { getIndianFormattedDate } from '@/lib/formatIndianDate';
 
 type AddCardProfileFormProps = {
-  eventId: string
   defaultValues?: Partial<CardProfileValues & { _id: string }>
   onSave: (entry: CardProfileValues & { _id: string }) => void
 }
 
 export default function AddCardProfileForm({
-  eventId,
   defaultValues,
   onSave,
 }: AddCardProfileFormProps) {
@@ -81,7 +79,7 @@ export default function AddCardProfileForm({
         method = "PUT"
       } else {
         // CREATE
-        url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/card-profiles`
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/card-profiles`
         method = "POST"
         body = JSON.stringify({ ...data, status: 'Active' })
       }
@@ -135,7 +133,7 @@ export default function AddCardProfileForm({
               name="CardProfileName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Card Profile *</FormLabel>
+                  <FormLabel>Badge Card Profile *</FormLabel>
                   <FormControl>
                     <InputWithIcon
                       {...field}

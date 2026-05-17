@@ -57,7 +57,7 @@ const sideTabs: SideTab[] = [
       { name: "Workshops", icon: BookOpen },
       { name: "Workshop Category", icon: Tag },
 
-      { name: "Card Profile", icon: BadgePercent },
+      { name: "Badge Card Profile", icon: BadgePercent },
       { name: "Assign Profile", icon: ClipboardCheck },
 
       { name: "Accompanying Registrations", icon: Users },

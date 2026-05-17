@@ -23,6 +23,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  prefix,
+  Input,
 } from '@/lib/imports'
 
 import {
@@ -39,6 +41,7 @@ import {
 import { fetchClient } from "@/lib/fetchClient"
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { useWatch } from 'react-hook-form'
+import { countries, states } from '@/data/locationData';
 
 /* =========================
    🔁 Reusable Components
@@ -52,7 +55,7 @@ const TextField = memo(({ control, name, label, icon, placeholder, ...props }: a
       <FormItem>
         <FormLabel>{label}</FormLabel>
         <FormControl>
-          <InputWithIcon
+          <Input
             {...field}
             icon={icon}
             placeholder={placeholder || 'Enter value'}
@@ -107,7 +110,7 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
   const form = useForm<UserFormValues>({
     resolver: zodResolver(UserFormSchema),
     defaultValues: defaultValues || {
-      prefix: "",
+      prefix: "Dr",
       name: "",
       affiliation: "",
       designation: "",
@@ -125,6 +128,8 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
       pincode: "",
     },
   })
+
+  const selectedCountry = form.watch("country");
 
   // ✅ Optimized watch
   const mciRegistered = useWatch({
@@ -177,8 +182,31 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
             className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3"
           >
             {/* Prefix */}
-
-            <TextField control={form.control} name="prefix" label="Prefix *" icon={<FaIdBadge />} placeholder="Mr / Ms / Dr / Prof" />
+                        <FormField
+                          control={form.control}
+                          name="prefix"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Prefix *</FormLabel>
+                              <FormControl>
+                                <Select onValueChange={field.onChange} value={field.value || "Dr"}>
+                                  <SelectTrigger className="w-full p-3">
+                                    <SelectValue placeholder="Select Prefix" />
+                                  </SelectTrigger>
+            
+                                  <SelectContent>
+                                    {prefix.map((item) => (
+                                      <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
             {/* Name */}
             <TextField control={form.control} name="name" label="Full Name *" icon={<FaUser />} placeholder="Type full name" />
@@ -246,13 +274,146 @@ export default function AddUserForm({ defaultValues, onSave }: AddUserFormProps)
             />
 
             {/* Country */}
-            <TextField control={form.control} name="country" label="Country *" placeholder="Type Country Name" />
-
-            {/* State */}
-            <TextField control={form.control} name="state" label="State *" placeholder="Type State Name"/>
-
-            {/* City */}
-            <TextField control={form.control} name="city" label="City *" placeholder="Type City Name"/>
+                        <FormField
+                          control={form.control}
+                          name="country"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Country *</FormLabel>
+                        
+                              <FormControl>
+                                <Select
+                                  value={field.value}
+                                  onValueChange={(value) => {
+                                    field.onChange(value);
+                        
+                                    // Reset state when country changes
+                                    form.setValue("state", "");
+                                  }}
+                                >
+                                  <SelectTrigger className="w-full p-3">
+                                    <SelectValue placeholder="Select Country" />
+                                  </SelectTrigger>
+                        
+                                  <SelectContent className="max-h-72">
+                                    {countries.map((country) => (
+                                      <SelectItem
+                                        key={country.value}
+                                        value={country.value}
+                                      >
+                                        {country.label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                        
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        {/* State */}
+                        <FormField
+                          control={form.control}
+                          name="state"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>
+                                {selectedCountry === "India"
+                                  ? "State *"
+                                  : "State / Province *"}
+                              </FormLabel>
+                        
+                              <FormControl>
+                                {selectedCountry === "India" ? (
+                                  <Select
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                  >
+                                    <SelectTrigger className="w-full p-3">
+                                      <SelectValue placeholder="Select State" />
+                                    </SelectTrigger>
+                        
+                                    <SelectContent className="max-h-72">
+                                      {states.India.map((state) => (
+                                        <SelectItem
+                                          key={state.value}
+                                          value={state.value}
+                                        >
+                                          {state.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                ) : (
+                                  <Input
+                                    placeholder="Enter State / Province"
+                                    {...field}
+                                    onChange={(e) => {
+                                      let value = e.target.value;
+                        
+                                      value = value.replace(/^\s+/, "");
+                                      value = value.replace(/\s{2,}/g, " ");
+                        
+                                      value = value.replace(
+                                        /\b\w+/g,
+                                        (word) =>
+                                          word.charAt(0).toUpperCase() +
+                                          word.slice(1).toLowerCase()
+                                      );
+                        
+                                      field.onChange(value);
+                                    }}
+                                    onBlur={(e) => {
+                                      field.onChange(e.target.value.trim());
+                                    }}
+                                  />
+                                )}
+                              </FormControl>
+                        
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        {/* City */}
+                        <FormField
+                          control={form.control}
+                          name="city"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>City *</FormLabel>
+                        
+                              <FormControl>
+                                <Input
+                                  placeholder="Enter city"
+                                  {...field}
+                                  onChange={(e) => {
+                                    let value = e.target.value;
+                        
+                                    value = value.replace(/^\s+/, "");
+                                    value = value.replace(/\s{2,}/g, " ");
+                        
+                                    value = value.replace(
+                                      /\b\w+/g,
+                                      (word) =>
+                                        word.charAt(0).toUpperCase() +
+                                        word.slice(1).toLowerCase()
+                                    );
+                        
+                                    field.onChange(value);
+                                  }}
+                                  onBlur={(e) => {
+                                    field.onChange(e.target.value.trim());
+                                  }}
+                                />
+                              </FormControl>
+                        
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
             {/* Pincode */}
             <TextField control={form.control} name="pincode" label="Pincode *" maxLength={6}  placeholder="Type Postal Code"/>

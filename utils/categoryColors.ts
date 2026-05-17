@@ -10,3 +10,37 @@ export const CATEGORY_COLORS = [
   { header: "bg-teal-200", row: "bg-teal-50" },
   { header: "bg-gray-300", row: "bg-gray-100" },
 ];
+
+// categoryColors.js
+
+export const categoryColors = [
+  '#60A5FA', // blue
+  '#34D399', // green
+  '#FBBF24', // amber
+  '#F87171', // red
+  '#A78BFA', // violet
+  '#FB7185', // rose
+  '#F97316', // orange
+  '#6366F1', // indigo
+  '#84CC16', // lime
+  '#94A3B8', // slate
+  '#2DD4BF', // teal
+  '#EAB308', // yellow
+  '#EC4899', // pink
+  '#22C55E', // emerald
+  '#8B5CF6', // purple
+  '#0EA5E9', // sky
+  '#F43F5E', // deep rose
+  '#D97706', // dark amber
+];
+
+// Same ID will always return same color
+export const getCategoryColor = (id = '') => {
+  let hash = 0;
+
+  for (let i = 0; i < id.length; i++) {
+    hash = id.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  return categoryColors[Math.abs(hash) % categoryColors.length];
+};

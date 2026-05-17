@@ -6,9 +6,10 @@ export const BulkRegistrationFormSchema = z
 
     // 🔹 Core User Mapping
     userId: z.string().optional(),
-    prefix: z.string().min(1, "Prefix is required"),
+    prefix: z.string().optional(),
     name: z.string().min(1, "Attendee name is required"),
     gender: z.string().min(1, "Gender is required"),
+    cardProfileId: z.string().min(1, "Badge type is required"),
     email: z.string().email("Invalid email"),
     mobile: z
       .string()

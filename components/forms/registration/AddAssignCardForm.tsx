@@ -1,8 +1,10 @@
 "use client";
-
-import React, { useMemo, useState } from "react";
 import useSWR from "swr";
-
+import React, {
+  useMemo,
+  useState,
+  useEffect,
+} from "react";
 import {
   zodResolver,
   useForm,
@@ -41,6 +43,7 @@ import {
 
 import { fetcher } from "@/lib/fetcher";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { getCategoryColor } from "@/utils/categoryColors";
 
 // ================= TYPES =================
 
@@ -55,11 +58,13 @@ type Registration = {
   name: string;
   mobile: string;
   regNum: string;
+  cardProfileId: CardProfile;
+
 };
 
 // ================= COMPONENT =================
 
-export default function AddAssignCardForm({ eventId, onSave }: any) {
+export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }: any) {
   const [loading, setLoading] = useState(false);
 
   const [openProfile, setOpenProfile] = useState(false);
@@ -69,7 +74,7 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
 
   // ✅ CARD PROFILES
   const { data: profileData } = useSWR(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/events/${eventId}/card-profiles/active`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
     fetcher
   );
 
@@ -94,10 +99,26 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
   const form = useForm<AssignProfileValues>({
     resolver: zodResolver(AssignProfileSchema),
     defaultValues: {
-      cardProfileId: "",
-      eventRegistrationId: [],
-    },
+  cardProfileId:
+    defaultValues?.cardProfileId || "",
+
+  eventRegistrationId:
+    defaultValues?.eventRegistrationId || "",
+},
   });
+
+
+ useEffect(() => {
+  if (defaultValues) {
+    form.reset({
+      cardProfileId:
+        defaultValues.cardProfileId || "",
+
+      eventRegistrationId:
+        defaultValues.eventRegistrationId || "",
+    });
+  }
+}, [defaultValues, form]);
 
   // ================= HELPERS =================
 
@@ -113,27 +134,6 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
     return `${r.prefix} ${r.name} (${r.regNum}) - ${r.mobile}`;
   };
 
-  const toggleRegistration = (id: string) => {
-    const current = form.getValues("eventRegistrationId");
-
-    if (current.includes(id)) {
-      form.setValue(
-        "eventRegistrationId",
-        current.filter((x) => x !== id)
-      );
-    } else {
-      form.setValue("eventRegistrationId", [...current, id]);
-    }
-  };
-
-  const removeRegistration = (id: string) => {
-    const current = form.getValues("eventRegistrationId");
-    form.setValue(
-      "eventRegistrationId",
-      current.filter((x) => x !== id)
-    );
-  };
-
   // ================= SUBMIT =================
 
   const onSubmit = async (values: AssignProfileValues) => {
@@ -141,11 +141,10 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
       setLoading(true);
 
       const token = localStorage.getItem("token");
-
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/assign-profile`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/update-card-profile`,
         {
-          method: "POST", // ✅ POST payload
+          method: "PUT",
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
@@ -184,13 +183,127 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
             className="space-y-4 p-4"
           >
 
+            {/* ================= REGISTRATION SINGLE ================= */}
+<FormField
+  control={form.control}
+  name="eventRegistrationId"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Attendee Name*</FormLabel>
+
+      <Popover
+        open={openRegistration}
+        onOpenChange={setOpenRegistration}
+      >
+        <PopoverTrigger asChild>
+          <FormControl>
+            <Button
+              variant="outline"
+              className="w-full justify-between"
+            >
+              {field.value
+                ? getRegistrationLabel(field.value)
+                : "Select attendee"}
+
+              <ChevronsUpDown className="ml-2 opacity-50" />
+            </Button>
+          </FormControl>
+        </PopoverTrigger>
+
+        <PopoverContent className="w-full p-0 max-h-72">
+          <Command>
+            <CommandInput placeholder="Search attendee..." />
+
+            <CommandList>
+              <CommandEmpty>
+                No registrations found
+              </CommandEmpty>
+
+              <CommandGroup>
+                {registrations.map((r) => {
+                  const selected =
+                    field.value === r._id;
+
+                  return (
+                    <CommandItem
+                      key={r._id}
+                      onSelect={() => {
+                        field.onChange(r._id);
+
+                        // ✅ AUTO CLOSE
+                        setOpenRegistration(false);
+                      }}
+                    >
+                      <div className="w-full flex flex-col">
+
+                        {/* Row 1 */}
+                        <div className="flex justify-between items-center">
+                          <div>
+                            {r.prefix} {r.name} ({r.regNum})
+                          </div>
+
+                          {selected && <Check />}
+                        </div>
+
+                        {/* Row 2 */}
+                        <div className="flex justify-between items-center mt-1 text-sm text-gray-600">
+
+                          {/* Mobile */}
+                          <div>
+                            {r.mobile}
+                          </div>
+
+                          {/* Badge */}
+                          <div
+                            className="px-2 py-1 rounded-md text-xs font-semibold text-white"
+                            style={{
+                              backgroundColor:
+                                getCategoryColor(
+                                  r.cardProfileId?._id || ""
+                                ),
+                            }}
+                          >
+                            {r.cardProfileId
+                              ?.CardProfileName || "N/A"}
+                          </div>
+
+                        </div>
+
+                      </div>
+                    </CommandItem>
+                  );
+                })}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      {/* Selected Preview */}
+      {field.value && (
+        <div className="mt-2">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-sky-100 text-sky-900 text-sm">
+            <span>
+              {getRegistrationLabel(field.value)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+
+
             {/* ================= CARD PROFILE ================= */}
             <FormField
               control={form.control}
               name="cardProfileId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Card Profile *</FormLabel>
+                  <FormLabel> Badge Card Profile *</FormLabel>
 
                   <Popover open={openProfile} onOpenChange={setOpenProfile}>
                     <PopoverTrigger asChild>
@@ -198,7 +311,7 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
                         <Button variant="outline" className="w-full justify-between">
                           {field.value
                             ? getProfileLabel(field.value)
-                            : "Select card profile"}
+                            : "Select badge card profile"}
                           <ChevronsUpDown className="ml-2 opacity-50" />
                         </Button>
                       </FormControl>
@@ -237,82 +350,6 @@ export default function AddAssignCardForm({ eventId, onSave }: any) {
               )}
             />
 
-            {/* ================= REGISTRATION MULTI ================= */}
-            <FormField
-              control={form.control}
-              name="eventRegistrationId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Attendee *</FormLabel>
-
-                  <Popover open={openRegistration} onOpenChange={setOpenRegistration}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button variant="outline" className="w-full justify-between">
-                          {field.value.length > 0
-                            ? "Attendees selected"
-                            : "Select attendees"}
-                          <ChevronsUpDown className="ml-2 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-
-                    <PopoverContent className="w-full p-0 max-h-72 overflow-y-auto">
-                      <Command>
-                        <CommandInput placeholder="Search attendee..." />
-                        <CommandList>
-                          <CommandEmpty>No registrations found</CommandEmpty>
-
-                          <CommandGroup>
-                            {registrations.map((r) => {
-                              const selected = field.value.includes(r._id);
-
-                              return (
-                                <CommandItem
-                                  key={r._id}
-                                  onSelect={() => toggleRegistration(r._id)}
-                                >
-                                  <div className="flex justify-between w-full">
-                                    <div>
-                                      {r.prefix} {r.name} ({r.regNum}) - {r.mobile}
-                                    </div>
-                                    {selected && <Check />}
-                                  </div>
-                                </CommandItem>
-                              );
-                            })}
-                          </CommandGroup>
-
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-
-                  {/* Selected Chips */}
-                  {field.value.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {field.value.map((id) => (
-                        <div
-                          key={id}
-                          className="flex items-center gap-2 px-3 py-1 rounded-md bg-sky-100 text-sky-900 text-sm"
-                        >
-                          <span>{getRegistrationLabel(id)}</span>
-                          <button
-                            type="button"
-                            onClick={() => removeRegistration(id)}
-                            className="text-sky-700 hover:text-red-500"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
           </form>
         </Form>

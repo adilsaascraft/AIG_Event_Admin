@@ -1,5 +1,4 @@
 "use client";
-
 import {
   FormField,
   FormItem,
@@ -17,9 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UseFormReturn } from "react-hook-form";
+import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
 import { EventRegistrationFormValues } from "@/validations/registrationSchema";
 import { prefix } from "@/lib/constants";
 import { countries, states } from "@/data/locationData";
+import { useEffect } from "react";
 
 interface Props {
   form: UseFormReturn<EventRegistrationFormValues>;
@@ -32,11 +34,40 @@ export default function StaticRegistrationForm({
   mode,
   disableEmail,
 }: Props) {
+
+  const { data: cardProfilesData } = useSWR(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
+  fetcher
+);
+const cardProfiles = cardProfilesData?.data || [];
+
   const mciRegistered = form.watch("mciRegistered");
   const selectedCountry = form.watch("country");
+
+  useEffect(() => {
+  if (!cardProfiles.length) return;
+
+  const delegateProfile = cardProfiles.find(
+    (item: any) =>
+      item.CardProfileName === "Delegate"
+  );
+
+  // Only set default if empty
+  if (
+    delegateProfile &&
+    !form.getValues("cardProfileId")
+  ) {
+    form.setValue(
+      "cardProfileId",
+      delegateProfile._id
+    );
+  }
+}, [cardProfiles, form]);
+
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* Prefix */}
+
       {/* Prefix */}
 <FormField
   control={form.control}
@@ -246,6 +277,47 @@ export default function StaticRegistrationForm({
           </FormItem>
         )}
       />
+
+      {/* Card Profile */}
+<FormField
+  control={form.control}
+  name="cardProfileId"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Badge Profile *</FormLabel>
+
+      <FormControl>
+        <Select
+          value={field.value}
+          onValueChange={field.onChange}
+        >
+          <SelectTrigger className="w-full p-3">
+            <SelectValue placeholder="Select Card Profile" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {cardProfiles
+              .sort(
+                (a: any, b: any) =>
+                  new Date(a.createdAt).getTime() -
+                  new Date(b.createdAt).getTime()
+              )
+              .map((profile: any) => (
+                <SelectItem
+                  key={profile._id}
+                  value={profile._id}
+                >
+                  {profile.CardProfileName}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
+
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
       {/* Address */}
       <FormField

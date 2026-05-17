@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import clsx from "clsx";
 import HighlightText from "@/components/HighlightText";
+import { getCategoryColor } from "@/utils/categoryColors";
 
 export default function ConferenceRegistrationClient({
   eventId,
@@ -314,6 +315,33 @@ export default function ConferenceRegistrationClient({
         <span>{row.original.registrationSlabId?.slabName || 'N/A'}</span>
       ),
     },
+
+
+{
+  accessorKey: 'cardProfileId.CardProfileName',
+  header: 'Badge Category',
+  cell: ({ row }) => {
+    const categoryId = row.original.cardProfileId?._id || '';
+    const categoryName =
+      row.original.cardProfileId?.CardProfileName || 'N/A';
+
+    return (
+      <span
+        style={{
+          backgroundColor: getCategoryColor(categoryId),
+          color: '#fff',
+          padding: '5px 12px',
+          borderRadius: '20px',
+          fontSize: '12px',
+          fontWeight: 600,
+          display: 'inline-block',
+        }}
+      >
+        {categoryName}
+      </span>
+    );
+  },
+},
     {
       accessorKey: 'registrationType',
       header: 'Registration Mode',
@@ -575,8 +603,11 @@ export default function ConferenceRegistrationClient({
                     alternateMobile: r.alternateMobile,
 
                     // ✅ Slab
-                    'Slab Name': r.registrationSlabId?.slabName || '',
+                    'Slab Category': r.registrationSlabId?.slabName || '',
                     Amount: r.registrationSlabId?.amount || '',
+
+                     // ✅ Slab
+                    'Badge Category': r.cardProfileId?.CardProfileName || '',
 
                     // ✅ Flags
                     spotRegistration: r.spotRegistration,

@@ -20,6 +20,7 @@ import ConferenceSummaryCard from "@/components/card/ConferenceSummaryCard";
 import WorkshopSummaryCard from "@/components/card/WorkshopSummaryCard";
 import HighlightText from "@/components/HighlightText";
 import clsx from "clsx";
+import { getCategoryColor } from "@/utils/categoryColors";
 
 // ✅ Helper for sortable headers
 function sortableHeader(label: string) {
@@ -106,6 +107,31 @@ const columns: ColumnDef<any>[] = [
         cell: ({ row }) => (
           <span>{row.original.registrationSlabId?.slabName || 'N/A'}</span>
         ),
+      },
+      {
+        accessorKey: 'cardProfileId.CardProfileName',
+        header: 'Badge Category',
+        cell: ({ row }) => {
+          const categoryId = row.original.cardProfileId?._id || '';
+          const categoryName =
+            row.original.cardProfileId?.CardProfileName || 'N/A';
+      
+          return (
+            <span
+              style={{
+                backgroundColor: getCategoryColor(categoryId),
+                color: '#fff',
+                padding: '5px 12px',
+                borderRadius: '20px',
+                fontSize: '12px',
+                fontWeight: 600,
+                display: 'inline-block',
+              }}
+            >
+              {categoryName}
+            </span>
+          );
+        },
       },
       {
         accessorKey: 'registrationType',
