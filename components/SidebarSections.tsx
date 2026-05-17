@@ -48,21 +48,28 @@ const sideTabs: SideTab[] = [
     baseUrl: "registration",
     subtabs: [
       { name: "Summary", icon: ClipboardList },
-      { name: "Create User", icon: UserPlus },
-      { name: "Signup Users", icon: UserPlus },
-      { name: "Registration Form", icon: FileText },
       { name: "Conference Registrations", icon: Users },
+      { name: "Slab Categories", icon: Tag },
+      { name: "Signup Users", icon: UserPlus },
+      { name: "Create User", icon: UserPlus },
+      
       { name: "Workshop Registrations", icon: Users },
-      { name: "Accompanying Registrations", icon: Users },
-      { name: "Benquet Registrations", icon: Users },
+      { name: "Workshops", icon: BookOpen },
       { name: "Workshop Category", icon: Tag },
+
       { name: "Card Profile", icon: BadgePercent },
       { name: "Assign Profile", icon: ClipboardCheck },
-      { name: "Slab Categories", icon: Tag },
-      { name: "Workshops", icon: BookOpen },
+
+      { name: "Accompanying Registrations", icon: Users },
+      { name: "Benquet Registrations", icon: Users },
       { name: "Benquets", icon: Ticket },
+      
+      
+      
+      
       { name: "Discount Codes", icon: BadgePercent },
       { name: "Cancellation Policy T&C", icon: FileText },
+      { name: "Registration Form", icon: FileText },
       { name: "Registration Settings", icon: Settings },
     ],
   },
