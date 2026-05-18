@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 export default function ComingSoonPage() {
   const calculateTimeLeft = () => {
-    const target = new Date("2025-12-31T00:00:00");
+    const target = new Date("2026-06-30T00:00:00");
     const now = new Date();
     const difference = +target - +now;
     let timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };

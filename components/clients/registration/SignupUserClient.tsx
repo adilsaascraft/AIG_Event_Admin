@@ -37,6 +37,8 @@ import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
 import EntitySkeleton from "@/components/EntitySkeleton";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { departments } from "@/data/departmentsData";
+import HighlightText from "@/components/HighlightText";
 
 type UserType = {
   _id: string;
@@ -72,6 +74,7 @@ export default function SignupUserClient({
     VISITORS_API,
     fetcher
   );
+  console.log(data)
 
   const users = useMemo(() => {
     return (data?.data || []).map((item: any) => ({
@@ -84,6 +87,7 @@ export default function SignupUserClient({
       mobile: item.userId?.mobile,
       designation: item.userId?.designation,
       affiliation: item.userId?.affiliation,
+      department: item.userId?.department,
       country: item.userId?.country,
       city: item.userId?.city,
       state: item.userId?.state,
@@ -213,23 +217,43 @@ export default function SignupUserClient({
       enableHiding: false,
     },
 
+   {
+         id: 'attendee',
+         header: sortableHeader('Full Name'),
+         cell: ({ row, table }) => {
+           const { prefix, name} = row.original
+   
+           const search = table.getState().globalFilter || ''
+   
+           return (
+             <div className="flex flex-col">
+               {/* Prefix + Name */}
+               <span className="font-medium">
+                 <HighlightText text={`${prefix} ${name}`} search={search} />
+               </span>
+             </div>
+           )
+         },
+       },
     {
-      accessorKey: "fullName",
-      header: sortableHeader("Full Name"),
+      id: "contactDetails",
+
+      header: sortableHeader("Contact Details"),
+
       cell: ({ row }) => {
-        const prefix = row.original.prefix || "";
-        const name = row.original.name || "";
+        const { email, mobile } = row.original
 
-        return `${prefix} ${name}`.trim();
-      },
-      sortingFn: (rowA, rowB) => {
-        const a =
-          `${rowA.original.prefix || ""} ${rowA.original.name || ""}`.trim();
+        return (
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-gray-900">
+              {email || "-"}
+            </span>
 
-        const b =
-          `${rowB.original.prefix || ""} ${rowB.original.name || ""}`.trim();
-
-        return a.localeCompare(b);
+            <span className="text-xs text-gray-500">
+              {mobile || "-"}
+            </span>
+          </div>
+        )
       },
     },
 
@@ -237,15 +261,13 @@ export default function SignupUserClient({
       accessorKey: "affiliation",
       header: sortableHeader("Affiliation"),
     },
-
     {
-      accessorKey: "email",
-      header: sortableHeader("Email"),
+      accessorKey: "designation",
+      header: sortableHeader("Designation"),
     },
-
     {
-      accessorKey: "mobile",
-      header: sortableHeader("Mobile"),
+      accessorKey: "department",
+      header: sortableHeader("Department"),
     },
 
     {
@@ -527,6 +549,7 @@ export default function SignupUserClient({
                   Mobile: user.mobile,
                   Designation: user.designation,
                   Affiliation: user.affiliation,
+                  department: user.department,
                   Country: user.country,
                   City: user.city,
                   State: user.state,
@@ -552,7 +575,7 @@ export default function SignupUserClient({
                   </>
                 ) : (
                   <>
-                    <BellRing className="h-4 w-4 mr-2"/>
+                    <BellRing className="h-4 w-4 mr-2" />
                     Bulk Reminder
                   </>
                 )}
@@ -608,7 +631,13 @@ export default function SignupUserClient({
       </div>
 
       {/* TABLE */}
-      <DataTable data={users} columns={columns} />
+      <DataTable
+            columns={columns}
+            data={users}
+            loading={isLoading}
+            searchPlaceholder="Search registrations..."
+            searchKeys={['name', 'email', 'mobile', 'city', 'state', 'department' , 'affiliation' , 'designation']}
+          />
     </div>
   );
 }

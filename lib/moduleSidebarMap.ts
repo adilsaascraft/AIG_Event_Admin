@@ -7,6 +7,7 @@ export const MODULE_TO_BASEURL_MAP: Record<string, string[]> = {
   travel: ["travel"],
   accomodation: ["accomodation"],
   accounting: ["accounting"],
-  bulk: ["bulk"]
+  bulk: ["bulk"],
+  onsite: ["onsite"],
   
 };

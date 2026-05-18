@@ -18,6 +18,10 @@ import {
   Tag,
   ClipboardCheck,
   LucideIcon,
+  ScanLine,
+  ShieldCheck,
+  QrCode,
+  Database,
 } from "lucide-react";
 
 export interface SideTab {
@@ -137,6 +141,21 @@ const sideTabs: SideTab[] = [
     baseUrl: "bulk",
     subtabs: [{ name: "Registration", icon: ClipboardList }],
   },
+
+  {
+  name: "Onsite",
+  icon: Building2,
+  baseUrl: "onsite",
+  subtabs: [
+    { name: "Dashboard", icon: LayoutDashboard },
+    { name: "Scan Types", icon: ScanLine },
+    { name: "Privileges", icon: ShieldCheck },
+    { name: "QR Codes", icon: QrCode },
+    { name: "Data", icon: Database },
+    { name: "Settings", icon: Settings },
+  ],
+},
+
 ];
 
 export default sideTabs;

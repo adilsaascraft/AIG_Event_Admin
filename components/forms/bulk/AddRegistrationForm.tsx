@@ -55,11 +55,16 @@ export default function AddRegistrationForm({
   isExistingUser,
 }: Props) {
 
-  const { data: cardProfilesData } = useSWR(
+  // API 
+const {
+  data: cardProfilesData,
+  isLoading: cardProfilesLoading,
+} = useSWR(
   `${process.env.NEXT_PUBLIC_API_URL}/api/card-profiles/active`,
   fetcher
 );
-const cardProfiles = cardProfilesData?.data || [];
+
+  const cardProfiles = cardProfilesData?.data || [];
 
   const form = useForm<BulkRegistrationFormValues>({
     resolver: zodResolver(BulkRegistrationFormSchema),
@@ -110,25 +115,26 @@ const cardProfiles = cardProfilesData?.data || [];
 
 
 
-    useEffect(() => {
-  if (!cardProfiles.length) return;
+  useEffect(() => {
+    if (!cardProfiles.length) return;
 
-  const delegateProfile = cardProfiles.find(
-    (item: any) =>
-      item.CardProfileName === "Delegate"
-  );
-
-  // Only set default if empty
-  if (
-    delegateProfile &&
-    !form.getValues("cardProfileId")
-  ) {
-    form.setValue(
-      "cardProfileId",
-      delegateProfile._id
+    const delegateProfile = cardProfiles.find(
+      (item: any) =>
+        item.CardProfileName?.trim().toLowerCase() === "delegate"
     );
-  }
-}, [cardProfiles, form]);
+
+    if (
+      delegateProfile &&
+      !form.getValues("cardProfileId")
+    ) {
+      form.setValue(
+        "cardProfileId",
+        delegateProfile._id
+      );
+
+      form.trigger("cardProfileId");
+    }
+  }, [cardProfiles, form]);
 
   /* ================= SUBMIT ================= */
 
@@ -437,46 +443,57 @@ const cardProfiles = cardProfilesData?.data || [];
             />
 
             {/* Badge Profile */}
-<FormField
-  control={form.control}
-  name="cardProfileId"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Badge Profile *</FormLabel>
+            <FormField
+              control={form.control}
+              name="cardProfileId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Badge Profile *</FormLabel>
 
-      <FormControl>
-        <Select
-        disabled
-          value={field.value}
-          onValueChange={field.onChange}
-        >
-          <SelectTrigger className="w-full p-3">
-            <SelectValue placeholder="Select Card Profile" />
-          </SelectTrigger>
+                  <FormControl>
+                    <Select
+                      value={field.value || undefined}
+                      onValueChange={field.onChange}
+                      disabled={
+                        cardProfilesLoading ||
+                        !!field.value
+                      }
+                    >
+                      <SelectTrigger className="w-full p-3">
 
-          <SelectContent>
-            {cardProfiles
-              .sort(
-                (a: any, b: any) =>
-                  new Date(a.createdAt).getTime() -
-                  new Date(b.createdAt).getTime()
-              )
-              .map((profile: any) => (
-                <SelectItem
-                  key={profile._id}
-                  value={profile._id}
-                >
-                  {profile.CardProfileName}
-                </SelectItem>
-              ))}
-          </SelectContent>
-        </Select>
-      </FormControl>
+                        {cardProfilesLoading ? (
+                          <span className="text-muted-foreground animate-pulse">
+                            Loading badge profiles...
+                          </span>
+                        ) : (
+                          <SelectValue placeholder="Select Badge Profile" />
+                        )}
 
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        {cardProfiles
+                          .sort(
+                            (a: any, b: any) =>
+                              new Date(a.createdAt).getTime() -
+                              new Date(b.createdAt).getTime()
+                          )
+                          .map((profile: any) => (
+                            <SelectItem
+                              key={profile._id}
+                              value={profile._id}
+                            >
+                              {profile.CardProfileName}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* MCI */}
             <FormField
@@ -553,20 +570,20 @@ const cardProfiles = cardProfilesData?.data || [];
               )}
             />
 
-             {/* Country */}
+            {/* Country */}
             <FormField
               control={form.control}
               name="country"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Country *</FormLabel>
-            
+
                   <FormControl>
                     <Select
                       value={field.value}
                       onValueChange={(value) => {
                         field.onChange(value);
-            
+
                         // Reset state when country changes
                         form.setValue("state", "");
                       }}
@@ -574,7 +591,7 @@ const cardProfiles = cardProfilesData?.data || [];
                       <SelectTrigger className="w-full p-3">
                         <SelectValue placeholder="Select Country" />
                       </SelectTrigger>
-            
+
                       <SelectContent className="max-h-72">
                         {countries.map((country) => (
                           <SelectItem
@@ -587,12 +604,12 @@ const cardProfiles = cardProfilesData?.data || [];
                       </SelectContent>
                     </Select>
                   </FormControl>
-            
+
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
+
             {/* State */}
             <FormField
               control={form.control}
@@ -604,7 +621,7 @@ const cardProfiles = cardProfilesData?.data || [];
                       ? "State *"
                       : "State / Province *"}
                   </FormLabel>
-            
+
                   <FormControl>
                     {selectedCountry === "India" ? (
                       <Select
@@ -614,7 +631,7 @@ const cardProfiles = cardProfilesData?.data || [];
                         <SelectTrigger className="w-full p-3">
                           <SelectValue placeholder="Select State" />
                         </SelectTrigger>
-            
+
                         <SelectContent className="max-h-72">
                           {states.India.map((state) => (
                             <SelectItem
@@ -632,17 +649,17 @@ const cardProfiles = cardProfilesData?.data || [];
                         {...field}
                         onChange={(e) => {
                           let value = e.target.value;
-            
+
                           value = value.replace(/^\s+/, "");
                           value = value.replace(/\s{2,}/g, " ");
-            
+
                           value = value.replace(
                             /\b\w+/g,
                             (word) =>
                               word.charAt(0).toUpperCase() +
                               word.slice(1).toLowerCase()
                           );
-            
+
                           field.onChange(value);
                         }}
                         onBlur={(e) => {
@@ -651,12 +668,12 @@ const cardProfiles = cardProfilesData?.data || [];
                       />
                     )}
                   </FormControl>
-            
+
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
+
             {/* City */}
             <FormField
               control={form.control}
@@ -664,24 +681,24 @@ const cardProfiles = cardProfilesData?.data || [];
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>City *</FormLabel>
-            
+
                   <FormControl>
                     <Input
                       placeholder="Enter city"
                       {...field}
                       onChange={(e) => {
                         let value = e.target.value;
-            
+
                         value = value.replace(/^\s+/, "");
                         value = value.replace(/\s{2,}/g, " ");
-            
+
                         value = value.replace(
                           /\b\w+/g,
                           (word) =>
                             word.charAt(0).toUpperCase() +
                             word.slice(1).toLowerCase()
                         );
-            
+
                         field.onChange(value);
                       }}
                       onBlur={(e) => {
@@ -689,7 +706,7 @@ const cardProfiles = cardProfilesData?.data || [];
                       }}
                     />
                   </FormControl>
-            
+
                   <FormMessage />
                 </FormItem>
               )}
