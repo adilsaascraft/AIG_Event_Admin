@@ -122,3 +122,15 @@ export const BadgeProfileFormSchema = z.object({
 })
 
 export type BadgeProfileFormValues = z.infer<typeof BadgeProfileFormSchema>
+
+
+
+// Login Form Schema
+
+export const LoginFormSchema = z.object({
+  _id: z.string().optional(),
+  name: z.string().min(1, 'User name / Team name is required'),
+  status: z.string().optional(),
+})
+
+export type LoginFormValues = z.infer<typeof LoginFormSchema>

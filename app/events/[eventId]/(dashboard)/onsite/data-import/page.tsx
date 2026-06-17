@@ -527,7 +527,21 @@ export default function OnsiteBadgeManagement() {
 
       <Card>
         <CardContent className="pt-6">
-          <DataTable columns={onsiteBadgeColumns} data={enrichedData} />
+          <DataTable columns={onsiteBadgeColumns} data={enrichedData}
+          loading={isLoading}
+        searchPlaceholder="Search attendee..."
+        searchKeys={[
+          'name',
+          'email',
+          'mobile',
+          'regNum',
+          'city',
+          'state',
+          'department',
+          'affiliation',
+          'designation',
+          'badgeProfileName',
+        ]} />
         </CardContent>
       </Card>
 

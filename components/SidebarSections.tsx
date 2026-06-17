@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   QrCode,
   Database,
+  Key,
 } from "lucide-react";
 
 export interface SideTab {
@@ -150,6 +151,7 @@ const sideTabs: SideTab[] = [
       { name: 'Scan Categories', icon: ScanLine },
       { name: 'Privileges', icon: ShieldCheck },
       { name: 'Send QR Codes', icon: QrCode },
+      { name: 'Generate Login Key', icon: Key },
     ],
   },
 ]
