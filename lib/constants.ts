@@ -93,8 +93,14 @@ export const status = [
 ] as const;
 
 export const scanMode = [
-  { value: "Single Scan", label: "Single Scan" },
-  { value: "Multi Scan", label: "Multi Scan" },
+  {
+    label: 'Single Scan',
+    value: 'single',
+  },
+  {
+    label: 'Multiple Scan',
+    value: 'multiple',
+  },
 ] as const;
 
 export const hall = [

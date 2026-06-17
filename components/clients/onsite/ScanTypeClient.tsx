@@ -106,15 +106,16 @@ export default function ScanTypeClient({
 
   // ✅ Table Columns
   const columns: ColumnDef<ScanTypeValues & { _id: string }>[] = [
+    /**
+     * SELECT
+     */
     {
-      id: "select",
+      id: 'select',
 
       header: ({ table }) => (
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
-          onCheckedChange={(value) =>
-            table.toggleAllPageRowsSelected(!!value)
-          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
           aria-label="Select all"
         />
       ),
@@ -122,9 +123,7 @@ export default function ScanTypeClient({
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
-          onCheckedChange={(value) =>
-            row.toggleSelected(!!value)
-          }
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
           aria-label="Select row"
         />
       ),
@@ -133,73 +132,188 @@ export default function ScanTypeClient({
       enableHiding: false,
     },
 
+    /**
+     * SCAN CATEGORY
+     */
     {
-      accessorKey: "scanType",
+      accessorKey: 'scanType',
 
-      header: sortableHeader("Scan Type"),
+      header: sortableHeader('Scan Category'),
 
       cell: ({ row }) => {
         return (
-          <span className="text-extrabold font-medium">
-            {row.original.scanType}
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm">
+              {row.original.scanType}
+            </span>
+
+            <span className="text-xs text-muted-foreground uppercase">
+              {row.original.scanCode}
+            </span>
+          </div>
+        )
+      },
+    },
+
+    /**
+     * DESCRIPTION
+     */
+    {
+      accessorKey: 'description',
+
+      header: sortableHeader('Description'),
+
+      cell: ({ row }) => {
+        const description = row.original.description
+
+        return (
+          <div className="max-w-[250px] truncate text-sm text-muted-foreground">
+            {description || '--'}
+          </div>
+        )
+      },
+    },
+
+    /**
+     * SCAN MODE
+     */
+    {
+      accessorKey: 'scanMode',
+
+      header: sortableHeader('Scan Mode'),
+
+      cell: ({ row }) => {
+        const mode = row.original.scanMode
+
+        const isSingle = mode === 'single'
+
+        return (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+              isSingle
+                ? 'text-blue-800 bg-blue-100 hover:bg-blue-200'
+                : 'text-purple-800 bg-purple-100 hover:bg-purple-200'
+            }`}
+          >
+            {isSingle ? 'Single Scan' : 'Multiple Scan'}
           </span>
         )
       },
     },
+
+    /**
+     * RE-ENTRY
+     */
     {
-  accessorKey: "scanMode",
+      accessorKey: 'allowReEntry',
 
-  header: sortableHeader("Scan Mode"),
-
-  cell: ({ row }) => {
-    const mode = row.original.scanMode
-    const isSingle = mode === "Single Scan"
-
-    return (
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-          isSingle
-            ? "text-blue-800 hover:text-blue-900 bg-blue-100 hover:bg-blue-200"
-            : "text-purple-800 hover:text-purple-900 bg-purple-100 hover:bg-purple-200"
-        }`}
-      >
-        {mode}
-      </span>
-    )
-  },
-},
-
-    {
-      accessorKey: "status",
-
-      header: sortableHeader("Status"),
+      header: sortableHeader('Re-Entry/Scans'),
 
       cell: ({ row }) => {
-        const type = row.original.status
-        const isActive = type === "Active"
+        const allowed = row.original.allowReEntry
+
+        return (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium ${
+              allowed
+                ? 'text-emerald-800 bg-emerald-100'
+                : 'text-gray-700 bg-gray-100'
+            }`}
+          >
+            {allowed ? 'Allowed' : 'Blocked'}
+          </span>
+        )
+      },
+    },
+
+    /**
+     * START TIME
+     */
+    {
+                  header: sortableHeader("Scan Start Time"),
+                  accessorKey: "scanStartTime",
+                  cell: ({ row }) => {
+                    const dt = row.original?.scanStartTime
+            
+                    if (!dt) {
+                      return (
+                        <span className="text-muted-foreground">
+                          N/A
+                        </span>
+                      )
+                    }
+            
+                    return (
+                      <div className="flex flex-col">
+                        <span className="font-medium">
+                          {getIndianFormattedDate(new Date(dt))}
+                        </span>
+                      </div>
+                    )
+                  },
+                },
+
+    {
+                  header: sortableHeader("Scan End Time"),
+                  accessorKey: "scanEndTime",
+                  cell: ({ row }) => {
+                    const dt = row.original?.scanEndTime
+            
+                    if (!dt) {
+                      return (
+                        <span className="text-muted-foreground">
+                          N/A
+                        </span>
+                      )
+                    }
+            
+                    return (
+                      <div className="flex flex-col">
+                        <span className="font-medium">
+                          {getIndianFormattedDate(new Date(dt))}
+                        </span>
+                      </div>
+                    )
+                  },
+                },
+    /**
+     * STATUS
+     */
+    {
+      accessorKey: 'status',
+
+      header: sortableHeader('Status'),
+
+      cell: ({ row }) => {
+        const status = row.original.status
+
+        const isActive = status === 'Active'
 
         return (
           <span
             className={`px-3 py-1 rounded-full text-xs font-medium ${
               isActive
-                ? "text-green-800 hover:text-green-900 bg-green-100 hover:bg-green-200"
-                : "text-red-800 hover:text-red-900 bg-red-100 hover:bg-red-200"
+                ? 'text-green-800 bg-green-100 hover:bg-green-200'
+                : 'text-red-800 bg-red-100 hover:bg-red-200'
             }`}
           >
-            {isActive ? "Active" : "Inactive"}
+            {isActive ? 'Active' : 'Inactive'}
           </span>
         )
       },
     },
 
+    /**
+     * ACTIONS
+     */
     {
-      id: "actions",
+      id: 'actions',
 
-      header: "Actions",
+      header: 'Actions',
 
       cell: ({ row }) => (
         <div className="flex gap-2">
-
+          {/* EDIT */}
           <Button
             variant="outline"
             size="sm"
@@ -208,38 +322,27 @@ export default function ScanTypeClient({
             Edit
           </Button>
 
+          {/* DELETE */}
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button
-                className="bg-sky-800 hover:bg-sky-900"
-                size="sm"
-              >
+              <Button className="bg-sky-800 hover:bg-sky-900" size="sm">
                 Delete
               </Button>
             </AlertDialogTrigger>
 
             <AlertDialogContent>
               <AlertDialogHeader>
-
-                <AlertDialogTitle>
-                  Are you sure?
-                </AlertDialogTitle>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
 
                 <AlertDialogDescription>
-                  This action cannot be undone. It will permanently
-                  delete{" "}
-                  <span className="font-semibold">
-                    {row.original.scanType}
-                  </span>.
+                  This action cannot be undone. It will permanently delete{' '}
+                  <span className="font-semibold">{row.original.scanType}</span>
+                  .
                 </AlertDialogDescription>
-
               </AlertDialogHeader>
 
               <AlertDialogFooter>
-
-                <AlertDialogCancel>
-                  Cancel
-                </AlertDialogCancel>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
 
                 <AlertDialogAction
                   className="bg-red-600 hover:bg-red-700 text-white"
@@ -247,7 +350,6 @@ export default function ScanTypeClient({
                 >
                   Confirm
                 </AlertDialogAction>
-
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -258,13 +360,13 @@ export default function ScanTypeClient({
 
   // ✅ Loading / Error UI
   if (isLoading) {
-    return <EntitySkeleton title="Scan Types" />
+    return <EntitySkeleton title="Scan Categories" />
   }
 
   if (error) {
     return (
       <div className="p-4 text-red-600">
-        Failed to load scan types
+        Failed to load scan categories. Please try again later.
       </div>
     )
   }
@@ -276,14 +378,14 @@ export default function ScanTypeClient({
       <div className="flex justify-between items-center mb-4">
 
         <h1 className="text-2xl font-bold">
-          Scan Types
+          Scan Categories
         </h1>
 
         <Button
           onClick={handleAdd}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          + Add Scan Type
+          + Add Scan Category
         </Button>
 
       </div>
@@ -307,8 +409,8 @@ export default function ScanTypeClient({
           <div className="p-4 border-b">
             <h2 className="text-xl font-semibold">
               {editingScanType
-                ? "Edit Scan Type"
-                : "Add Scan Type"}
+                ? "Edit Scan Category"
+                : "Add Scan Category"}
             </h2>
           </div>
 

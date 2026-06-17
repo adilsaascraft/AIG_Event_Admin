@@ -28,7 +28,7 @@ export default function RegistrationClient({
  const [prefillEmail, setPrefillEmail] = useState<string | null>(null);
  const [validatingEmail, setValidatingEmail] = useState(false);
 
- const { data, isLoading, mutate } = useSWR(
+ const { data, isLoading, error , mutate } = useSWR(
   `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/my-registrations`,
   fetcher
  );
@@ -327,7 +327,7 @@ export default function RegistrationClient({
 
  // Loading & error
  if (isLoading) return <EntitySkeleton title="Conference Registration Data" />;
- // if (error) return <div className="p-4 text-red-600">Failed to load registration data.</div>;
+ if (error) return <div className="p-4 text-red-600">Failed to load registration data.</div>;
 
  // ------------- Render different views ----------------
  return (
