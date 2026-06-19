@@ -37,7 +37,6 @@ import { Switch } from '@/components/ui/switch'
 
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import { scanMode } from '@/lib/constants'
-import { DateTimePicker } from '@/components/DateTimePicker'
 
 type AddScanTypeFormProps = {
   eventId: string
@@ -61,12 +60,6 @@ export default function AddScanTypeForm({
       description: '',
       scanMode: 'single',
       allowReEntry: false,
-      scanStartTime: defaultValues?.scanStartTime
-        ? new Date(defaultValues.scanStartTime)
-        : undefined,
-      scanEndTime: defaultValues?.scanEndTime
-        ? new Date(defaultValues.scanEndTime)
-        : undefined,
       status: 'Active',
       ...defaultValues,
     },
@@ -107,10 +100,6 @@ export default function AddScanTypeForm({
         ...data,
 
         scanCode: data.scanCode.toUpperCase(),
-
-        scanStartTime: data.scanStartTime || null,
-
-        scanEndTime: data.scanEndTime || null,
       }
 
       const res = await fetch(url, {
@@ -148,12 +137,6 @@ export default function AddScanTypeForm({
         description: '',
         scanMode: 'single',
         allowReEntry: false,
-        scanStartTime: defaultValues?.scanStartTime
-          ? new Date(defaultValues.scanStartTime)
-          : undefined,
-        scanEndTime: defaultValues?.scanEndTime
-          ? new Date(defaultValues.scanEndTime)
-          : undefined,
         status: 'Active',
       })
     } catch (err: any) {
@@ -166,7 +149,7 @@ export default function AddScanTypeForm({
   return (
     <div className="flex flex-col h-screen">
       {/* BODY */}
-      <div className="flex-1 overflow-y-auto custom-scroll">
+      <div className="flex-1 overflow-y-auto custom-scroll mb-20">
         <Form {...form}>
           <form
             id="scan-type-form"
@@ -298,44 +281,6 @@ export default function AddScanTypeForm({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Scan Start Time */}
-            <FormField
-              control={form.control}
-              name="scanStartTime"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Scan Start Time *</FormLabel>
-                  <FormControl>
-                    <DateTimePicker
-                      disabled={false}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Scan End Time */}
-            <FormField
-              control={form.control}
-              name="scanEndTime"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Scan End Time *</FormLabel>
-                  <FormControl>
-                    <DateTimePicker
-                      disabled={false}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
                 </FormItem>
               )}
             />

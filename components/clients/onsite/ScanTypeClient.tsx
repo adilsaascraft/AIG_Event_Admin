@@ -85,7 +85,7 @@ export default function ScanTypeClient({
         throw new Error(result.message || "Delete failed")
       }
 
-      toast("Scan Type has been deleted successfully!", {
+      toast.warning("Scan Type has been deleted successfully!", {
         description: getIndianFormattedDate(),
       })
 
@@ -225,57 +225,6 @@ export default function ScanTypeClient({
         )
       },
     },
-
-    /**
-     * START TIME
-     */
-    {
-                  header: sortableHeader("Scan Start Time"),
-                  accessorKey: "scanStartTime",
-                  cell: ({ row }) => {
-                    const dt = row.original?.scanStartTime
-            
-                    if (!dt) {
-                      return (
-                        <span className="text-muted-foreground">
-                          N/A
-                        </span>
-                      )
-                    }
-            
-                    return (
-                      <div className="flex flex-col">
-                        <span className="font-medium">
-                          {getIndianFormattedDate(new Date(dt))}
-                        </span>
-                      </div>
-                    )
-                  },
-                },
-
-    {
-                  header: sortableHeader("Scan End Time"),
-                  accessorKey: "scanEndTime",
-                  cell: ({ row }) => {
-                    const dt = row.original?.scanEndTime
-            
-                    if (!dt) {
-                      return (
-                        <span className="text-muted-foreground">
-                          N/A
-                        </span>
-                      )
-                    }
-            
-                    return (
-                      <div className="flex flex-col">
-                        <span className="font-medium">
-                          {getIndianFormattedDate(new Date(dt))}
-                        </span>
-                      </div>
-                    )
-                  },
-                },
     /**
      * STATUS
      */

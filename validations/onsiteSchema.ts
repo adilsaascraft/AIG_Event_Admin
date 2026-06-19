@@ -57,18 +57,6 @@ export const ScanTypeSchema = z
     allowReEntry: z.boolean(),
 
     /**
-     * SCAN WINDOW
-     */
-
-    scanStartTime: z.coerce.date({
-      message: 'Scan start time is required',
-    }),
-
-    scanEndTime: z.coerce.date({
-      message: 'Scan end time is required',
-    }),
-
-    /**
      * STATUS
      */
 
@@ -77,27 +65,6 @@ export const ScanTypeSchema = z
       invalid_type_error: 'Invalid Status.',
     }),
   })
-  .refine((data) => data.scanStartTime, {
-    message: 'Scan start time is required',
-    path: ['scanStartTime'],
-  })
-
-  .refine((data) => data.scanEndTime, {
-    message: 'Scan end time is required',
-    path: ['scanEndTime'],
-  })
-
-  // ✅ Logical validation
-  .refine(
-    (data) =>
-      data.scanStartTime &&
-      data.scanEndTime &&
-      data.scanEndTime > data.scanStartTime,
-    {
-      message: 'End date must be after Start date',
-      path: ['scanEndTime'],
-    },
-  )
 
 export type ScanTypeValues = z.infer<typeof ScanTypeSchema>
 
@@ -130,7 +97,11 @@ export type BadgeProfileFormValues = z.infer<typeof BadgeProfileFormSchema>
 export const LoginFormSchema = z.object({
   _id: z.string().optional(),
   name: z.string().min(1, 'User name / Team name is required'),
-  status: z.string().optional(),
+  loginToken: z.string().optional(),
+  status: z
+      .string()
+      .min(1, 'Status is required.')
+      .max(30, 'Status cannot exceed 30 characters.'),
 })
 
 export type LoginFormValues = z.infer<typeof LoginFormSchema>

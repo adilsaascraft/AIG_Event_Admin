@@ -128,17 +128,16 @@ const formattedStart = eventData?.startDateTime
       "
     >
       <div className="flex items-center justify-between h-[70px] px-4 sm:px-6">
-
         {/* -------------- LEFT -------------- */}
         <div className="flex items-center gap-4 sm:gap-6">
           <Link href="/events">
             <Image
-              src="https://res.cloudinary.com/dr5kn8993/image/upload/v1751885240/AIG_Event_Software/logo/aig-logo_lfgjea.png"
+              src="/logo.png"
               width={100}
               height={50}
               loading="eager"
               alt="AIG Hospitals Logo"
-              className="cursor-pointer w-[80px] sm:w-[100px]"
+              className="w-[100px] h-[50px] brightness-0 invert"
             />
           </Link>
 
@@ -154,7 +153,7 @@ const formattedStart = eventData?.startDateTime
                   text-sm sm:text-xl
                 "
               >
-                {eventData?.eventName || "Loading..."}
+                {eventData?.eventName || 'Loading...'}
               </h2>
 
               {eventData?.dynamicStatus && (
@@ -170,11 +169,9 @@ const formattedStart = eventData?.startDateTime
               )}
             </div>
 
-             {eventData && (
+            {eventData && (
               <div className="flex items-center text-xs sm:text-sm text-white/90 gap-2 flex-wrap">
-                <span>
-                  {`${formattedStart} - ${formattedEnd}`}
-                </span>
+                <span>{`${formattedStart} - ${formattedEnd}`}</span>
                 <span className="hidden sm:inline">|</span>
                 <span className="flex items-center gap-1">
                   <MapPin size={14} />
@@ -188,7 +185,6 @@ const formattedStart = eventData?.startDateTime
         {/* -------------- RIGHT (Desktop) -------------- */}
         {!showDropdown && (
           <div className="flex items-center gap-4">
-
             <HoverCard>
               <HoverCardTrigger>
                 <HelpCircle className="cursor-pointer" size={20} />
@@ -202,13 +198,19 @@ const formattedStart = eventData?.startDateTime
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Mail size={16} className="text-blue-600" />
-                    <a className="text-blue-600 hover:underline" href="mailto:support@saascraft.studio">
+                    <a
+                      className="text-blue-600 hover:underline"
+                      href="mailto:support@saascraft.studio"
+                    >
                       support@saascraft.studio
                     </a>
                   </div>
                   <div className="flex items-center gap-2">
                     <Phone size={16} className="text-blue-600" />
-                    <a className="text-blue-600 hover:underline" href="tel:+917331131070">
+                    <a
+                      className="text-blue-600 hover:underline"
+                      href="tel:+917331131070"
+                    >
                       +91 73311 31070
                     </a>
                   </div>
@@ -245,7 +247,6 @@ const formattedStart = eventData?.startDateTime
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-
       </div>
 
       {/* ---------------- LOGOUT ALERT DIALOG ---------------- */}
@@ -264,11 +265,11 @@ const formattedStart = eventData?.startDateTime
               disabled={loading}
               className="bg-sky-800 hover:bg-sky-900"
             >
-              {loading ? "Logging out..." : "Confirm"}
+              {loading ? 'Logging out...' : 'Confirm'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </header>
-  );
+  )
 }
