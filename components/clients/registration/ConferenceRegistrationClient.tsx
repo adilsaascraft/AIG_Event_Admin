@@ -631,15 +631,19 @@ export default function ConferenceRegistrationClient({
                     'Slab Category': r.registrationSlabId?.slabName || '',
                     Amount: r.registrationSlabId?.amount || '',
 
-                     // ✅ Slab
+                    // ✅ Slab
                     'Badge Category': r.cardProfileId?.CardProfileName || '',
+                    'Registration By':
+                      r.sponsorId?.sponsorName ||
+                      r.eventAdminId?.name ||
+                      'Self',
+                    registrationType: r.registrationType,
 
                     // ✅ Flags
                     spotRegistration: r.spotRegistration,
                     isPaid: r.isPaid,
                     regNumGenerated: r.regNumGenerated,
                     isSuspended: r.isSuspended,
-                    registrationType: r.registrationType,
 
                     // ✅ Dynamic + Additional (flattened)
                     ...dynamicAnswers,

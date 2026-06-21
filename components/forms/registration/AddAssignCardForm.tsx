@@ -99,24 +99,18 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
   const form = useForm<AssignProfileValues>({
     resolver: zodResolver(AssignProfileSchema),
     defaultValues: {
-  cardProfileId:
-    defaultValues?.cardProfileId || "",
-
-  eventRegistrationId:
-    defaultValues?.eventRegistrationId || "",
-},
+      cardProfileId: defaultValues?.cardProfileId || '',
+      eventRegistrationIds: defaultValues?.eventRegistrationIds || [],
+    },
   });
 
 
  useEffect(() => {
   if (defaultValues) {
     form.reset({
-      cardProfileId:
-        defaultValues.cardProfileId || "",
-
-      eventRegistrationId:
-        defaultValues.eventRegistrationId || "",
-    });
+      cardProfileId: defaultValues?.cardProfileId || '',
+      eventRegistrationIds: defaultValues?.eventRegistrationIds || [],
+    })
   }
 }, [defaultValues, form]);
 
@@ -182,120 +176,139 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 p-4"
           >
+            {/* ================= REGISTRATION MULTI SELECT ================= */}
+            <FormField
+              control={form.control}
+              name="eventRegistrationIds"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Attendee Name*</FormLabel>
 
-            {/* ================= REGISTRATION SINGLE ================= */}
-<FormField
-  control={form.control}
-  name="eventRegistrationId"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Attendee Name*</FormLabel>
+                  <Popover
+                    open={openRegistration}
+                    onOpenChange={setOpenRegistration}
+                  >
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-between"
+                        >
+                          {field.value?.length > 0
+                            ? `${field.value.length} attendee(s) selected`
+                            : 'Select attendees'}
 
-      <Popover
-        open={openRegistration}
-        onOpenChange={setOpenRegistration}
-      >
-        <PopoverTrigger asChild>
-          <FormControl>
-            <Button
-              variant="outline"
-              className="w-full justify-between"
-            >
-              {field.value
-                ? getRegistrationLabel(field.value)
-                : "Select attendee"}
+                          <ChevronsUpDown className="ml-2 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
 
-              <ChevronsUpDown className="ml-2 opacity-50" />
-            </Button>
-          </FormControl>
-        </PopoverTrigger>
+                    <PopoverContent className="w-full p-0 max-h-72">
+                      <Command>
+                        <CommandInput placeholder="Search attendee..." />
 
-        <PopoverContent className="w-full p-0 max-h-72">
-          <Command>
-            <CommandInput placeholder="Search attendee..." />
+                        <CommandList>
+                          <CommandEmpty>No registrations found</CommandEmpty>
 
-            <CommandList>
-              <CommandEmpty>
-                No registrations found
-              </CommandEmpty>
+                          <CommandGroup>
+                            {registrations.map((r) => {
+                              const selected = field.value?.includes(r._id)
 
-              <CommandGroup>
-                {registrations.map((r) => {
-                  const selected =
-                    field.value === r._id;
+                              return (
+                                <CommandItem
+                                  key={r._id}
+                                  onSelect={() => {
+                                    const current = field.value || []
 
-                  return (
-                    <CommandItem
-                      key={r._id}
-                      onSelect={() => {
-                        field.onChange(r._id);
+                                    if (current.includes(r._id)) {
+                                      field.onChange(
+                                        current.filter((id) => id !== r._id),
+                                      )
+                                    } else {
+                                      field.onChange([...current, r._id])
+                                    }
+                                  }}
+                                >
+                                  <div className="w-full flex flex-col">
+                                    {/* Row 1 */}
+                                    <div className="flex justify-between items-center">
+                                      <div>
+                                        {r.prefix} {r.name} ({r.regNum})
+                                      </div>
 
-                        // ✅ AUTO CLOSE
-                        setOpenRegistration(false);
-                      }}
-                    >
-                      <div className="w-full flex flex-col">
+                                      <Check
+                                        className={
+                                          selected ? 'opacity-100' : 'opacity-0'
+                                        }
+                                      />
+                                    </div>
 
-                        {/* Row 1 */}
-                        <div className="flex justify-between items-center">
-                          <div>
-                            {r.prefix} {r.name} ({r.regNum})
+                                    {/* Row 2 */}
+                                    <div className="flex justify-between items-center mt-1 text-sm text-gray-600">
+                                      {/* Mobile */}
+                                      <div>{r.mobile}</div>
+
+                                      {/* Badge */}
+                                      <div
+                                        className="px-2 py-1 rounded-md text-xs font-semibold text-white"
+                                        style={{
+                                          backgroundColor: getCategoryColor(
+                                            r.cardProfileId?._id || '',
+                                          ),
+                                        }}
+                                      >
+                                        {r.cardProfileId?.CardProfileName ||
+                                          'N/A'}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </CommandItem>
+                              )
+                            })}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+
+                  {/* Selected Preview */}
+                  {field.value?.length > 0 && (
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      {field.value.map((id) => (
+                        <div
+                          key={id}
+                          className="flex items-start justify-between rounded-md border bg-sky-50 px-2 py-2"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium break-words">
+                              {getRegistrationLabel(id)}
+                            </p>
                           </div>
 
-                          {selected && <Check />}
-                        </div>
-
-                        {/* Row 2 */}
-                        <div className="flex justify-between items-center mt-1 text-sm text-gray-600">
-
-                          {/* Mobile */}
-                          <div>
-                            {r.mobile}
-                          </div>
-
-                          {/* Badge */}
-                          <div
-                            className="px-2 py-1 rounded-md text-xs font-semibold text-white"
-                            style={{
-                              backgroundColor:
-                                getCategoryColor(
-                                  r.cardProfileId?._id || ""
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0 ml-1 text-red-500 hover:text-red-700 shrink-0"
+                            onClick={() => {
+                              field.onChange(
+                                field.value.filter(
+                                  (selectedId) => selectedId !== id,
                                 ),
+                              )
                             }}
                           >
-                            {r.cardProfileId
-                              ?.CardProfileName || "N/A"}
-                          </div>
-
+                            ✕
+                          </Button>
                         </div>
+                      ))}
+                    </div>
+                  )}
 
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-
-      {/* Selected Preview */}
-      {field.value && (
-        <div className="mt-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-sky-100 text-sky-900 text-sm">
-            <span>
-              {getRegistrationLabel(field.value)}
-            </span>
-          </div>
-        </div>
-      )}
-
-      <FormMessage />
-    </FormItem>
-  )}
-/>
-
-
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* ================= CARD PROFILE ================= */}
             <FormField
@@ -308,10 +321,13 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
                   <Popover open={openProfile} onOpenChange={setOpenProfile}>
                     <PopoverTrigger asChild>
                       <FormControl>
-                        <Button variant="outline" className="w-full justify-between">
+                        <Button
+                          variant="outline"
+                          className="w-full justify-between"
+                        >
                           {field.value
                             ? getProfileLabel(field.value)
-                            : "Select badge card profile"}
+                            : 'Select badge card profile'}
                           <ChevronsUpDown className="ml-2 opacity-50" />
                         </Button>
                       </FormControl>
@@ -328,8 +344,8 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
                               <CommandItem
                                 key={p._id}
                                 onSelect={() => {
-                                  field.onChange(p._id);
-                                  setOpenProfile(false);
+                                  field.onChange(p._id)
+                                  setOpenProfile(false)
                                 }}
                               >
                                 <div className="flex justify-between w-full">
@@ -339,7 +355,6 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
                               </CommandItem>
                             ))}
                           </CommandGroup>
-
                         </CommandList>
                       </Command>
                     </PopoverContent>
@@ -349,8 +364,6 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
                 </FormItem>
               )}
             />
-
-
           </form>
         </Form>
       </div>
@@ -369,9 +382,9 @@ export default function AddAssignCardForm({ eventId, onSave ,  defaultValues, }:
           disabled={loading}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
-          {loading ? "Assigning..." : "Assign"}
+          {loading ? 'Assigning...' : 'Assign'}
         </Button>
       </div>
     </div>
-  );
+  )
 }

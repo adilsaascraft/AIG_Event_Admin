@@ -7,16 +7,7 @@ import {
   AccompanyRegistrationFormSchema,
   AccompanyRegistrationFormValues,
 } from '@/validations/registrationSchema'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog'
+
 import {
   Form,
   FormField,
@@ -56,6 +47,7 @@ export default function AddAccompanyRegistrationForm({
   onSuccess,
 }: Props) {
   const [loading, setLoading] = useState(false)
+  
 
   /** 🔒 guard against React 18 strict-mode double init */
   const initializedRef = useRef(false)
@@ -114,6 +106,8 @@ export default function AddAccompanyRegistrationForm({
         relation: '',
         gender: '',
         age: 0,
+        email: '',
+        mobile: '',
         amount: accompanyAmount,
       },
     ])
@@ -122,12 +116,13 @@ export default function AddAccompanyRegistrationForm({
   // -----------------------------
   // PERSIST TO LOCAL STORAGE
   // -----------------------------
-  useEffect(() => {
-    const value = watch('accompanies')
-    if (value?.length) {
-      localStorage.setItem('accompanies', JSON.stringify(value))
-    }
-  }, [watch('accompanies')])
+//  const accompanies = watch('accompanies')
+
+//  useEffect(() => {
+//    if (accompanies?.length) {
+//      localStorage.setItem('accompanies', JSON.stringify(accompanies))
+//    }
+//  }, [accompanies])
 
   async function onSubmit(values: AccompanyRegistrationFormValues) {
     try {
@@ -230,6 +225,40 @@ export default function AddAccompanyRegistrationForm({
                 )}
               />
 
+              {/*Email and Mobile */}
+
+              <FormField
+                control={control}
+                name={`accompanies.${index}.email`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email *</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        {...field}
+                        placeholder="Enter email"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={control}
+                name={`accompanies.${index}.mobile`}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mobile *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Enter mobile number" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={control}
                 name={`accompanies.${index}.gender`}
@@ -273,7 +302,6 @@ export default function AddAccompanyRegistrationForm({
 
             {/* MEAL + AMOUNT */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
               <FormField
                 control={control}
                 name={`accompanies.${index}.amount`}
@@ -331,6 +359,8 @@ export default function AddAccompanyRegistrationForm({
                     relation: '',
                     gender: '',
                     age: 0,
+                    email: '',
+                    mobile: '',
                     amount: accompanyAmount,
                   })
                 }
@@ -343,11 +373,11 @@ export default function AddAccompanyRegistrationForm({
 
         <div className="flex justify-center">
           <Button
-            className='bg-sky-800 hover:bg-sky-900'
+            className="bg-sky-800 hover:bg-sky-900"
             type="submit"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Registering..." : "Confirm Registration"}
+            {isSubmitting ? 'Registering...' : 'Confirm Registration'}
           </Button>
         </div>
       </form>

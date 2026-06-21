@@ -156,11 +156,9 @@ export default function AssignCardClient({
             className="bg-sky-800 hover:bg-sky-900 text-white"
             onClick={() => {
               setEditingData({
-                eventRegistrationId:
-                  row.original._id,
+                eventRegistrationIds: [row.original._id],
 
-                cardProfileId:
-                  row.original.cardProfileId?._id,
+                cardProfileId: row.original.cardProfileId?._id,
               });
 
               setSheetOpen(true);

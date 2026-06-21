@@ -7,7 +7,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 import { fetcher } from "@/lib/fetcher";
 import EntitySkeleton from "../../EntitySkeleton";
-import { formatExcelDate, getIndianFormattedDate } from "@/lib/formatIndianDate";
+import { formatExcelDate, formatExcelDateOnly, formatExcelTimeOnly, getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { ExportCsvButton } from "@/components/common/ExportCsvButton";
 
 export default function AllAccomodationClient({
@@ -177,17 +177,21 @@ export default function AllAccomodationClient({
 
             // ✅ Hotel
             HotelName: hotel.hotelName || "",
-            CheckinTime: hotel.checkinTime || "",
-            CheckoutTime: hotel.checkoutTime || "",
+            StandardCheckinTime: hotel.checkinTime || "",
+            StandardCheckoutTime: hotel.checkoutTime || "",
 
             // ✅ Room
             RoomType: r.roomType,
             GuestName: r.guestName || "",
             UsedQuota: r.usedQuota,
 
+            
             // ✅ Stay
-            CheckinDateTime: formatExcelDate(r.checkinDateTime),
-            CheckoutDateTime: formatExcelDate(r.checkoutDateTime),
+            CheckinDate: formatExcelDateOnly(r.checkinDateTime),
+            CheckinTime: formatExcelTimeOnly(r.checkinDateTime),
+
+            CheckoutDate: formatExcelDateOnly(r.checkoutDateTime),
+            CheckoutTime: formatExcelTimeOnly(r.checkoutDateTime),
 
             // ✅ Accommodation Days
             AccommodationDays: (r.accomodationDays || [])

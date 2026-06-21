@@ -185,13 +185,19 @@ export const CardProfileSchema = z.object({
 
 export type CardProfileValues = z.infer<typeof CardProfileSchema>
 
+
+
 export const AssignProfileSchema = z.object({
   cardProfileId: z.string().min(1, 'Badge Card Profile is required.'),
 
-  eventRegistrationId: z.string().min(1, 'Select the attendee'),
+  eventRegistrationIds: z
+    .array(z.string())
+    .min(1, 'Select at least one attendee'),
 })
 
 export type AssignProfileValues = z.infer<typeof AssignProfileSchema>
+
+
 
 // workshop schema
 export const WorkshopSchema = z
@@ -542,7 +548,13 @@ export const AccompanyRegistrationFormSchema = z.object({
 
         age: z.number().min(0, 'Age must be valid'),
 
-        // ✅ REQUIRED because backend stores it per accompany
+        email: z
+          .string()
+          .min(1, 'Email is required')
+          .email('Invalid email address'),
+
+        mobile: z.string().min(10, 'Mobile number must be at least 10 digits'),
+
         amount: z
           .number()
           .min(0, 'Amount must be a positive number')

@@ -21,6 +21,43 @@ export const formatExcelDate = (date?: string) => {
 };
 
 
+
+export const formatExcelDateOnly = (date?: string) => {
+  if (!date) return ''
+
+  const d = new Date(date)
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(d)
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || ''
+
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
+export const formatExcelTimeOnly = (date?: string) => {
+  if (!date) return ''
+
+  const d = new Date(date)
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(d)
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || ''
+
+  return `${get('hour')}:${get('minute')}:${get('second')}`
+}
+
+
 // lib/formatIndianDate.ts
 export const getIndianFormattedDate = (date: Date = new Date()) => {
   return date.toLocaleString("en-IN", {
