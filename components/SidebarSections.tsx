@@ -147,11 +147,12 @@ const sideTabs: SideTab[] = [
     subtabs: [
       { name: 'Dashboard', icon: LayoutDashboard },
       { name: 'Data Import', icon: Database },
-      { name: 'Badge Card Profile', icon: UserPlus },
+      { name: 'Spot Registration', icon: UserPlus },
+      { name: 'Send QR Codes', icon: QrCode },
       { name: 'Scan Categories', icon: ScanLine },
       { name: 'Privileges', icon: ShieldCheck },
-      { name: 'Send QR Codes', icon: QrCode },
       { name: 'Generate Login Key', icon: Key },
+      { name: 'Badge Card Profile', icon: UserPlus },
     ],
   },
 ]

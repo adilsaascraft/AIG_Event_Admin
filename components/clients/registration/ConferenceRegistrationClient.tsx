@@ -316,32 +316,31 @@ export default function ConferenceRegistrationClient({
       ),
     },
 
+    {
+      accessorKey: 'cardProfileId.CardProfileName',
+      header: 'Badge Category',
+      cell: ({ row }) => {
+        const categoryId = row.original.cardProfileId?._id || ''
+        const categoryName =
+          row.original.cardProfileId?.CardProfileName || 'N/A'
 
-{
-  accessorKey: 'cardProfileId.CardProfileName',
-  header: 'Badge Category',
-  cell: ({ row }) => {
-    const categoryId = row.original.cardProfileId?._id || '';
-    const categoryName =
-      row.original.cardProfileId?.CardProfileName || 'N/A';
-
-    return (
-      <span
-        style={{
-          backgroundColor: getCategoryColor(categoryId),
-          color: '#fff',
-          padding: '5px 12px',
-          borderRadius: '20px',
-          fontSize: '12px',
-          fontWeight: 600,
-          display: 'inline-block',
-        }}
-      >
-        {categoryName}
-      </span>
-    );
-  },
-},
+        return (
+          <span
+            style={{
+              backgroundColor: getCategoryColor(categoryId),
+              color: '#fff',
+              padding: '5px 12px',
+              borderRadius: '20px',
+              fontSize: '12px',
+              fontWeight: 600,
+              display: 'inline-block',
+            }}
+          >
+            {categoryName}
+          </span>
+        )
+      },
+    },
     {
       accessorKey: 'registrationType',
       header: 'Registration Mode',
@@ -355,7 +354,9 @@ export default function ConferenceRegistrationClient({
               ? 'bg-green-100 text-green-800'
               : type === 'Offline Registration'
                 ? 'bg-orange-100 text-orange-800'
-                : 'bg-gray-100 text-gray-800'
+                : type === 'On-Spot Registration'
+                  ? 'bg-orange-100 text-orange-800'
+                  : 'bg-gray-100 text-gray-800'
 
         return (
           <span
@@ -390,6 +391,30 @@ export default function ConferenceRegistrationClient({
         )
       },
     },
+
+    {
+          header: sortableHeader("Registration Time"),
+          accessorKey: "startDateTime",
+          cell: ({ row }) => {
+            const dt = row.original?.createdAt
+    
+            if (!dt) {
+              return (
+                <span className="text-muted-foreground">
+                  N/A
+                </span>
+              )
+            }
+    
+            return (
+              <div className="flex flex-col">
+                <span className="font-medium">
+                  {getIndianFormattedDate(new Date(dt))}
+                </span>
+              </div>
+            )
+          },
+        },
 
     { accessorKey: 'address', header: 'Address' },
     {

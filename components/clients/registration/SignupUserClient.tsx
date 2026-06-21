@@ -77,28 +77,34 @@ export default function SignupUserClient({
   console.log(data)
 
   const users = useMemo(() => {
-    return (data?.data || []).map((item: any) => ({
-      _id: item.userId?._id,
-      visitorId: item._id,
+    return [...(data?.data || [])]
+      .sort(
+        (a: any, b: any) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
+      .map((item: any) => ({
+        _id: item.userId?._id,
+        visitorId: item._id,
 
-      prefix: item.userId?.prefix,
-      name: item.userId?.name,
-      email: item.userId?.email,
-      mobile: item.userId?.mobile,
-      designation: item.userId?.designation,
-      affiliation: item.userId?.affiliation,
-      department: item.userId?.department,
-      country: item.userId?.country,
-      city: item.userId?.city,
-      state: item.userId?.state,
+        prefix: item.userId?.prefix,
+        name: item.userId?.name,
+        email: item.userId?.email,
+        mobile: item.userId?.mobile,
 
-      reminderEmailSent: item.reminderEmailSent,
+        designation: item.userId?.designation,
+        affiliation: item.userId?.affiliation,
+        department: item.userId?.department,
 
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt,
-    }));
+        country: item.userId?.country,
+        city: item.userId?.city,
+        state: item.userId?.state,
+
+        reminderEmailSent: item.reminderEmailSent,
+
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+      }))
   }, [data]);
-
   // ===============================
   // SINGLE REMINDER
   // ===============================

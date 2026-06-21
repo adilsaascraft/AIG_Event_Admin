@@ -184,8 +184,8 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
         <Button
           onClick={() => {
-            setEditingExpense(null);
-            setSheetOpen(true);
+            setEditingExpense(null)
+            setSheetOpen(true)
           }}
           className="bg-sky-800 text-white hover:bg-sky-900"
         >
@@ -197,16 +197,16 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
         <SheetContent side="right" className="w-[500px] sm:w-[600px]">
           <div className="p-4 border-b">
             <h2 className="text-xl font-semibold">
-              {editingExpense ? "Edit Expense" : "Add Expense"}
+              {editingExpense ? 'Edit Expense' : 'Add Expense'}
             </h2>
           </div>
 
           <AllExpensesForm
             defaultValues={editingExpense}
             onSave={() => {
-              setSheetOpen(false);
-              setEditingExpense(null);
-              mutate();
+              setSheetOpen(false)
+              setEditingExpense(null)
+              mutate()
             }}
           />
         </SheetContent>
@@ -215,26 +215,28 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
       <div className="bg-white p-6 border rounded-lg w-full relative">
         <div className="grid grid-cols-3 items-start mb-6">
           <div className="flex items-start gap-3 pr-2">
-            <img src="/academic_logo.jpg" className="h-20 shrink-0" />
+            {/* Blank logo space */}
+            <div className="h-20 w-20 shrink-0" />
 
             <div className="break-words">
               <h2 className="font-semibold">
-                Event Name:{" "}
+                Event Name:{' '}
                 <span className="font-light text-sky-800 hover:text-sky-900">
-                  {event?.eventName || "AIG_Event"}
+                  {event?.eventName || 'AIG_Event'}
                 </span>
               </h2>
 
               <h3 className="font-semibold">
-                Venue Name:{" "}
+                Venue Name:{' '}
                 <span className="font-light">
-                  {event?.venueName?.venueName || "AIG_Venue"}
+                  {event?.venueName?.venueName || 'AIG_Venue'}
                 </span>
               </h3>
 
               <h4 className="text-xs">
-                Event Date: {formatShortDate(event?.startDateTime) || "Start Date"} -{" "}
-                {formatShortDate(event?.endDateTime) || "End Date"}
+                Event Date:{' '}
+                {formatShortDate(event?.startDateTime) || 'Start Date'} -{' '}
+                {formatShortDate(event?.endDateTime) || 'End Date'}
               </h4>
             </div>
           </div>
@@ -260,11 +262,13 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
         </div>
 
         {categories.map((cat: any, catIndex: number) => {
-          const colors = CATEGORY_COLORS[catIndex % CATEGORY_COLORS.length];
+          const colors = CATEGORY_COLORS[catIndex % CATEGORY_COLORS.length]
 
           return (
             <div key={cat._id} className="mt-4 border rounded overflow-hidden">
-              <div className={`grid grid-cols-9 ${colors.header} px-3 py-2 text-sm font-semibold`}>
+              <div
+                className={`grid grid-cols-9 ${colors.header} px-3 py-2 text-sm font-semibold`}
+              >
                 <div></div>
 
                 <div className="col-span-8">{cat.expenseCategoryName}</div>
@@ -276,13 +280,13 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                     key={exp._id}
                     className={`grid grid-cols-9 px-3 py-2 text-sm border-t ${colors.row}`}
                   >
-                    <div>{formatShortDate(exp.date || "-")}</div>
+                    <div>{formatShortDate(exp.date || '-')}</div>
 
                     <div className="pl-2">
-                      <div className="font-medium">{exp?.name || "-"}</div>
+                      <div className="font-medium">{exp?.name || '-'}</div>
 
                       <div className="text-xs text-gray-500">
-                        {exp?.description || "-"}
+                        {exp?.description || '-'}
                       </div>
                     </div>
 
@@ -290,13 +294,14 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                     <div className="text-center">{exp.unit}</div>
                     <div className="text-center">{exp.gstTax}%</div>
                     <div className="text-center">{exp.gstAmount}</div>
-                    <div className="text-center">{exp.totalAmountWithoutGst}</div>
+                    <div className="text-center">
+                      {exp.totalAmountWithoutGst}
+                    </div>
                     <div className="text-right">{exp.totalAmountWithGst}</div>
 
                     <div className="flex justify-end gap-2">
                       <Pencil
                         className="cursor-pointer"
-
                         onClick={() => {
                           setEditingExpense({
                             ...exp,
@@ -306,11 +311,10 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
                             // ✅ IMPORTANT
                             expenseHeadName: exp.name,
-                          });
+                          })
 
-                          setSheetOpen(true);
+                          setSheetOpen(true)
                         }}
-
                       />
 
                       <Trash2
@@ -319,7 +323,7 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                       />
                     </div>
                   </div>
-                );
+                )
               })}
 
               <div className="grid grid-cols-9 px-3 py-3 border-t bg-white font-semibold text-sm">
@@ -329,14 +333,13 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
                 <div className="text-center">
                   {cat.expenses.reduce(
-                    (sum: number, exp: any) => sum + Number(exp.baseAmount || 0),
-                    0
+                    (sum: number, exp: any) =>
+                      sum + Number(exp.baseAmount || 0),
+                    0,
                   )}
                 </div>
 
                 <div></div>
-
-
 
                 <div></div>
                 <div className="text-center">{cat.totalGstAmount}</div>
@@ -350,7 +353,7 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
                 <div></div>
               </div>
             </div>
-          );
+          )
         })}
 
         <div className="text-right mt-6">
@@ -372,17 +375,19 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
 
           <div
             className="w-1/2"
-            dangerouslySetInnerHTML={{ __html: note?.note || "" }}
+            dangerouslySetInnerHTML={{ __html: note?.note || '' }}
           />
 
           <div
             className="w-1/2 text-right"
-            dangerouslySetInnerHTML={{ __html: note?.bankDetail || "" }}
+            dangerouslySetInnerHTML={{ __html: note?.bankDetail || '' }}
           />
         </div>
 
         <div className="text-left text-xs">
-          <p className="mt-6 font-bold">Authorised Signatory - Satyanarayana U</p>
+          <p className="mt-6 font-bold">
+            Authorised Signatory - Satyanarayana U
+          </p>
           <p className="font-semibold">General Manager - Operations</p>
         </div>
       </div>
@@ -394,9 +399,7 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
             disabled={downloading}
             className="bg-sky-800 hover:bg-sky-900"
           >
-            {downloading
-              ? "Generating PDF..."
-              : "Download With Narration"}
+            {downloading ? 'Generating PDF...' : 'Download With Narration'}
           </Button>
 
           <Button
@@ -404,9 +407,7 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
             disabled={downloading}
             variant="outline"
           >
-            {downloading
-              ? "Generating PDF..."
-              : "Download Without Narration"}
+            {downloading ? 'Generating PDF...' : 'Download Without Narration'}
           </Button>
         </div>
       </div>
@@ -427,11 +428,11 @@ export default function AllExpensesClient({ eventId }: { eventId: string }) {
               onClick={handleDelete}
               className="bg-red-600 hover:bg-red-700"
             >
-              {deleting ? "Deleting..." : "Confirm"}
+              {deleting ? 'Deleting...' : 'Confirm'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
+  )
 }

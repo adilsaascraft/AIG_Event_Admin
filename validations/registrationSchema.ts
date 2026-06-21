@@ -169,7 +169,8 @@ export type WorkshopCategoryValues = z.infer<typeof WorkshopCategorySchema>
 
 export const CardProfileSchema = z.object({
   _id: z.string().optional(), // for edit mode
-  isRegistrationModule: z.boolean().default(true), // to differentiate between onsite and registration module profiles
+
+  isRegistrationModule: z.boolean(),
 
   CardProfileName: z
     .string()

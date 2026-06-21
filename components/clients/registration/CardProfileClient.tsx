@@ -104,18 +104,22 @@ export default function CardProfileClient({
     id: 'actions',
     header: 'Actions',
     cell: ({ row }) => {
-      const isDelegate = row.original.CardProfileName === 'Delegate'
+      const protectedProfiles = ['Delegate', 'Accompany']
+
+      const isProtectedProfile = protectedProfiles.includes(
+        row.original.CardProfileName,
+      )
 
       // ===============================
       // DELEGATE PROTECTED UI
       // ===============================
-      if (isDelegate) {
+      if (isProtectedProfile) {
         return (
           <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-700 w-fit">
             <Info className="h-4 w-4" />
 
             <span className="text-xs font-medium">
-              Delegate can not be deleted
+              {row.original.CardProfileName} can not be deleted
             </span>
           </div>
         )
@@ -139,7 +143,7 @@ export default function CardProfileClient({
               <Button
                 size="sm"
                 className="bg-sky-800 hover:bg-sky-900"
-                disabled={isDelegate}
+                disabled={isProtectedProfile}
               >
                 Delete
               </Button>

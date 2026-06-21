@@ -8,7 +8,6 @@ import {
   Text,
   View,
   StyleSheet,
-  Image,
 } from "@react-pdf/renderer";
 
 const CATEGORY_COLORS = [
@@ -43,12 +42,6 @@ const styles = StyleSheet.create({
   centerHeader: {
     width: "30%",
     textAlign: "center",
-  },
-
-  logo: {
-    width: 60,
-    height: 40,
-    marginBottom: 4,
   },
 
   title: {
@@ -173,35 +166,33 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
   return (
     <Document>
       <Page size="A4" style={styles.page} wrap>
-
         {/* HEADER */}
         <View style={styles.headerRow}>
           <View style={styles.leftHeader}>
-            <Image src="/academic_logo.jpg" style={styles.logo} />
+            <View style={{ width: 60, height: 40, marginBottom: 4 }} />
             <Text>Event: {event?.eventName}</Text>
             <Text>Venue: {event?.venueName?.venueName}</Text>
             <Text>
-              {new Date(event?.startDateTime).toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })}{" "}
-              -{" "}
-              {new Date(event?.endDateTime).toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
+              {new Date(event?.startDateTime).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })}{' '}
+              -{' '}
+              {new Date(event?.endDateTime).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
               })}
             </Text>
           </View>
 
           <View style={styles.centerHeader}>
             <Text style={styles.title}></Text>
-            <Text style={styles.subTitle}>
-            </Text>
+            <Text style={styles.subTitle}></Text>
           </View>
 
-          <View style={{ width: "30%" }} />
+          <View style={{ width: '30%' }} />
         </View>
 
         {/* TABLE HEADER */}
@@ -219,11 +210,10 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
         {/* CATEGORY LOOP */}
         {/* CATEGORY LOOP */}
         {categories.map((cat: any, index: number) => {
-          const colors = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+          const colors = CATEGORY_COLORS[index % CATEGORY_COLORS.length]
 
           return (
             <View key={cat._id} wrap={false}>
-
               {/* CATEGORY HEADER */}
               <View
                 style={[
@@ -233,75 +223,56 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
               >
                 <Text style={styles.colDate} />
 
-                <Text style={styles.colName}>
-                  {cat.expenseCategoryName}
-                </Text>
+                <Text style={styles.colName}>{cat.expenseCategoryName}</Text>
               </View>
 
               {/* ROWS */}
               {cat.expenses.map((exp: any) => (
                 <View
                   key={exp._id}
-                  style={[
-                    styles.row,
-                    { backgroundColor: colors.row },
-                  ]}
+                  style={[styles.row, { backgroundColor: colors.row }]}
                 >
                   <Text style={styles.colDate}>
-                    {new Date(exp.date).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
+                    {new Date(exp.date).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
                     })}
                   </Text>
 
                   <View style={styles.colName}>
-                    <Text style={{ fontWeight: "normal" }}>
-                      {exp.name}
-                    </Text>
+                    <Text style={{ fontWeight: 'normal' }}>{exp.name}</Text>
 
                     {showDescription && exp.description && (
-                      <Text style={{ fontSize: 8, color: "#555" }}>
+                      <Text style={{ fontSize: 8, color: '#555' }}>
                         {exp.description}
                       </Text>
                     )}
                   </View>
 
-                  <Text style={styles.col}>
-                    {exp.baseAmount}
-                  </Text>
+                  <Text style={styles.col}>{exp.baseAmount}</Text>
 
-                  <Text style={styles.col}>
-                    {exp.unit}
-                  </Text>
+                  <Text style={styles.col}>{exp.unit}</Text>
 
-                  <Text style={styles.col}>
-                    {exp.gstTax}%
-                  </Text>
+                  <Text style={styles.col}>{exp.gstTax}%</Text>
 
-                  <Text style={styles.col}>
-                    {exp.gstAmount}
-                  </Text>
+                  <Text style={styles.col}>{exp.gstAmount}</Text>
 
-                  <Text style={styles.col}>
-                    {exp.totalAmountWithoutGst}
-                  </Text>
+                  <Text style={styles.col}>{exp.totalAmountWithoutGst}</Text>
 
-                  <Text style={styles.colRight}>
-                    {exp.totalAmountWithGst}
-                  </Text>
+                  <Text style={styles.colRight}>{exp.totalAmountWithGst}</Text>
                 </View>
               ))}
 
               {/* TOTAL ROW */}
               <View
                 style={{
-                  flexDirection: "row",
+                  flexDirection: 'row',
                   paddingVertical: 6,
                   paddingHorizontal: 4,
-                  borderTop: "1px solid #d1d5db",
-                  backgroundColor: "#fff",
-                  alignItems: "center",
+                  borderTop: '1px solid #d1d5db',
+                  backgroundColor: '#fff',
+                  alignItems: 'center',
                 }}
               >
                 {/* EMPTY */}
@@ -311,7 +282,7 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
                 <Text
                   style={{
                     ...styles.colName,
-                    fontWeight: "bold",
+                    fontWeight: 'bold',
                   }}
                 >
                   Total
@@ -321,13 +292,13 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
                 <Text
                   style={{
                     ...styles.col,
-                    fontWeight: "bold",
+                    fontWeight: 'bold',
                   }}
                 >
                   {cat.expenses.reduce(
                     (sum: number, exp: any) =>
                       sum + Number(exp.baseAmount || 0),
-                    0
+                    0,
                   )}
                 </Text>
 
@@ -341,7 +312,7 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
                 <Text
                   style={{
                     ...styles.col,
-                    fontWeight: "bold",
+                    fontWeight: 'bold',
                   }}
                 >
                   {cat.totalGstAmount}
@@ -354,15 +325,14 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
                 <Text
                   style={{
                     ...styles.colRight,
-                    fontWeight: "bold",
+                    fontWeight: 'bold',
                   }}
                 >
                   {cat.totalAmountWithGst}
                 </Text>
               </View>
-
             </View>
-          );
+          )
         })}
 
         {/* SEPARATOR */}
@@ -388,20 +358,16 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
 
         {/* FOOTER */}
         <View style={styles.footer}>
-
           {/* LEFT NOTE */}
-          <View style={{ width: "60%" }}>
-            <Text style={{ fontWeight: "bold", marginBottom: 2 }}>
-              Note:
-            </Text>
+          <View style={{ width: '60%' }}>
+            <Text style={{ fontWeight: 'bold', marginBottom: 2 }}>Note:</Text>
             {renderHtmlToPdf(note?.note)}
           </View>
 
           {/* RIGHT BANK */}
-          <View style={{ width: "40%", textAlign: "right" }}>
+          <View style={{ width: '40%', textAlign: 'right' }}>
             {renderHtmlToPdf(note?.bankDetail)}
           </View>
-
         </View>
 
         {/* SIGNATURE */}
@@ -409,8 +375,7 @@ const categories = [...(data?.categories || [])].sort((a: any, b: any) => {
           <Text>Authorised Signatory - Satyanarayana U</Text>
           <Text>General Manager - Operations</Text>
         </View>
-
       </Page>
     </Document>
-  );
+  )
 }

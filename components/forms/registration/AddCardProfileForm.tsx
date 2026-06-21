@@ -47,6 +47,7 @@ export default function AddCardProfileForm({
     resolver: zodResolver(CardProfileSchema),
     defaultValues: {
       CardProfileName: '',
+      isRegistrationModule: true,
       status: 'Active',
       ...defaultValues,
     },
@@ -57,7 +58,7 @@ export default function AddCardProfileForm({
     if (defaultValues) {
       form.reset(defaultValues)
     } else {
-      form.reset({ ...form.getValues(), status: 'Active' })
+      form.reset({ ...form.getValues(), status: 'Active', isRegistrationModule: true })
     }
   }, [defaultValues, form])
 
