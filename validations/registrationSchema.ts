@@ -515,19 +515,22 @@ export const EventRegistrationFormSchema = z.object({
   mciState: z.string().optional(),
 
   // 🔹 Dynamic Fields
-  dynamic: z.record(z.any()),
+  dynamic: z.record(z.any()).optional(),
 
   // 🔹 Pricing Slab
   slab: z.object({
-    slabId: z.string().min(1, 'Slab is required'),
-    amount: z.number().min(0),
-    fields: z.record(z.any()),
+    slabId: z.string().optional(),
+    amount: z.number().optional(),
+    fields: z.record(z.any()).optional(),
   }),
 })
 
 export type EventRegistrationFormValues = z.infer<
   typeof EventRegistrationFormSchema
 >
+
+
+
 
 // Accompany Schema
 export const AccompanyRegistrationFormSchema = z.object({

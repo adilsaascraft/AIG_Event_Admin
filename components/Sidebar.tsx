@@ -74,7 +74,7 @@ useEffect(() => {
       }
 
       const data = await res.json()
-      console.log('Permissions Response:', data)
+    
 
       setModules(data?.modules || {})
     } catch (error) {

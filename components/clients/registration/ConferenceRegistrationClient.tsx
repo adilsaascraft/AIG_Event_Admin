@@ -73,37 +73,39 @@ export default function ConferenceRegistrationClient({
     });
 
     setEditingRegistration({
-      userId: rowData.userId || "",
+      _id: rowData._id,
+      registrationType: rowData.registrationType,
+      userId: rowData.userId || '',
 
       // 🔹 Static
-      prefix: rowData.prefix || "",
-      name: rowData.name || "",
-      email: rowData.email || "",
-      mobile: rowData.mobile || "",
-      gender: rowData.gender || "",
-      affiliation: rowData.affiliation || "",
-      designation: rowData.designation || "",
-      department: rowData.department || "",
+      prefix: rowData.prefix || '',
+      name: rowData.name || '',
+      email: rowData.email || '',
+      mobile: rowData.mobile || '',
+      gender: rowData.gender || '',
+      affiliation: rowData.affiliation || '',
+      designation: rowData.designation || '',
+      department: rowData.department || '',
 
-      address: rowData.address || "",
-      country: rowData.country || "",
-      state: rowData.state || "",
-      city: rowData.city || "",
-      pincode: rowData.pincode || "",
+      address: rowData.address || '',
+      country: rowData.country || '',
+      state: rowData.state || '',
+      city: rowData.city || '',
+      pincode: rowData.pincode || '',
 
-      mciRegistered: rowData.mciRegistered || "no",
-      mciNumber: rowData.mciNumber || "",
-      mciState: rowData.mciState || "",
+      mciRegistered: rowData.mciRegistered || 'no',
+      mciNumber: rowData.mciNumber || '',
+      mciState: rowData.mciState || '',
 
       // 🔥 IMPORTANT
       dynamic,
 
       slab: {
-        slabId: rowData.registrationSlabId?._id || "",
+        slabId: rowData.registrationSlabId?._id || '',
         amount: rowData.registrationSlabId?.amount || 0,
         fields: slabFields,
       },
-    });
+    })
 
     setPrefillEmail(null);
     setViewMode("form");
@@ -723,10 +725,12 @@ export default function ConferenceRegistrationClient({
           </div>
 
           <AddEventRegistrationForm
-            key={editingRegistration?.userId || 'new'} // 🔥 important
+            key={editingRegistration?._id || 'new'}
             eventId={eventId}
             mode={formMode === 'edit' ? 'edit' : 'create'}
             defaultValues={editingRegistration ?? undefined}
+            registrationType={editingRegistration?.registrationType}
+            registrationId={editingRegistration?._id}
             disableEmail={!!prefillEmail}
             onSuccess={async (msg?: string) => handleFormSuccess(msg)}
           />
