@@ -27,7 +27,6 @@ import {
   ArrowUp,
   ArrowDown,
   Mail,
-  Loader2,
   BellRing,
   CheckCircle2,
 } from 'lucide-react'
@@ -37,6 +36,7 @@ import { fetcher } from '@/lib/fetcher'
 import EntitySkeleton from '@/components/EntitySkeleton'
 import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import HighlightText from '@/components/HighlightText'
+import { ButtonLoader } from '@/components/loaders'
 
 type BadgeType = {
   _id: string
@@ -270,7 +270,7 @@ export default function SendQrCodeClient({ eventId }: { eventId: string }) {
               >
                 {isSending ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <ButtonLoader/>
                     Sending...
                   </>
                 ) : (
@@ -294,7 +294,7 @@ export default function SendQrCodeClient({ eventId }: { eventId: string }) {
               >
                 {isSending ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <ButtonLoader/>
                     Sending...
                   </>
                 ) : (
@@ -351,7 +351,7 @@ export default function SendQrCodeClient({ eventId }: { eventId: string }) {
               >
                 {bulkSending ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <ButtonLoader/>
                     Sending Emails...
                   </>
                 ) : allEmailsSent ? (

@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegistrationSettingSchema, RegistrationSettingValues } from "@/validations/registrationSchema";
-import { format } from "date-fns";
-import { CalendarIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { settingsList } from "@/lib/imports";
@@ -21,12 +19,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { DateTimePicker } from "@/components/DateTimePicker";
+import { ButtonLoader } from "@/components/loaders";
 
 interface RegistrationSettingClientProps {
   eventId: string;
@@ -341,7 +338,7 @@ export default function RegistrationSettingClient({ eventId, defaultValues }: Re
                 onClick={form.handleSubmit(onSubmit)}
                 className="bg-sky-800 hover:bg-sky-900 text-white px-6"
               >
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {loading && <ButtonLoader/>}
                 {buttonLabel}
               </Button>
             )}

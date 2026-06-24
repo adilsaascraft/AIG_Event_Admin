@@ -15,7 +15,7 @@ import {
   FileSpreadsheet,
   UserPlus,
   Users,
-  Loader2,
+  
 } from 'lucide-react'
 
 import { fetcher } from '@/lib/fetcher'
@@ -40,12 +40,11 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
+  
 } from '@/components/ui/dialog'
 import EntitySkeleton from '@/components/EntitySkeleton'
 import { FaEye } from 'react-icons/fa'
+import { ButtonLoader } from '@/components/loaders'
 
 export default function OnsiteBadgeManagement() {
   const { eventId } = useParams()
@@ -389,7 +388,7 @@ export default function OnsiteBadgeManagement() {
             >
               {registrationLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <ButtonLoader />
                   Importing...
                 </>
               ) : (
@@ -433,7 +432,7 @@ export default function OnsiteBadgeManagement() {
             >
               {accompanyLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <ButtonLoader />
                   Importing...
                 </>
               ) : (
@@ -527,21 +526,24 @@ export default function OnsiteBadgeManagement() {
 
       <Card>
         <CardContent className="pt-6">
-          <DataTable columns={onsiteBadgeColumns} data={enrichedData}
-          loading={isLoading}
-        searchPlaceholder="Search attendee..."
-        searchKeys={[
-          'name',
-          'email',
-          'mobile',
-          'regNum',
-          'city',
-          'state',
-          'department',
-          'affiliation',
-          'designation',
-          'badgeProfileName',
-        ]} />
+          <DataTable
+            columns={onsiteBadgeColumns}
+            data={enrichedData}
+            loading={isLoading}
+            searchPlaceholder="Search attendee..."
+            searchKeys={[
+              'name',
+              'email',
+              'mobile',
+              'regNum',
+              'city',
+              'state',
+              'department',
+              'affiliation',
+              'designation',
+              'badgeProfileName',
+            ]}
+          />
         </CardContent>
       </Card>
 
@@ -579,7 +581,6 @@ export default function OnsiteBadgeManagement() {
 
       <Dialog open={csvDialogOpen} onOpenChange={setCsvDialogOpen}>
         <DialogContent className="flex max-h-[90vh] max-w-5xl flex-col overflow-hidden p-0">
-
           {/* ======================================================
         BODY
     ====================================================== */}
@@ -802,7 +803,7 @@ export default function OnsiteBadgeManagement() {
             >
               {csvLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <ButtonLoader />
                   Uploading...
                 </>
               ) : (

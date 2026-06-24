@@ -48,6 +48,11 @@ export default function WorkshopRegistrationClient({
   const eventName = data?.event?.name || "Event";
   const [search, setSearch] = useState('')
 
+  const [sendingReminderId, setSendingReminderId] = useState<string | null>(
+    null,
+  )
+  const [bulkReminderLoading, setBulkReminderLoading] = useState(false)
+
 
 
   // -------------------------------------------------------
@@ -194,12 +199,92 @@ export default function WorkshopRegistrationClient({
       setEmailLoading(false);
     }
   };
+
+
+  const handleSendReminder = async (registrationId: string) => {
+    try {
+      setSendingReminderId(registrationId)
+
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        toast.error('Authentication token not found')
+        return
+      }
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/workshop-reminder`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            registrationId,
+          }),
+        },
+      )
+
+      const result = await res.json()
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Failed to send reminder')
+      }
+
+      toast.success('Reminder email sent successfully')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to send reminder email')
+    } finally {
+      setSendingReminderId(null)
+    }
+  }
+
+
+
+  const handleBulkReminder = async () => {
+    try {
+      setBulkReminderLoading(true)
+
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        toast.error('Authentication token not found')
+        return
+      }
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/workshop-reminders`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      const result = await res.json()
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Failed to send bulk reminders')
+      }
+
+      toast.success(result.message || 'Bulk reminder emails sent successfully')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to send bulk reminder emails')
+    } finally {
+      setBulkReminderLoading(false)
+    }
+  }
+
+
   // -------------------------------------------------------
   // TABLE COLUMNS (STACKED SAME AS ACCOMPANY STRUCTURE)
   // -------------------------------------------------------
   const columns: ColumnDef<any>[] = [
     {
-      id: "select",
+      id: 'select',
       header: ({ table }) => (
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
@@ -217,17 +302,19 @@ export default function WorkshopRegistrationClient({
 
     // 1️⃣ USER NAME
     {
-      accessorKey: "userName",
-      header: sortableHeader("Attendee Name"),
+      accessorKey: 'userName',
+      header: sortableHeader('Attendee Name'),
       cell: ({ row }) => (
-        <div className="font-semibold text-gray-900">{row.original.userName}</div>
+        <div className="font-semibold text-gray-900">
+          {row.original.userName}
+        </div>
       ),
     },
 
     // 2️⃣ CONTACT DETAILS
     {
-      accessorKey: "email",
-      header: "Contact Details",
+      accessorKey: 'email',
+      header: 'Contact Details',
       cell: ({ row }) => (
         <div>
           <div className="font-medium text-gray-900">{row.original.email}</div>
@@ -237,12 +324,15 @@ export default function WorkshopRegistrationClient({
     },
 
     {
-      accessorKey: "workshops",
-      header: sortableHeader("Workshop Name"),
+      accessorKey: 'workshops',
+      header: sortableHeader('Workshop Name'),
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
-            <div key={i} className="font-medium text-gray-900 mb-1 flex items-center gap-2">
+            <div
+              key={i}
+              className="font-medium text-gray-900 mb-1 flex items-center gap-2"
+            >
               <span className="font-bold text-blue-700">{i + 1}.</span>
               <span>{ws.workshopName}</span>
             </div>
@@ -251,18 +341,18 @@ export default function WorkshopRegistrationClient({
       ),
     },
 
-
     // 4️⃣ TYPE (STACKED)
     {
-      id: "type",
-      header: sortableHeader("Type"),
+      id: 'type',
+      header: sortableHeader('Type'),
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
             <div
               key={i}
-              className={`font-semibold ${ws.workshopType === "Paid" ? "text-green-800" : "text-blue-700"
-                } mb-1`}
+              className={`font-semibold ${
+                ws.workshopType === 'Paid' ? 'text-green-800' : 'text-blue-700'
+              } mb-1`}
             >
               {ws.workshopType}
             </div>
@@ -273,15 +363,12 @@ export default function WorkshopRegistrationClient({
 
     // 5️⃣ CATEGORY (STACKED)
     {
-      id: "category",
-      header: sortableHeader("Category"),
+      id: 'category',
+      header: sortableHeader('Category'),
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
-            <div
-              key={i}
-              className="text-gray-900 mb-1 flex items-center gap-2"
-            >
+            <div key={i} className="text-gray-900 mb-1 flex items-center gap-2">
               <span className="font-bold text-green-700">{i + 1}.</span>
               <span>{ws.workshopCategory}</span>
             </div>
@@ -290,11 +377,10 @@ export default function WorkshopRegistrationClient({
       ),
     },
 
-
     // 6️⃣ HALL (STACKED)
     {
-      id: "hall",
-      header: sortableHeader("Hall"),
+      id: 'hall',
+      header: sortableHeader('Hall'),
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
@@ -308,15 +394,16 @@ export default function WorkshopRegistrationClient({
 
     // 7️⃣ AMOUNT (STACKED)
     {
-      id: "amount",
-      header: sortableHeader("Amount"),
+      id: 'amount',
+      header: sortableHeader('Amount'),
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
             <div
               key={i}
-              className={`font-semibold ${ws.amount > 0 ? "text-green-800" : "text-blue-700"
-                } mb-1`}
+              className={`font-semibold ${
+                ws.amount > 0 ? 'text-green-800' : 'text-blue-700'
+              } mb-1`}
             >
               {ws.amount}
             </div>
@@ -327,31 +414,54 @@ export default function WorkshopRegistrationClient({
 
     // 8️⃣ STATUS (STACKED)
     {
-      accessorKey: "isSuspended",
-      header: "Status",
+      accessorKey: 'isSuspended',
+      header: 'Status',
       cell: ({ row }) => (
         <div>
           {row.original.workshops.map((ws: any, i: number) => (
             <span
               key={i}
-              className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${ws.isSuspended
-                  ? "bg-red-100 text-red-700"
-                  : "bg-green-100 text-green-700"
-                }`}
+              className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${
+                ws.isSuspended
+                  ? 'bg-red-100 text-red-700'
+                  : 'bg-green-100 text-green-700'
+              }`}
             >
-              {ws.isSuspended ? "Suspended" : "Active"}
+              {ws.isSuspended ? 'Suspended' : 'Active'}
             </span>
           ))}
         </div>
       ),
     },
 
+    {
+      id: 'reminder',
+      header: 'Reminder Email',
+      cell: ({ row }) => {
+        const registrationId = row.original._id
+
+        return (
+          <Button
+            size="sm"
+            className="bg-sky-800 hover:bg-sky-900"
+            disabled={sendingReminderId === registrationId}
+            onClick={() => handleSendReminder(registrationId)}
+          >
+            {sendingReminderId === registrationId
+              ? 'Sending...'
+              : 'Send Reminder'}
+          </Button>
+        )
+      },
+    },
+
+
     // 9️⃣ ACTIONS (STACKED)
     {
-      id: "actions",
-      header: "Actions",
+      id: 'actions',
+      header: 'Actions',
       cell: ({ row }) => {
-        const regId = row.original._id;
+        const regId = row.original._id
         return (
           <div>
             {row.original.workshops.map((ws: any, i: number) => (
@@ -360,19 +470,21 @@ export default function WorkshopRegistrationClient({
                   <Button
                     key={i}
                     size="sm"
-                    className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${ws.isSuspended
-                        ? "bg-green-700 hover:bg-green-800 gap-3"
-                        : "bg-red-700 hover:bg-red-800"
-                      } mb-1`}
+                    className={`px-2 py-1 rounded-md text-sm font-medium mb-1 block ${
+                      ws.isSuspended
+                        ? 'bg-green-700 hover:bg-green-800 gap-3'
+                        : 'bg-red-700 hover:bg-red-800'
+                    } mb-1`}
                   >
-                    {ws.isSuspended ? "Reactivate" : "Suspend"}
+                    {ws.isSuspended ? 'Reactivate' : 'Suspend'}
                   </Button>
                 </AlertDialogTrigger>
 
                 <AlertDialogContent className="max-w-sm rounded-md border p-5">
                   <AlertDialogHeader
-                    className={`${ws.isSuspended ? "bg-green-700" : "bg-red-700"
-                      } -mx-5 -mt-5 px-5 py-2 rounded-t-md`}
+                    className={`${
+                      ws.isSuspended ? 'bg-green-700' : 'bg-red-700'
+                    } -mx-5 -mt-5 px-5 py-2 rounded-t-md`}
                   >
                     <AlertDialogTitle className="text-white text-base font-semibold">
                       Please Confirm
@@ -381,7 +493,7 @@ export default function WorkshopRegistrationClient({
 
                   <div className="mt-4 text-[15px] text-gray-800 leading-relaxed">
                     <p>
-                      This action will{" "}
+                      This action will{' '}
                       {ws.isSuspended ? (
                         <span className="font-semibold text-green-700">
                           reactivate
@@ -390,8 +502,8 @@ export default function WorkshopRegistrationClient({
                         <span className="font-semibold text-red-700">
                           suspend
                         </span>
-                      )}{" "}
-                      workshop:{" "}
+                      )}{' '}
+                      workshop:{' '}
                       <span className="font-semibold">{ws.workshopName}</span>
                     </p>
                   </div>
@@ -406,22 +518,23 @@ export default function WorkshopRegistrationClient({
                       onClick={() =>
                         handleSuspend(regId, ws.subId, ws.isSuspended)
                       }
-                      className={`${ws.isSuspended
-                          ? "bg-green-700 hover:bg-green-800"
-                          : "bg-red-700 hover:bg-red-800"
-                        } text-white rounded-md px-4 py-2 text-sm font-medium`}
+                      className={`${
+                        ws.isSuspended
+                          ? 'bg-green-700 hover:bg-green-800'
+                          : 'bg-red-700 hover:bg-red-800'
+                      } text-white rounded-md px-4 py-2 text-sm font-medium`}
                     >
-                      {loadingId === ws.subId ? "Please wait..." : "Confirm"}
+                      {loadingId === ws.subId ? 'Please wait...' : 'Confirm'}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             ))}
           </div>
-        );
+        )
       },
     },
-  ];
+  ]
 
   // -------------------------------------------------------
   // Loading & Error UI
@@ -440,52 +553,51 @@ export default function WorkshopRegistrationClient({
       {viewMode === 'table' && (
         <>
           <div className="flex justify-between items-center mb-4">
-            <h1 className="text-2xl font-bold">Workshop Registrations</h1>
-            <div className="flex gap-3">
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">
+              Workshop Registrations
+            </h1>
+
+            <div className="flex flex-col sm:flex-row gap-2">
               <ExportCsvButton
                 endpoint={`/api/event-admin/events/${eventId}/workshop-registrations`}
-                fileName={`${eventName.replace(/\s+/g, "_")}_Workshop_Registrations`}
+                fileName={`${eventName.replace(/\s+/g, '_')}_Workshop_Registrations`}
                 transform={(res) => {
-                  const rows = res.data || [];
+                  const rows = res.data || []
 
                   return rows.flatMap((r: any) => {
-                    const user = r.userId || {};
+                    const user = r.userId || {}
 
                     return (r.workshops || []).map((ws: any) => {
-                      const workshop = ws.workshopIds || {};
+                      const workshop = ws.workshopIds || {}
 
                       return {
-                        // ✅ User
-                        Prefix: user.prefix || "",
-                        Name: user.name || "",
-                        Gender: user.gender || "",
-                        Email: user.email || "",
-                        Mobile: user.mobile || "",
+                        Prefix: user.prefix || '',
+                        Name: user.name || '',
+                        Gender: user.gender || '',
+                        Email: user.email || '',
+                        Mobile: user.mobile || '',
 
-                        // ✅ Workshop
-                        WorkshopName: workshop.workshopName || "",
-                        WorkshopCategory: workshop.workshopCategory || "",
-                        HallName: workshop.hallName || "",
-                        WorkshopType: workshop.workshopRegistrationType || "",
+                        WorkshopName: workshop.workshopName || '',
+                        WorkshopCategory: workshop.workshopCategory || '',
+                        HallName: workshop.hallName || '',
+                        WorkshopType: workshop.workshopRegistrationType || '',
                         Amount: workshop.amount || 0,
 
-                        // ✅ Registration
-                        RegistrationType: r.registrationType || "",
-                        PaymentStatus: r.paymentStatus || "",
-                        SpotRegistration: r.spotRegistration ? "Yes" : "No",
-                        Suspended: ws.isSuspended ? "Yes" : "No",
+                        RegistrationType: r.registrationType || '',
+                        PaymentStatus: r.paymentStatus || '',
+                        SpotRegistration: r.spotRegistration ? 'Yes' : 'No',
+                        Suspended: ws.isSuspended ? 'Yes' : 'No',
 
-                        // ✅ Totals
                         TotalAmount: r.totalAmount || 0,
 
-                        // ✅ Dates
                         CreatedAt: formatExcelDate(r.createdAt),
                         UpdatedAt: formatExcelDate(r.updatedAt),
-                      };
-                    });
-                  });
+                      }
+                    })
+                  })
                 }}
               />
+
               <Button
                 className="bg-sky-800 hover:bg-sky-900"
                 onClick={() => setViewMode('email')}
@@ -493,6 +605,17 @@ export default function WorkshopRegistrationClient({
                 + Add Registration
               </Button>
 
+              <Button
+                variant="outline"
+                disabled={bulkReminderLoading}
+                onClick={handleBulkReminder}
+              >
+                {bulkReminderLoading
+                  ? 'Sending...'
+                  : 'Send Bulk Reminder Email'}
+              </Button>
+
+              {/* Fourth button here */}
             </div>
           </div>
 

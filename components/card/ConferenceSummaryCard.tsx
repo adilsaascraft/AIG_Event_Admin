@@ -45,7 +45,7 @@ import {
 // =========================================
 
 const normalizeState = (value?: string) => {
-  if (!value) return 'Unknown'
+  if (!value) return 'Other'
 
   return value.trim().toLowerCase().replace(/\s+/g, ' ')
 }
@@ -276,12 +276,12 @@ export default function ConferenceSummaryCard() {
 
       // ✅ Sponsor Registration
       if (r?.sponsorId?._id) {
-        sourceName = `Sponsor / ${r?.sponsorId?.sponsorName || 'Unknown'}`
+        sourceName = `Sponsor / ${r?.sponsorId?.sponsorName || 'Other'}`
       }
 
       // ✅ Event Admin Registration
       else if (r?.eventAdminId?._id) {
-        sourceName = `Event Admin / ${r?.eventAdminId?.name || 'Unknown'
+        sourceName = `Event Admin / ${r?.eventAdminId?.name || 'Other'
           }`
       }
 

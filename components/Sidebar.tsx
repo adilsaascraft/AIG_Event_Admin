@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, usePathname } from 'next/navigation';
-import useSWR from 'swr';
+
 
 import { Input } from '@/components/ui/input';
 import {
@@ -16,10 +16,11 @@ import {
 import { Search } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { fetcher } from '@/lib/fetcher';
+
 
 import sideTabs from '@/components/SidebarSections';
 import { MODULE_TO_BASEURL_MAP } from '@/lib/moduleSidebarMap';
+import { PageLoader } from './loaders';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -204,8 +205,8 @@ useEffect(() => {
 
   if (loading && eventId) {
     return (
-      <div className="w-[280px] border-r bg-white flex justify-center pt-20">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
+      <div className="w-[280px] border-r bg-white">
+        <PageLoader compact />
       </div>
     )
   }

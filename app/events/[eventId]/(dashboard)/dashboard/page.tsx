@@ -1,186 +1,196 @@
-'use client';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import BarChartInteractive from '@/components/BarChart'
-import ChartPieDonutText from '@/components/PieChart'
-import AttendenceChart from '@/components/AttendenceChart'
-import CountdownTimer from '@/components/CountdownTimer';
-import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
+'use client'
 
-import {
-  CalendarIcon,
-  FileIcon,
-  IndianRupeeIcon,
-  UsersIcon,
-  MailIcon,
-  PresentationIcon,
-  GroupIcon,
-  TicketIcon,
-  GlobeIcon,
-  ClipboardListIcon,
-  LayoutDashboardIcon,
-} from 'lucide-react';
+import useSWR from 'swr'
+import { useParams } from 'next/navigation'
 
-type EventType = {
-  title: string;
-  dates: string;
-  location: string;
-};
+import { Card, CardContent } from '@/components/ui/card'
 
-export default function Dashboard() {
-  const router = useRouter();
-  const [event, setEvent] = useState<EventType>();
+import RegistrationOverview from '@/components/dashboard/RegistrationOverview'
+import RevenueAnalytics from '@/components/dashboard/RevenueAnalytics'
+import AttendeeInsights from '@/components/dashboard/AttendeeInsights'
+import SponsorAnalytics from '@/components/dashboard/SponsorAnalytics'
 
-  useEffect(() => {
-    const stored = localStorage.getItem('selectedEvent');
-    if (stored) {
-      try {
-        setEvent(JSON.parse(stored));
-      } catch (e) {
-        console.error('Error parsing event data', e);
-      }
-    }
-  }, []);
+import { fetcher } from '@/lib/fetcher'
 
-  const calculateDaysLeft = (eventDate: string) => {
-    const today = new Date();
-    const eventDay = new Date(eventDate);
-    const timeDiff = eventDay.getTime() - today.getTime();
-    const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-    return Math.max(daysLeft, 0);
-  };
+interface RegistrationResponse {
+  success: boolean
+  total: number
+  data: any[]
+}
 
-  const quickLinks = [
-    { label: 'Agenda', path: 'agenda/summary', icon: ClipboardListIcon },
-    { label: 'Session', path: 'agenda/sessions', icon: PresentationIcon },
-    { label: 'Attendee', path: 'registration/registered-attendees', icon: UsersIcon },
-    { label: 'Exhibitors', path: 'exhibitors/summary', icon: UsersIcon },
-    { label: 'Sponsors', path: 'sponsors/summary', icon: TicketIcon },
-    { label: 'Travel', path: 'travel/summary', icon: UsersIcon },
-    { label: 'Accomodation', path: 'accomodation/summary', icon: GlobeIcon },
-    { label: 'Marketing', path: 'marketing/summary', icon: MailIcon },
-    { label: 'Communication', path: 'communication/scheduled-email', icon: MailIcon },
-    { label: 'Presentation', path: 'presentations/summary', icon: LayoutDashboardIcon },
-  ];
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6">
+      {/* Hero */}
+      <Card>
+        <CardContent className="h-32 animate-pulse" />
+      </Card>
+
+      {/* Section 1 */}
+      <Card>
+        <CardContent className="h-[550px] animate-pulse" />
+      </Card>
+
+      {/* Section 2 */}
+      <Card>
+        <CardContent className="h-[650px] animate-pulse" />
+      </Card>
+
+      {/* Section 3 */}
+      <Card>
+        <CardContent className="h-[900px] animate-pulse" />
+      </Card>
+
+      {/* Section 4 */}
+      <Card>
+        <CardContent className="h-[700px] animate-pulse" />
+      </Card>
+    </div>
+  )
+}
+
+export default function RegistrationAnalyticsPage() {
+  const { eventId } = useParams()
+
+  if (!eventId || Array.isArray(eventId)) {
+    return null
+  }
+
+  const API = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/registrations`
+
+  const { data, error, isLoading, mutate } = useSWR<RegistrationResponse>(
+    API,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      refreshInterval: 60000, // refresh every 1 minute
+    },
+  )
+
+  if (isLoading) {
+    return (
+      <div className="p-6">
+        <DashboardSkeleton />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardContent className="py-12 text-center">
+            <h2 className="text-lg font-semibold text-red-600">
+              Failed to load registration dashboard
+            </h2>
+
+            <p className="mt-2 text-sm text-muted-foreground">
+              Unable to fetch registration analytics.
+            </p>
+
+            <button
+              onClick={() => mutate()}
+              className="mt-4 rounded-md bg-sky-700 px-4 py-2 text-white hover:bg-sky-800"
+            >
+              Retry
+            </button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const registrations = data?.data || []
 
   return (
-    <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-      {/* Top Stats */}
-      <div className="flex items-center p-4 bg-white shadow rounded border">
-        <IndianRupeeIcon size={30} className=" text-yellow-500 mr-3" />
-        <div>
-          <p className="text-sm font-medium text-gray-600">Ticket Sales</p>
-          <p className="text-lg font-bold">130000.00</p>
+    <div className="space-y-8 p-4 md:p-6">
+      {/* ===================================================== */}
+      {/* HERO */}
+      {/* ===================================================== */}
+
+      <div className="rounded-2xl bg-gradient-to-r from-sky-700 via-sky-800 to-sky-900 p-6 text-white shadow-lg">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">
+              Registration Analytics Dashboard
+            </h1>
+
+            <p className="mt-2 text-sky-100">
+              Registration, Revenue, Attendee & Sponsor Insights
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-white/10 px-5 py-4 backdrop-blur">
+            <p className="text-sm text-sky-100">Total Registrations</p>
+
+            <p className="text-4xl font-bold">{registrations.length}</p>
+          </div>
         </div>
       </div>
-      <div className="flex items-center p-4 bg-white shadow rounded border">
-        <FileIcon className="text-pink-500 mr-3" />
+
+      {/* ===================================================== */}
+      {/* REGISTRATION OVERVIEW */}
+      {/* ===================================================== */}
+
+      <section className="space-y-4">
         <div>
-          <p className="text-sm font-medium text-gray-600">Registrations</p>
-          <p className="text-lg font-bold">130</p>
-        </div>
-      </div>
-      <div className="flex items-center p-4 bg-white shadow rounded border">
-        <CalendarIcon className="text-purple-500 mr-3" />
-        <div>
-          <p className="text-sm font-medium text-gray-600">Days left to Event</p>
-          <p className="text-lg font-bold">
-            {event ? calculateDaysLeft(event.dates) : '--'}
+          <h2 className="text-2xl font-bold">Registration Overview</h2>
+
+          <p className="text-muted-foreground">
+            Registration source distribution and summary
           </p>
         </div>
-      </div>
 
-      {/* Quick Actions */}
-      <div className="bg-white p-4 rounded-lg shadow border">
-        <p className="font-semibold mb-3">Quick Actions</p>
-        <div className="grid grid-cols-2 gap-2">
-          {quickLinks.map(({ label, path, icon: Icon }) => (
-            <button
-              key={label}
-              onClick={() => router.push(path)}
-              className="flex items-center gap-2 px-3 py-2 bg-sky-100 text-sky-800 text-sm rounded hover:bg-sky-200"
-            >
-              <Icon size={16} />
-              {label}
-            </button>
-          ))}
+        <RegistrationOverview registrations={registrations} />
+      </section>
+
+      {/* ===================================================== */}
+      {/* REVENUE ANALYTICS */}
+      {/* ===================================================== */}
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold">Revenue Analytics</h2>
+
+          <p className="text-muted-foreground">
+            Revenue insights and slab performance
+          </p>
         </div>
-      </div>
 
-      {/* Registration Trend */}
-      <div>
-        <BarChartInteractive/>
-      </div>
+        <RevenueAnalytics registrations={registrations} />
+      </section>
 
-      {/* Pie Chart */}
-      <div>
-        <ChartPieDonutText/>
-      </div>
+      {/* ===================================================== */}
+      {/* ATTENDEE INSIGHTS */}
+      {/* ===================================================== */}
 
-      {/* Attendance placeholder */}
-      <div>
-      <AttendenceChart/>
-      </div>
-      {/* Event Website */}
-      {event && (
-        <div className="bg-white p-4 rounded-lg shadow border">
-            <p className="font-semibold mb-2">Event Website</p>
-            <div className="rounded bg-sky-50 p-4 text-center">
-                <h3 className="font-bold text-lg">{event.title}</h3>
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold">Attendee Insights</h2>
 
-                {/* ⬇️ Wrap calendar icon and date in flex container to align horizontally */}
-                <div className="flex items-center justify-center gap-2 mt-1">
-                <FaCalendarAlt size={16} color="gray" />
-                <p className="text-sm text-gray-500">{event.dates} | 🕒 06:00 PM</p>
-                </div>
-
-                {/* ⬇️ Wrap location icon and text in flex container to align horizontally */}
-                <div className="flex items-center justify-center gap-2 mt-1">
-                <FaMapMarkerAlt size={16} color="gray" />
-                <p className="text-sm text-gray-500">{event.location}</p>
-                </div>
-
-                <button className="mt-3 px-3 py-1 text-sm bg-red-500 text-white rounded">
-                Visit Website
-                </button>
-
-               
-            </div>
-            </div>
-
-      )}
-
-      {/* Event Numbers */}
-      <div className="bg-white p-4 rounded-lg shadow border">
-        <p className="font-semibold mb-2">Event Numbers</p>
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <PresentationIcon className="mx-auto text-sky-800 hover:sky-900 mb-1" />
-            <p className="text-sm">Sessions</p>
-            <p className="font-bold">2</p>
-          </div>
-          <div>
-            <UsersIcon className="mx-auto text-sky-800 hover:sky-900 mb-1" />
-            <p className="text-sm">Speakers</p>
-            <p className="font-bold">4</p>
-          </div>
-          <div>
-            <GroupIcon className="mx-auto text-sky-800 hover:sky-900 mb-1" />
-            <p className="text-sm">Event Team</p>
-            <p className="font-bold">8</p>
-          </div>
-          <div>
-            <GlobeIcon className="mx-auto text-sky-800 hover:sky-900 mb-1" />
-            <p className="text-sm">Sponsors</p>
-            <p className="font-bold">2</p>
-          </div>
-          <div>
-            <UsersIcon className="mx-auto text-sky-800 hover:sky-900 mb-1" />
-            <p className="text-sm">Exhibitors</p>
-            <p className="font-bold">1</p>
-          </div>
+          <p className="text-muted-foreground">
+            Geographic and department wise analysis
+          </p>
         </div>
-      </div>
+
+        <AttendeeInsights registrations={registrations} />
+      </section>
+
+      {/* ===================================================== */}
+      {/* SPONSOR ANALYTICS */}
+      {/* ===================================================== */}
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold">Sponsor Analytics</h2>
+
+          <p className="text-muted-foreground">
+            Sponsor contribution and performance
+          </p>
+        </div>
+
+        <SponsorAnalytics registrations={registrations} />
+      </section>
     </div>
-  );
+  )
 }

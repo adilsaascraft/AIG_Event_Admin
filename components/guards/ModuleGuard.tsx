@@ -4,14 +4,9 @@ import { usePathname } from 'next/navigation';
 import { useEventPermissionStore } from '@/stores/useEventPermissionStore';
 import { getModuleKeyFromPath } from '@/lib/getModuleKeyFromPath';
 import AccessDenied from '@/components/common/AccessDenied';
+import { FullScreenLoader} from '../loaders';
 
-function PermissionLoader() {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-    </div>
-  );
-}
+
 
 export default function ModuleGuard({
   children,
@@ -25,7 +20,7 @@ export default function ModuleGuard({
 
   // ⏳ WAIT until permissions are loaded
   if (!isLoaded) {
-    return <PermissionLoader />;
+    return <FullScreenLoader />;
   }
 
   // ❌ Invalid route

@@ -84,6 +84,7 @@ const sideTabs: SideTab[] = [
       { name: 'Summary', icon: ClipboardList },
       { name: 'All Sponsors', icon: Users },
       { name: 'Registration Quota', icon: FileSpreadsheet },
+      { name: 'Workshop Quota', icon: FileSpreadsheet },
       { name: 'Accommodation Quota', icon: Hotel },
       { name: 'Travel Quota', icon: Plane },
       { name: 'Assign Booth', icon: ClipboardCheck },
@@ -97,7 +98,6 @@ const sideTabs: SideTab[] = [
     icon: Plane,
     baseUrl: 'travel',
     subtabs: [
-      { name: 'Summary', icon: ClipboardList },
       { name: 'All Travels', icon: Plane },
       { name: 'Travel Agent', icon: Users },
       { name: 'Assign Travel', icon: ClipboardCheck },
@@ -110,7 +110,6 @@ const sideTabs: SideTab[] = [
     icon: Hotel,
     baseUrl: 'accomodation',
     subtabs: [
-      { name: 'Summary', icon: ClipboardList },
       { name: 'All Accomodation', icon: Hotel },
       { name: 'Rooms', icon: Building2 },
       { name: 'Transfer Accomodation', icon: ClipboardCheck },
@@ -122,7 +121,6 @@ const sideTabs: SideTab[] = [
     icon: Wallet,
     baseUrl: 'accounting',
     subtabs: [
-      { name: 'Summary', icon: ClipboardList },
       { name: 'Expense Category', icon: Tag },
       { name: 'Expense Head', icon: Receipt },
       { name: 'All Expenses', icon: FileSpreadsheet },

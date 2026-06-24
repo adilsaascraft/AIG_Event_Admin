@@ -23,9 +23,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 
 import { Badge } from '@/components/ui/badge'
 
-import { Loader2, Save, ShieldCheck } from 'lucide-react'
+import { Save, ShieldCheck } from 'lucide-react'
 
 import { toast } from 'sonner'
+import { ButtonLoader } from '@/components/loaders'
 
 type BadgeProfile = {
   _id: string
@@ -260,7 +261,7 @@ export default function PrivilegeClient({ eventId }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-10 w-10 animate-spin text-sky-700" />
+        <ButtonLoader/>
       </div>
     )
   }
@@ -304,7 +305,7 @@ export default function PrivilegeClient({ eventId }: Props) {
             >
               {saving ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <ButtonLoader />
                   Saving...
                 </>
               ) : (

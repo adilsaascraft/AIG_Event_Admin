@@ -29,7 +29,6 @@ import {
   ArrowUp,
   ArrowDown,
   Mail,
-  Loader2,
   BellRing,
 } from "lucide-react";
 
@@ -39,6 +38,7 @@ import EntitySkeleton from "@/components/EntitySkeleton";
 import { getIndianFormattedDate } from "@/lib/formatIndianDate";
 import { departments } from "@/data/departmentsData";
 import HighlightText from "@/components/HighlightText";
+import { ButtonLoader } from "@/components/loaders";
 
 type UserType = {
   _id: string;
@@ -405,7 +405,7 @@ export default function SignupUserClient({
                 >
                   {isSending ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <ButtonLoader/>
                       Sending...
                     </>
                   ) : (
@@ -576,7 +576,7 @@ export default function SignupUserClient({
               >
                 {bulkLoading ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <ButtonLoader/>
                     Sending...
                   </>
                 ) : (

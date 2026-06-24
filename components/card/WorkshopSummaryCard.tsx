@@ -57,7 +57,7 @@ const formatCurrency = (amount: number) => {
 // =========================================
 
 const toTitleCase = (value?: string) => {
-  if (!value) return 'Unknown'
+  if (!value) return 'Other'
 
   return value.replace(
     /\w\S*/g,
@@ -203,7 +203,7 @@ export default function WorkshopSummaryCard() {
     const categoryMap: Record<string, number> = {}
 
     filteredWorkshops.forEach((ws: any) => {
-      const category = ws?.workshopIds?.workshopCategory || 'Unknown'
+      const category = ws?.workshopIds?.workshopCategory || 'Other'
 
       categoryMap[category] = (categoryMap[category] || 0) + 1
     })
@@ -222,7 +222,7 @@ export default function WorkshopSummaryCard() {
     const hallMap: Record<string, number> = {}
 
     filteredWorkshops.forEach((ws: any) => {
-      const hall = ws?.workshopIds?.hallName || 'Unknown'
+      const hall = ws?.workshopIds?.hallName || 'Other'
 
       hallMap[hall] = (hallMap[hall] || 0) + 1
     })
@@ -247,7 +247,7 @@ export default function WorkshopSummaryCard() {
     > = {}
 
     filteredWorkshops.forEach((ws: any) => {
-      const workshopName = ws?.workshopIds?.workshopName || 'Unknown'
+      const workshopName = ws?.workshopIds?.workshopName || 'Other'
 
       const amount = Number(ws?.workshopIds?.amount) || 0
 

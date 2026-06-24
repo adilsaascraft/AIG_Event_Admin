@@ -198,6 +198,55 @@ export const RegistrationQuotaSchema = z.object({
 export type RegistrationQuotaValues = z.infer<typeof RegistrationQuotaSchema>
 
 
+// Workshop Registration Quota 
+
+
+export const WorkshopQuotaSchema = z
+  .object({
+    _id: z.string().optional(),
+
+    sponsorId: z.string().min(1, 'Sponsor is required'),
+
+    sponsorName: z.string().optional(),
+
+    workshopId: z.string().min(1, 'Workshop is required'),
+
+    workshopName: z.string().optional(),
+
+    quota: z.coerce
+      .number({
+        message: 'Workshop quota is required',
+      })
+      .int('Workshop quota must be a whole number')
+      .min(1, 'Workshop quota must be greater than 0')
+      .max(9999, 'Maximum workshop quota cannot exceed 9999'),
+
+    startDateTime: z.coerce.date({
+      message: 'Start date & time is required',
+    }),
+
+    endDateTime: z.coerce.date({
+      message: 'End date & time is required',
+    }),
+
+    usedRegistrations: z.number().optional(),
+
+    remainingQuota: z.number().optional(),
+  })
+  .refine(
+    (data) =>
+      data.startDateTime &&
+      data.endDateTime &&
+      data.endDateTime > data.startDateTime,
+    {
+      message: 'End date must be after Start date',
+      path: ['endDateTime'],
+    },
+  )
+
+export type WorkshopQuotaValues = z.infer<typeof WorkshopQuotaSchema>
+
+
 
 // Sponsor Accomodation Quota Schema 
 export const AccomodationQuotaSchema = z.object({
