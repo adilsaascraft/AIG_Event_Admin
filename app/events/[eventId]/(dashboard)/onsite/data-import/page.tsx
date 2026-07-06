@@ -506,6 +506,7 @@ export default function OnsiteBadgeManagement() {
                   </span>
                 ))}
               </div>
+              {/* Preview Sample Button */}
               <Button
                 type="button"
                 variant="outline"
