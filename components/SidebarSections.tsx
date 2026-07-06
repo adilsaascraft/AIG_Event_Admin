@@ -23,6 +23,7 @@ import {
   QrCode,
   Database,
   Key,
+  AppWindowIcon,
 } from "lucide-react";
 
 export interface SideTab {
@@ -144,6 +145,22 @@ const sideTabs: SideTab[] = [
     baseUrl: 'onsite',
     subtabs: [
       { name: 'Dashboard', icon: LayoutDashboard },
+      { name: 'Data Import', icon: Database },
+      { name: 'Spot Registration', icon: UserPlus },
+      { name: 'Send QR Codes', icon: QrCode },
+      { name: 'Scan Categories', icon: ScanLine },
+      { name: 'Privileges', icon: ShieldCheck },
+      { name: 'Generate Login Key', icon: Key },
+      { name: 'Badge Card Profile', icon: UserPlus },
+    ],
+  },
+
+  {
+    name: 'Event App',
+    icon: AppWindowIcon,
+    baseUrl: 'eventapp',
+    subtabs: [
+      { name: 'Welcome Message', icon: LayoutDashboard },
       { name: 'Data Import', icon: Database },
       { name: 'Spot Registration', icon: UserPlus },
       { name: 'Send QR Codes', icon: QrCode },
