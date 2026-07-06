@@ -511,7 +511,7 @@ export default function OnsiteBadgeManagement() {
                 type="button"
                 variant="outline"
                 className="flex items-center gap-2 w-full justify-center"
-                onClick={() => window.open('/csv_example.png', '_blank')}
+                onClick={() => window.open('/csv.png', '_blank')}
               >
                 <FaEye className="h-4 w-4" />
                 Preview Sample
