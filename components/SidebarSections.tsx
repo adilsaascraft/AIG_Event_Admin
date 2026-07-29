@@ -24,6 +24,7 @@ import {
   Database,
   Key,
   AppWindowIcon,
+  LifeBuoy,
 } from "lucide-react";
 
 export interface SideTab {
@@ -160,7 +161,7 @@ const sideTabs: SideTab[] = [
     icon: AppWindowIcon,
     baseUrl: 'eventapp',
     subtabs: [
-      { name: 'Welcome Message', icon: LayoutDashboard },
+      { name: 'Event Info', icon: LayoutDashboard },
       // { name: 'Data Import', icon: Database },
       // { name: 'Spot Registration', icon: UserPlus },
       // { name: 'Send QR Codes', icon: QrCode },
@@ -170,6 +171,20 @@ const sideTabs: SideTab[] = [
       // { name: 'Badge Card Profile', icon: UserPlus },
     ],
   },
+
+  
+
+{
+  name: "Support",
+  icon: LifeBuoy,
+  baseUrl: "support",
+  subtabs: [
+    {
+      name: "Raise A Ticket",
+      icon: Ticket,
+    },
+  ],
+}
 ]
 
 export default sideTabs;

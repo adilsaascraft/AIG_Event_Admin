@@ -14,6 +14,13 @@ export const departments = [
   { value: "finance", label: "Finance" },
 ] as const;
 
+export const priority = [
+  { value: 'Low', label: 'Low' },
+  { value: 'Medium', label: 'Medium' },
+  { value: 'High', label: 'High' },
+  { value: 'Critical', label: 'Critical' },
+] as const
+
 export const prefix = [
   { value: "Dr", label: "Dr" },
   { value: "Prof", label: "Prof" },
@@ -295,4 +302,26 @@ export const fileUploadTypes = [
   { value: "mp4", label: "Video (.mp4)" },
 ] as const;
 
+
+
+export const priorityVariant = {
+  Low: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Medium: 'bg-amber-100 text-amber-700 border-amber-200',
+  High: 'bg-orange-100 text-orange-700 border-orange-200',
+  Critical: 'bg-red-100 text-red-700 border-red-200',
+}
+
+export const statusVariant = {
+  Pending: 'bg-amber-100 text-amber-700 border-amber-200',
+
+  Assigned: 'bg-violet-100 text-violet-700 border-violet-200',
+
+  'Under Review': 'bg-blue-100 text-blue-700 border-blue-200',
+
+  Resolved: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+
+  Closed: 'bg-slate-100 text-slate-700 border-slate-200',
+
+  Reopened: 'bg-red-100 text-red-700 border-red-200',
+} as const
 

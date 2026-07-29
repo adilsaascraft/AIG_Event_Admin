@@ -23,6 +23,8 @@ import { MODULE_TO_BASEURL_MAP } from '@/lib/moduleSidebarMap';
 import { PageLoader } from './loaders';
 
 export default function Sidebar() {
+
+  const alwaysVisibleTabs = ['Home', 'Support']
   const pathname = usePathname();
   const params = useParams<{ eventId: string }>();
 
@@ -98,64 +100,54 @@ useEffect(() => {
   // -----------------------------------
 
   const filteredTabs = useMemo(() => {
-    // Tabs without permission check
-    const alwaysVisibleTabs = ['Home', 'Dashboard'];
+    const alwaysVisibleTabs = ['Home', 'Support']
 
-    // Module filtering
-    const moduleFiltered = sideTabs.filter(tab => {
-      // Always show Home & Dashboard
+    const moduleFiltered = sideTabs.filter((tab) => {
+      // Static tabs
       if (alwaysVisibleTabs.includes(tab.name)) {
-        return true;
+        return true
       }
 
-      const controllingModule = Object.entries(
-        MODULE_TO_BASEURL_MAP
-      ).find(([, baseUrls]) =>
-        baseUrls.includes(tab.baseUrl)
-      )?.[0];
+      const controllingModule = Object.entries(MODULE_TO_BASEURL_MAP).find(
+        ([, baseUrls]) => baseUrls.includes(tab.baseUrl),
+      )?.[0]
 
-      if (!controllingModule) return false;
+      if (!controllingModule) {
+        return false
+      }
 
-      return modules[controllingModule] === true;
-    });
+      return modules[controllingModule] === true
+    })
 
-    // No search
     if (!search.trim()) {
-      return moduleFiltered;
+      return moduleFiltered
     }
 
-    // Search filtering
     return moduleFiltered
-      .map(tab => {
+      .map((tab) => {
         const matchedMainTab = tab.name
           .toLowerCase()
-          .includes(search.toLowerCase());
+          .includes(search.toLowerCase())
 
-        const matchedSubtabs = tab.subtabs.filter(subtab =>
-          subtab.name
-            .toLowerCase()
-            .includes(search.toLowerCase())
-        );
+        const matchedSubtabs = tab.subtabs.filter((subtab) =>
+          subtab.name.toLowerCase().includes(search.toLowerCase()),
+        )
 
-        // Full accordion if main matched
         if (matchedMainTab) {
-          return tab;
+          return tab
         }
 
-        // Only matching subtabs
         return {
           ...tab,
           subtabs: matchedSubtabs,
-        };
+        }
       })
       .filter(
-        tab =>
-          tab.name
-            .toLowerCase()
-            .includes(search.toLowerCase()) ||
-          tab.subtabs.length > 0
-      );
-  }, [modules, search]);
+        (tab) =>
+          tab.name.toLowerCase().includes(search.toLowerCase()) ||
+          tab.subtabs.length > 0,
+      )
+  }, [modules, search])
 
   // -----------------------------------
   // Separate Simple & Accordion Tabs
