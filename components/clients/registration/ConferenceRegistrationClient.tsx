@@ -1,17 +1,25 @@
-"use client";
-import { ExportCsvButton } from "@/components/common/ExportCsvButton";
-import { useMemo, useState } from "react";
-import useSWR from "swr";
-import AddEventRegistrationForm from "@/components/forms/registration/AddEventRegistrationForm";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DataTable } from "@/components/DataTable";
-import { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, ArrowUp, ArrowDown, Edit } from "lucide-react";
-import { toast } from "sonner";
-import { fetcher } from "@/lib/fetcher";
-import EntitySkeleton from "@/components/EntitySkeleton";
-import { getIndianFormattedDate } from "@/lib/formatIndianDate";
+'use client'
+
+import { ExportCsvButton } from '@/components/common/ExportCsvButton'
+import { useMemo, useState } from 'react'
+import useSWR from 'swr'
+import AddEventRegistrationForm from '@/components/forms/registration/AddEventRegistrationForm'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DataTable } from '@/components/DataTable'
+import { ColumnDef } from '@tanstack/react-table'
+import {
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Edit,
+  Mail,
+  Loader2,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { fetcher } from '@/lib/fetcher'
+import EntitySkeleton from '@/components/EntitySkeleton'
+import { getIndianFormattedDate } from '@/lib/formatIndianDate'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,63 +29,106 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
-import clsx from "clsx";
-import HighlightText from "@/components/HighlightText";
-import { getCategoryColor } from "@/utils/categoryColors";
+} from '@/components/ui/alert-dialog'
+import { Input } from '@/components/ui/input'
+import clsx from 'clsx'
+import HighlightText from '@/components/HighlightText'
+import { getCategoryColor } from '@/utils/categoryColors'
 
 export default function ConferenceRegistrationClient({
   eventId,
 }: {
-  eventId: string;
+  eventId: string
 }) {
-  // viewMode: 'table' | 'email' | 'form'
-  const [viewMode, setViewMode] = useState<"table" | "email" | "form">("table");
-  const [formMode, setFormMode] = useState<"create" | "edit">("create");
-  const [editingRegistration, setEditingRegistration] = useState<any | null>(null);
-  const [prefillEmail, setPrefillEmail] = useState<string | null>(null);
-  const [validatingEmail, setValidatingEmail] = useState(false);
-  const [loadingId, setLoadingId] = useState<string | null>(null);
+  // --------------------------------------------------------------------------
+  // VIEW / FORM STATE
+  // --------------------------------------------------------------------------
+
+  const [viewMode, setViewMode] = useState<'table' | 'email' | 'form'>('table')
+
+  const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
+
+  const [editingRegistration, setEditingRegistration] = useState<any | null>(
+    null,
+  )
+
+  const [prefillEmail, setPrefillEmail] = useState<string | null>(null)
+
+  const [validatingEmail, setValidatingEmail] = useState(false)
+
+  const [loadingId, setLoadingId] = useState<string | null>(null)
+  
+
+  // --------------------------------------------------------------------------
+  // EMAIL STATE
+  // --------------------------------------------------------------------------
+
+  const [bulkEmailLoading, setBulkEmailLoading] = useState(false)
+
+  const [bulkEmailSent, setBulkEmailSent] = useState(false)
+
+  
+
+  const [singleEmailLoadingId, setSingleEmailLoadingId] = useState<
+    string | null
+  >(null)
+
+  const [singleEmailSentIds, setSingleEmailSentIds] = useState<Set<string>>(
+    () => new Set(),
+  )
+
+  // --------------------------------------------------------------------------
+  // DATA
+  // --------------------------------------------------------------------------
 
   const { data, isLoading, mutate } = useSWR(
     `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/registrations`,
-    fetcher
-  );
+    fetcher,
+  )
 
-  const registrations = useMemo(() => data?.data ?? [], [data]);
-  const eventName = data?.event?.name || "Event";
+  const registrations = useMemo(() => data?.data ?? [], [data])
 
-  // ---------------- Handlers ----------------
+  const eventName = data?.eventName?.name || 'Event'
+
+
+  const bulkEmailAlreadySent =
+    data?.registrationSuccessEmailSentByAdmin === true
+
+  // --------------------------------------------------------------------------
+  // ADD
+  // --------------------------------------------------------------------------
 
   const handleAdd = () => {
-    setFormMode("create");
-    setEditingRegistration(null);
-    setPrefillEmail(null);
-    setViewMode("email");
-  };
+    setFormMode('create')
+    setEditingRegistration(null)
+    setPrefillEmail(null)
+    setViewMode('email')
+  }
+
+  // --------------------------------------------------------------------------
+  // EDIT
+  // --------------------------------------------------------------------------
 
   const handleEdit = (rowData: any) => {
-    setFormMode("edit");
+    setFormMode('edit')
 
-    // 🔹 MAP DYNAMIC
-    const dynamic: Record<string, any> = {};
-    (rowData.dynamicFormAnswers || []).forEach((item: any) => {
-      dynamic[item.id] = item.value;
-    });
+    const dynamic: Record<string, any> = {}
 
-    // 🔹 MAP SLAB ADDITIONAL
-    const slabFields: Record<string, any> = {};
-    (rowData.additionalAnswers || []).forEach((item: any) => {
-      slabFields[item.id] = item.value;
-    });
+    ;(rowData.dynamicFormAnswers || []).forEach((item: any) => {
+      dynamic[item.id] = item.value
+    })
+
+    const slabFields: Record<string, any> = {}
+
+    ;(rowData.additionalAnswers || []).forEach((item: any) => {
+      slabFields[item.id] = item.value
+    })
 
     setEditingRegistration({
       _id: rowData._id,
       registrationType: rowData.registrationType,
       userId: rowData.userId || '',
 
-      // 🔹 Static
       prefix: rowData.prefix || '',
       name: rowData.name || '',
       email: rowData.email || '',
@@ -97,7 +148,6 @@ export default function ConferenceRegistrationClient({
       mciNumber: rowData.mciNumber || '',
       mciState: rowData.mciState || '',
 
-      // 🔥 IMPORTANT
       dynamic,
 
       slab: {
@@ -107,169 +157,289 @@ export default function ConferenceRegistrationClient({
       },
     })
 
-    setPrefillEmail(null);
-    setViewMode("form");
-  };
+    setPrefillEmail(null)
+    setViewMode('form')
+  }
+
+  // --------------------------------------------------------------------------
+  // FORM SUCCESS
+  // --------------------------------------------------------------------------
 
   const handleFormSuccess = async (message?: string) => {
-    if (message) toast.success(message);
-    setEditingRegistration(null);
-    setPrefillEmail(null);
-    setViewMode("table");
-    await mutate();
-  };
+    if (message) {
+      toast.success(message)
+    }
+
+    setEditingRegistration(null)
+    setPrefillEmail(null)
+    setViewMode('table')
+
+    await mutate()
+  }
+
+  // --------------------------------------------------------------------------
+  // SUSPEND / REACTIVATE
+  // --------------------------------------------------------------------------
 
   const handleSuspend = async (registration: any) => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) throw new Error("Unauthorized! Token not found.");
+      const token = localStorage.getItem('token')
 
-      setLoadingId(registration._id);
+      if (!token) {
+        throw new Error('Unauthorized! Token not found.')
+      }
 
-      const newState = !registration.isSuspended;
+      setLoadingId(registration._id)
+
+      const newState = !registration.isSuspended
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/registrations/${registration._id}/suspension`,
         {
-          method: "PATCH",
+          method: 'PATCH',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ isSuspended: newState }),
-        }
-      );
+          body: JSON.stringify({
+            isSuspended: newState,
+          }),
+        },
+      )
 
-      const result = await res.json();
+      const result = await res.json()
 
-      if (!res.ok) throw new Error(result.message || "Failed to update registration status");
-
-      if (newState) {
-        toast.warning("Registration suspended successfully!", {
-          description: getIndianFormattedDate(),
-        });
-      } else {
-        toast.success("Registration reactivated successfully!", {
-          description: getIndianFormattedDate(),
-        });
+      if (!res.ok) {
+        throw new Error(
+          result.message || 'Failed to update registration status',
+        )
       }
 
-      await mutate();
+      if (newState) {
+        toast.warning('Registration suspended successfully!', {
+          description: getIndianFormattedDate(),
+        })
+      } else {
+        toast.success('Registration reactivated successfully!', {
+          description: getIndianFormattedDate(),
+        })
+      }
+
+      await mutate()
     } catch (err: any) {
-      toast.error(err.message || "Something went wrong ❌");
+      toast.error(err.message || 'Something went wrong ❌')
     } finally {
-      setLoadingId(null);
+      setLoadingId(null)
     }
-  };
+  }
 
+  // --------------------------------------------------------------------------
+  // BULK EMAIL
+  // --------------------------------------------------------------------------
 
+  const handleBulkEmail = async () => {
+    if (bulkEmailAlreadySent || bulkEmailLoading) return
 
+    try {
+      setBulkEmailLoading(true)
 
+      const token = localStorage.getItem('token')
 
-  // ---------------- EMAIL VALIDATION (FINAL FIX) ----------------
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/send-registration-bulk-email`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      const result = await res.json()
+
+      if (!res.ok || !result.success) {
+        toast.error(result?.message || 'Failed to send registration emails.')
+        return
+      }
+
+      toast.success(result?.message || 'Registration emails sent successfully.')
+
+      await mutate()
+    } catch (error: any) {
+      toast.error(
+        error?.message || 'Something went wrong while sending emails.',
+      )
+    } finally {
+      setBulkEmailLoading(false)
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // SINGLE EMAIL
+  // --------------------------------------------------------------------------
+
+  const handleSingleEmail = async (registrationId: string) => {
+    if (!registrationId || singleEmailLoadingId === registrationId) {
+      return
+    }
+
+    try {
+      setSingleEmailLoadingId(registrationId)
+
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        throw new Error('Unauthorized! Token not found.')
+      }
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/registrations/${registrationId}/send-registration-email`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      const result = await res.json()
+
+      if (!res.ok || result.success === false) {
+        throw new Error(result.message || 'Failed to send registration email.')
+      }
+
+      setSingleEmailSentIds((previous) => {
+        const next = new Set(previous)
+
+        next.add(registrationId)
+
+        return next
+      })
+
+      toast.success('Registration email sent successfully.')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to send registration email.')
+    } finally {
+      setSingleEmailLoadingId(null)
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // EMAIL VALIDATION
+  // --------------------------------------------------------------------------
 
   const validateEmailAndOpenForm = async (email: string) => {
     try {
-      setValidatingEmail(true);
+      setValidatingEmail(true)
 
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem('token')
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/check-user-email`,
         {
-          method: "POST",
+          method: 'POST',
           headers: {
-            "Content-Type": "application/json",
-            Authorization: token ? `Bearer ${token}` : "",
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
           },
-          body: JSON.stringify({ email }),
-        }
-      );
+          body: JSON.stringify({
+            email,
+          }),
+        },
+      )
 
-      const data = await res.json();
+      const data = await res.json()
 
       if (!res.ok || !data.success) {
-        toast.error(data?.message || "Email validation failed.");
-        return;
+        toast.error(data?.message || 'Email validation failed.')
+        return
       }
 
       if (data.exists && data.user) {
-        const user = data.user;
+        const user = data.user
 
         setEditingRegistration({
           userId: user._id,
 
-          // 🔹 Basic
-          prefix: user.prefix ?? "",
-          name: user.name ?? "",
-          email: user.email ?? "",
-          mobile: user.mobile ?? "",
-          gender: user.gender ?? "",
+          prefix: user.prefix ?? '',
+          name: user.name ?? '',
+          email: user.email ?? '',
+          mobile: user.mobile ?? '',
+          gender: user.gender ?? '',
 
-          // 🔹 Professional
-          affiliation: user.affiliation ?? "",
-          designation: user.designation ?? "",
-          department: user.department ?? "",
+          affiliation: user.affiliation ?? '',
+          designation: user.designation ?? '',
+          department: user.department ?? '',
 
-          // 🔹 Address
-          address: user.address ?? "",
-          country: user.country ?? "",
-          state: user.state ?? "",
-          city: user.city ?? "",
-          pincode: user.pincode ?? "",
+          address: user.address ?? '',
+          country: user.country ?? '',
+          state: user.state ?? '',
+          city: user.city ?? '',
+          pincode: user.pincode ?? '',
 
-          // 🔹 Medical (NEW)
-          mciRegistered: user.mciRegistered ?? "no",
-          mciNumber: user.mciNumber ?? "",
-          mciState: user.mciState ?? "",
-        });
+          mciRegistered: user.mciRegistered ?? 'no',
+          mciNumber: user.mciNumber ?? '',
+          mciState: user.mciState ?? '',
+        })
 
-        toast.success(data.message || "User found. Details auto-filled.");
+        toast.success(data.message || 'User found. Details auto-filled.')
 
-        setFormMode("create");
-        setPrefillEmail(user.email);
-        setViewMode("form");
+        setFormMode('create')
+        setPrefillEmail(user.email)
+        setViewMode('form')
 
-        return;
+        return
       }
 
       if (!data.exists) {
         toast.error(
-          data.message || "No user found with this email. Please create a new user."
-        );
-        return;
+          data.message ||
+            'No user found with this email. Please create a new user.',
+        )
+
+        return
       }
     } catch (error: any) {
-      console.error("Email validation error:", error);
-      toast.error("Something went wrong while validating email.");
+      console.error('Email validation error:', error)
+
+      toast.error('Something went wrong while validating email.')
     } finally {
-      setValidatingEmail(false);
+      setValidatingEmail(false)
     }
-  };
+  }
 
+  // --------------------------------------------------------------------------
+  // TABLE COLUMNS
+  // --------------------------------------------------------------------------
 
-  // ------------- Table Columns ----------------
   const columns: ColumnDef<any>[] = [
     {
       id: 'select',
+
       header: ({ table }) => (
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         />
       ),
+
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
         />
       ),
+
       enableSorting: false,
     },
 
     {
       id: 'attendee',
+
       header: sortableHeader('Attendee Name'),
+
       cell: ({ row, table }) => {
         const { prefix, name, regNum } = row.original
 
@@ -277,12 +447,10 @@ export default function ConferenceRegistrationClient({
 
         return (
           <div className="flex flex-col">
-            {/* Prefix + Name */}
             <span className="font-medium">
               <HighlightText text={`${prefix} ${name}`} search={search} />
             </span>
 
-            {/* Registration Number */}
             <span className="text-xs text-muted-foreground">
               <HighlightText text={regNum} search={search} />
             </span>
@@ -290,9 +458,12 @@ export default function ConferenceRegistrationClient({
         )
       },
     },
+
     {
       accessorKey: 'email',
+
       header: 'Contact Details',
+
       cell: ({ row, table }) => {
         const search = table.getState().globalFilter || ''
 
@@ -309,10 +480,17 @@ export default function ConferenceRegistrationClient({
         )
       },
     },
-    { accessorKey: 'gender', header: sortableHeader('Gender') },
+
+    {
+      accessorKey: 'gender',
+      header: sortableHeader('Gender'),
+    },
+
     {
       accessorKey: 'registrationSlabId.slabName',
+
       header: 'Slab Category',
+
       cell: ({ row }) => (
         <span>{row.original.registrationSlabId?.slabName || 'N/A'}</span>
       ),
@@ -320,9 +498,12 @@ export default function ConferenceRegistrationClient({
 
     {
       accessorKey: 'cardProfileId.CardProfileName',
+
       header: 'Badge Category',
+
       cell: ({ row }) => {
         const categoryId = row.original.cardProfileId?._id || ''
+
         const categoryName =
           row.original.cardProfileId?.CardProfileName || 'N/A'
 
@@ -343,9 +524,12 @@ export default function ConferenceRegistrationClient({
         )
       },
     },
+
     {
       accessorKey: 'registrationType',
+
       header: 'Registration Mode',
+
       cell: ({ row }) => {
         const type = row.original.registrationType
 
@@ -362,16 +546,19 @@ export default function ConferenceRegistrationClient({
 
         return (
           <span
-            className={`px-2 py-1 rounded-md text-xs font-medium ${bgColor}`}
+            className={`rounded-md px-2 py-1 text-xs font-medium ${bgColor}`}
           >
             {type || 'N/A'}
           </span>
         )
       },
     },
+
     {
       id: 'registrationBy',
+
       header: 'Registration By',
+
       cell: ({ row }) => {
         const r = row.original
 
@@ -380,7 +567,7 @@ export default function ConferenceRegistrationClient({
         return (
           <span
             className={clsx(
-              'px-2 py-1 rounded-md text-xs font-medium',
+              'rounded-md px-2 py-1 text-xs font-medium',
               r.sponsorId
                 ? 'bg-purple-100 text-purple-800'
                 : r.eventAdminId
@@ -395,33 +582,37 @@ export default function ConferenceRegistrationClient({
     },
 
     {
-          header: sortableHeader("Registration Time"),
-          accessorKey: "startDateTime",
-          cell: ({ row }) => {
-            const dt = row.original?.createdAt
-    
-            if (!dt) {
-              return (
-                <span className="text-muted-foreground">
-                  N/A
-                </span>
-              )
-            }
-    
-            return (
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {getIndianFormattedDate(new Date(dt))}
-                </span>
-              </div>
-            )
-          },
-        },
+      header: sortableHeader('Registration Time'),
 
-    { accessorKey: 'address', header: 'Address' },
+      accessorKey: 'startDateTime',
+
+      cell: ({ row }) => {
+        const dt = row.original?.createdAt
+
+        if (!dt) {
+          return <span className="text-muted-foreground">N/A</span>
+        }
+
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {getIndianFormattedDate(new Date(dt))}
+            </span>
+          </div>
+        )
+      },
+    },
+
+    {
+      accessorKey: 'address',
+      header: 'Address',
+    },
+
     {
       accessorKey: 'city',
+
       header: 'City',
+
       cell: ({ row, table }) => (
         <HighlightText
           text={row.original.city}
@@ -429,9 +620,12 @@ export default function ConferenceRegistrationClient({
         />
       ),
     },
+
     {
       accessorKey: 'state',
+
       header: 'State',
+
       cell: ({ row, table }) => (
         <HighlightText
           text={row.original.state}
@@ -439,10 +633,17 @@ export default function ConferenceRegistrationClient({
         />
       ),
     },
-    { accessorKey: 'country', header: 'Country' },
+
+    {
+      accessorKey: 'country',
+      header: 'Country',
+    },
+
     {
       accessorKey: 'registrationSlabId.amount',
+
       header: 'Amount Paid',
+
       cell: ({ row }) => (
         <span
           className={`font-semibold ${
@@ -455,12 +656,15 @@ export default function ConferenceRegistrationClient({
         </span>
       ),
     },
+
     {
       accessorKey: 'isSuspended',
+
       header: 'Status',
+
       cell: ({ row }) => (
         <span
-          className={`px-2 py-1 rounded-md text-sm font-medium ${
+          className={`rounded-md px-2 py-1 text-sm font-medium ${
             row.original.isSuspended
               ? 'bg-red-100 text-red-700'
               : 'bg-green-100 text-green-700'
@@ -470,16 +674,33 @@ export default function ConferenceRegistrationClient({
         </span>
       ),
     },
+
+    // ------------------------------------------------------------------------
+    // ACTIONS
+    // ------------------------------------------------------------------------
+
     {
       id: 'actions',
+
       header: 'Actions',
+
       cell: ({ row }) => {
         const reg = row.original
+
         const isSuspended = reg.isSuspended
+
+        const registrationId = reg._id
+
+        const emailSent = singleEmailSentIds.has(registrationId)
+
+        const emailLoading = singleEmailLoadingId === registrationId
 
         return (
           <div className="flex items-center gap-2">
-            {/* EDIT BUTTON (new) */}
+            {/* -------------------------------------------------------------- */}
+            {/* EDIT */}
+            {/* -------------------------------------------------------------- */}
+
             <Button
               variant="outline"
               size="sm"
@@ -490,7 +711,66 @@ export default function ConferenceRegistrationClient({
               Edit
             </Button>
 
-            {/* SUSPEND (existing) */}
+            {/* -------------------------------------------------------------- */}
+            {/* SINGLE EMAIL */}
+            {/* -------------------------------------------------------------- */}
+
+            {!emailSent ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => handleSingleEmail(registrationId)}
+                disabled={emailLoading}
+                className="flex items-center gap-2 bg-sky-800 text-white hover:bg-sky-900"
+              >
+                {emailLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Mail className="h-4 w-4" />
+                    Send Email
+                  </>
+                )}
+              </Button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled
+                  variant="outline"
+                  className="border-green-200 bg-green-50 text-green-700"
+                >
+                  <Mail className="mr-2 h-4 w-4" />
+                  Already Sent
+                </Button>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleSingleEmail(registrationId)}
+                  disabled={emailLoading}
+                  className="bg-sky-800 text-white hover:bg-sky-900"
+                >
+                  {emailLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    'Resend'
+                  )}
+                </Button>
+              </div>
+            )}
+
+            {/* -------------------------------------------------------------- */}
+            {/* SUSPEND */}
+            {/* -------------------------------------------------------------- */}
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
@@ -507,14 +787,16 @@ export default function ConferenceRegistrationClient({
 
               <AlertDialogContent className="max-w-sm rounded-md border border-gray-300 p-5">
                 <AlertDialogHeader
-                  className={`${isSuspended ? 'bg-green-700' : 'bg-red-700'} -mx-5 -mt-5 px-5 py-2 rounded-t-md`}
+                  className={`${
+                    isSuspended ? 'bg-green-700' : 'bg-red-700'
+                  } -mx-5 -mt-5 rounded-t-md px-5 py-2`}
                 >
-                  <AlertDialogTitle className="text-white text-base font-semibold">
+                  <AlertDialogTitle className="text-base font-semibold text-white">
                     Please Confirm
                   </AlertDialogTitle>
                 </AlertDialogHeader>
 
-                <div className="mt-4 text-[15px] text-gray-800 leading-relaxed">
+                <div className="mt-4 text-[15px] leading-relaxed text-gray-800">
                   <p>
                     This action will{' '}
                     {isSuspended ? (
@@ -526,11 +808,12 @@ export default function ConferenceRegistrationClient({
                         suspend
                       </span>
                     )}{' '}
-                    <span className="font-semibold">{reg.name}</span>’s
-                    registration.
+                    <span className="font-semibold">{reg.name}</span>
+                    ’s registration.
                   </p>
+
                   {!isSuspended && (
-                    <p className="mt-3 text-red-700 text-sm italic">
+                    <p className="mt-3 text-sm italic text-red-700">
                       Note: The attendee will be restricted from accessing event
                       features until reactivated.
                     </p>
@@ -538,13 +821,18 @@ export default function ConferenceRegistrationClient({
                 </div>
 
                 <AlertDialogFooter className="mt-6 flex justify-end space-x-3">
-                  <AlertDialogCancel className="bg-gray-100 text-gray-800 hover:bg-gray-200 rounded-md px-4 py-2 text-sm font-medium">
+                  <AlertDialogCancel className="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-200">
                     Cancel
                   </AlertDialogCancel>
+
                   <AlertDialogAction
                     disabled={loadingId === reg._id}
                     onClick={() => handleSuspend(reg)}
-                    className={`${isSuspended ? 'bg-green-700 hover:bg-green-800' : 'bg-red-700 hover:bg-red-800'} text-white rounded-md px-4 py-2 text-sm font-medium`}
+                    className={`${
+                      isSuspended
+                        ? 'bg-green-700 hover:bg-green-800'
+                        : 'bg-red-700 hover:bg-red-800'
+                    } rounded-md px-4 py-2 text-sm font-medium text-white`}
                   >
                     {loadingId === reg._id ? 'Please wait...' : 'Confirm'}
                   </AlertDialogAction>
@@ -557,21 +845,50 @@ export default function ConferenceRegistrationClient({
     },
   ]
 
-  // Loading & error
-  if (isLoading) return <EntitySkeleton title="Conference Registration Data" />;
-  // if (error) return <div className="p-4 text-red-600">Failed to load registration data.</div>;
+  // --------------------------------------------------------------------------
+  // LOADING
+  // --------------------------------------------------------------------------
 
-  // ------------- Render different views ----------------
+  if (isLoading) {
+    return <EntitySkeleton title="Conference Registration Data" />
+  }
+
+  // --------------------------------------------------------------------------
+  // RENDER
+  // --------------------------------------------------------------------------
+
   return (
     <div className="bg-background text-foreground">
-      {/* HEADER + ACTIONS (TABLE ONLY) */}
-      {viewMode === 'table' && (
-        <div className="mb-4 flex flex-col md:flex-row md:justify-between md:items-center">
-          <h1 className="text-2xl font-bold mb-3 md:mb-0">
-            Conference Registrations
-          </h1>
+      {/* ================================================================== */}
+      {/* HEADER + ACTIONS */}
+      {/* ================================================================== */}
 
-          <div className="flex flex-col justify-between flex-row gap-2">
+      {viewMode === 'table' && (
+        <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <h1 className="text-2xl font-bold">Conference Registrations</h1>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* ------------------------------------------------------------ */}
+            {/* BULK EMAIL */}
+            {/* ------------------------------------------------------------ */}
+
+            <Button
+              type="button"
+              onClick={handleBulkEmail}
+              disabled={bulkEmailLoading || bulkEmailAlreadySent}
+              className="bg-sky-800 text-white hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {bulkEmailLoading
+                ? 'Sending...'
+                : bulkEmailAlreadySent
+                  ? 'Already Sent'
+                  : 'Send Bulk Email'}
+            </Button>
+
+            {/* ------------------------------------------------------------ */}
+            {/* EXPORT */}
+            {/* ------------------------------------------------------------ */}
+
             <ExportCsvButton
               endpoint={`/api/event-admin/events/${eventId}/registrations`}
               fileName={`${eventName.replace(/\s+/g, '_')}_Registration`}
@@ -579,8 +896,8 @@ export default function ConferenceRegistrationClient({
                 const rows = res.data || []
 
                 return rows.map((r: any) => {
-                  // 🔹 Dynamic Form Answers
                   const dynamicAnswers: Record<string, any> = {}
+
                   ;(r.dynamicFormAnswers || []).forEach((item: any) => {
                     let value = item.value
 
@@ -591,8 +908,8 @@ export default function ConferenceRegistrationClient({
                     dynamicAnswers[item.label] = value || ''
                   })
 
-                  // 🔹 Additional Answers
                   const additionalAnswers: Record<string, any> = {}
+
                   ;(r.additionalAnswers || []).forEach((item: any) => {
                     let value = item.value
 
@@ -600,7 +917,6 @@ export default function ConferenceRegistrationClient({
                       value = value.join(', ')
                     }
 
-                    // if file exists → use fileUrl
                     if (item.fileUrl) {
                       value = item.fileUrl
                     }
@@ -609,7 +925,6 @@ export default function ConferenceRegistrationClient({
                   })
 
                   return {
-                    // ✅ Basic Fields
                     regNum: r.regNum,
                     prefix: r.prefix,
                     name: r.name,
@@ -629,29 +944,30 @@ export default function ConferenceRegistrationClient({
                     alternateEmail: r.alternateEmail,
                     alternateMobile: r.alternateMobile,
 
-                    // ✅ Slab
                     'Slab Category': r.registrationSlabId?.slabName || '',
+
                     Amount: r.registrationSlabId?.amount || '',
 
-                    // ✅ Slab
                     'Badge Category': r.cardProfileId?.CardProfileName || '',
+
                     'Registration By':
                       r.sponsorId?.sponsorName ||
                       r.eventAdminId?.name ||
                       'Self',
+
                     registrationType: r.registrationType,
 
-                    // ✅ Flags
                     spotRegistration: r.spotRegistration,
+
                     isPaid: r.isPaid,
+
                     regNumGenerated: r.regNumGenerated,
+
                     isSuspended: r.isSuspended,
 
-                    // ✅ Dynamic + Additional (flattened)
                     ...dynamicAnswers,
                     ...additionalAnswers,
 
-                    // ✅ Date
                     createdAt: r.createdAt
                       ? new Date(r.createdAt).toLocaleString()
                       : '',
@@ -659,6 +975,11 @@ export default function ConferenceRegistrationClient({
                 })
               }}
             />
+
+            {/* ------------------------------------------------------------ */}
+            {/* ADD REGISTRATION */}
+            {/* ------------------------------------------------------------ */}
+
             <Button
               onClick={handleAdd}
               className="bg-sky-800 text-white hover:bg-sky-900"
@@ -669,13 +990,17 @@ export default function ConferenceRegistrationClient({
         </div>
       )}
 
-      {/* --------- VIEW: EMAIL VALIDATION (full page) --------- */}
+      {/* ================================================================== */}
+      {/* EMAIL VALIDATION */}
+      {/* ================================================================== */}
+
       {viewMode === 'email' && (
-        <div className="p-6 max-w-2xl mx-auto">
-          <div className="bg-sky-50 border-none p-6 flex flex-col items-center space-y-4 rounded-md">
+        <div className="mx-auto max-w-2xl p-6">
+          <div className="flex flex-col items-center space-y-4 rounded-md border-none bg-sky-50 p-6">
             <h2 className="text-xl font-semibold">
               Add Registration — Verify Email
             </h2>
+
             <p className="text-center text-sm md:text-base">
               Enter the attendee email to check duplicates and prefill data if
               available.
@@ -685,6 +1010,7 @@ export default function ConferenceRegistrationClient({
               validating={validatingEmail}
               onValidate={(email) => validateEmailAndOpenForm(email)}
             />
+
             <div className="mt-4">
               <Button variant="ghost" onClick={() => setViewMode('table')}>
                 Back to table
@@ -694,12 +1020,13 @@ export default function ConferenceRegistrationClient({
         </div>
       )}
 
-      {/* --------- VIEW: FORM (full page) --------- */}
+      {/* ================================================================== */}
+      {/* FORM */}
+      {/* ================================================================== */}
+
       {viewMode === 'form' && (
-        <div className="p-4 w-full">
-          {/* Header Row */}
-          <div className="flex mb-4 items-center w-full">
-            {/* Left: Back button */}
+        <div className="w-full p-4">
+          <div className="mb-4 flex w-full items-center">
             <div className="flex-1">
               <Button
                 variant="ghost"
@@ -713,15 +1040,13 @@ export default function ConferenceRegistrationClient({
               </Button>
             </div>
 
-            {/* Center: Title */}
             <div className="flex-1 text-center">
               <h2 className="text-xl font-semibold">
                 {formMode === 'edit' ? 'Edit Registration' : 'Add Registration'}
               </h2>
             </div>
 
-            {/* Right: Empty flex item to keep title centered */}
-            <div className="flex-1"></div>
+            <div className="flex-1" />
           </div>
 
           <AddEventRegistrationForm
@@ -737,7 +1062,10 @@ export default function ConferenceRegistrationClient({
         </div>
       )}
 
-      {/* --------- VIEW: TABLE (default) --------- */}
+      {/* ================================================================== */}
+      {/* TABLE */}
+      {/* ================================================================== */}
+
       {viewMode === 'table' && (
         <div>
           <DataTable
@@ -753,41 +1081,76 @@ export default function ConferenceRegistrationClient({
   )
 }
 
-// ---------------- Helper components / functions ----------------
+// ============================================================================
+// EMAIL VALIDATION CARD
+// ============================================================================
 
-function EmailValidationCard({ validating, onValidate }: { validating?: boolean; onValidate: (email: string) => void }) {
-  const [email, setEmail] = useState("");
+function EmailValidationCard({
+  validating,
+  onValidate,
+}: {
+  validating?: boolean
+  onValidate: (email: string) => void
+}) {
+  const [email, setEmail] = useState('')
+
   const validateAndProceed = () => {
-    if (!email || !email.includes("@")) {
-      toast.error("Please enter a valid email address.");
-      return;
+    if (!email || !email.includes('@')) {
+      toast.error('Please enter a valid email address.')
+
+      return
     }
-    onValidate(email.trim());
-  };
+
+    onValidate(email.trim())
+  }
 
   return (
-    <div className="w-full flex flex-col items-center gap-3">
-      <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter attendee email" className="max-w-md bg-white" />
+    <div className="flex w-full flex-col items-center gap-3">
+      <Input
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Enter attendee email"
+        className="max-w-md bg-white"
+      />
+
       <div className="flex gap-2">
-        <Button onClick={validateAndProceed} disabled={validating} className="bg-sky-800 text-white hover:bg-sky-900">{validating ? "Validating..." : "Validate"}</Button>
+        <Button
+          onClick={validateAndProceed}
+          disabled={validating}
+          className="bg-sky-800 text-white hover:bg-sky-900"
+        >
+          {validating ? 'Validating...' : 'Validate'}
+        </Button>
       </div>
     </div>
-  );
+  )
 }
 
-// Helper for sortable headers
+// ============================================================================
+// SORTABLE HEADER
+// ============================================================================
+
 function sortableHeader(label: string) {
   const HeaderComponent = ({ column }: any) => {
-    const sorted = column.getIsSorted();
+    const sorted = column.getIsSorted()
+
     return (
-      <Button variant="ghost" onClick={() => column.toggleSorting(sorted === "asc")}>
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(sorted === 'asc')}
+      >
         {label}
-        {sorted === "asc" && <ArrowUp className="h-4 w-4 ml-2" />}
-        {sorted === "desc" && <ArrowDown className="h-4 w-4 ml-2" />}
-        {!sorted && <ArrowUpDown className="h-4 w-4 ml-2" />}
+
+        {sorted === 'asc' && <ArrowUp className="ml-2 h-4 w-4" />}
+
+        {sorted === 'desc' && <ArrowDown className="ml-2 h-4 w-4" />}
+
+        {!sorted && <ArrowUpDown className="ml-2 h-4 w-4" />}
       </Button>
-    );
-  };
-  HeaderComponent.displayName = `SortableHeader(${label})`;
-  return HeaderComponent;
+    )
+  }
+
+  HeaderComponent.displayName = `SortableHeader(${label})`
+
+  return HeaderComponent
 }

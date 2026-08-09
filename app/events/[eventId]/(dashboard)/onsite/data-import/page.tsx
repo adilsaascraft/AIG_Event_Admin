@@ -45,6 +45,8 @@ import {
 import EntitySkeleton from '@/components/EntitySkeleton'
 import { FaEye } from 'react-icons/fa'
 import { ButtonLoader } from '@/components/loaders'
+import { formatExcelDate } from '@/lib/formatIndianDate'
+import { ExportCsvButton } from '@/components/common/ExportCsvButton'
 
 export default function OnsiteBadgeManagement() {
   const { eventId } = useParams()
@@ -58,6 +60,8 @@ export default function OnsiteBadgeManagement() {
   const TABLE_API = `${process.env.NEXT_PUBLIC_API_URL}/api/event-admin/events/${eventId}/onsite/badges`
 
   const { data, isLoading, error, mutate } = useSWR(TABLE_API, fetcher)
+
+  
 
   const tableData = data?.data || []
 
@@ -336,27 +340,77 @@ export default function OnsiteBadgeManagement() {
       ===================================================== */}
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
+        {/* Title */}
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold tracking-tight">
             All Imported Data
-            <span className="text-md text-gray-500 font-semibold pl-1">
-              {' '}
+            <span className="pl-1 text-md font-semibold text-gray-500">
               ({data?.total})
             </span>
           </h2>
 
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage registrations, accompanies, sponsor uploads and manual onsite
             entries.
           </p>
         </div>
 
-        <Button
-          onClick={() => setManualOpen(true)}
-          className="gap-2 bg-sky-800 text-white hover:bg-sky-900"
-        >
-          <UserPlus className="h-4 w-4" />+ Add Manual
-        </Button>
+        {/* Actions */}
+        <div className="flex shrink-0 items-center gap-3">
+          <ExportCsvButton
+            endpoint={`/api/event-admin/events/${eventId}/onsite/badges`}
+            fileName="Onsite_Badges_Data"
+            transform={(res) => {
+              const rows = res.data || []
+
+              return rows.map((r: any) => ({
+                RegNo: r.regNum,
+                Prefix: r.prefix,
+                Name: r.name,
+                Gender: r.gender,
+                Email: r.email,
+                Mobile: r.mobile,
+
+                BadgeProfile: r.badgeProfileName,
+
+                RegistrationType: r.registrationType,
+                SourceType: r.sourceType,
+
+                Sponsor: r.sponsorName || '',
+
+                Designation: r.designation || '',
+                Affiliation: r.affiliation || '',
+                Department: r.department || '',
+
+                Country: r.country || '',
+                State: r.state || '',
+                City: r.city || '',
+                Address: r.address || '',
+                Pincode: r.pincode || '',
+
+                MCINumber: r.mciNumber || '',
+                MCIState: r.mciState || '',
+
+                Paid: r.isPaid ? 'Yes' : 'No',
+                Suspended: r.isSuspended ? 'Yes' : 'No',
+
+                BadgePrinted: r.badgePrinted ? 'Yes' : 'No',
+                PrintCount: r.printCount,
+
+                LastPrintedAt: formatExcelDate(r.lastPrintedAt),
+                CreatedAt: formatExcelDate(r.createdAt),
+                UpdatedAt: formatExcelDate(r.updatedAt),
+              }))
+            }}
+          />
+
+          <Button
+            onClick={() => setManualOpen(true)}
+            className="h-10 gap-2 bg-sky-800 text-white hover:bg-sky-900"
+          >
+            <UserPlus className="h-4 w-4" />+ Add Manual
+          </Button>
+        </div>
       </div>
 
       {/* =====================================================
