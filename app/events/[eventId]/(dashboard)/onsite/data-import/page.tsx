@@ -316,7 +316,7 @@ export default function OnsiteBadgeManagement() {
      CSV SAMPLE
   ===================================================== */
 
-  const requiredHeaders = ['name', 'email', 'mobile']
+  const requiredHeaders = ['regNum', 'name', 'email', 'mobile']
   const optionalHeaders = [
     'designation',
     'affiliation',

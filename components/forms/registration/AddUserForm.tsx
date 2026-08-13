@@ -7,12 +7,11 @@ import {
   FaEnvelope,
   FaPhone,
   FaUniversity,
-  FaIdBadge,
   FaUserTie
 } from "react-icons/fa"
 import { departments} from "@/data/departmentsData";
 import {medicalCouncils} from "@/data/councilData";
-import InputWithIcon from "@/components/InputWithIcon"
+
 
 import {
   zodResolver,
